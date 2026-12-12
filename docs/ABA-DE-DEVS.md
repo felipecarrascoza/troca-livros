@@ -1,0 +1,60 @@
+# Aba de devs (Fase 1)
+
+A página **`dev.html`** é o painel dos desenvolvedores: mostra **só números e resultados de
+checagens**, para testar e acompanhar o site sem olhar dados das pessoas.
+
+Ela **não tem link** em nenhuma outra página (é só abrir `.../dev.html`). Isso não é segurança:
+quem protege é o banco.
+
+## O que ela mostra
+- **Servidor:** se o login responde e quanto o banco demora. Links para os logs e alertas do Supabase.
+- **Checagens automáticas (9):** o servidor testa as próprias regras (RLS ligada, ninguém sem login
+  acessa tabela, e-mail de aluno aceito, e-mail de professor/gmail/sem sobrenome recusados,
+  Noturno recusado, lista de devs fechada...). Os testes de cadastro são **feitos e desfeitos**.
+- **Contas:** quantas, quantas terminaram o perfil, cadastros por dia (14 dias), por ano, programa e período.
+- **Livros:** livros, exemplares, de onde vieram os dados (BrasilAPI, Open Library, Google Books,
+  manual) e exemplares por tipo de oferta.
+
+## Regras de privacidade (não mudar sem conversar)
+1. **Nada de dados pessoais:** nem nome, e-mail, senha, token, IP ou horário de ninguém.
+2. **Grupos com menos de 5 alunos** aparecem como "poucos", sem o número (numa escola pequena, um
+   número pequeno identifica a pessoa). Isso é feito no banco, na função `dev_resumo()`.
+3. **Quem pode ver é decidido no servidor.** As funções `dev_resumo()` e `dev_checagens()`
+   recusam (erro 42501) quem não está na tabela `devs`. Quem não fez login nem chega a chamá-las.
+4. A tabela `devs` **não é legível nem alterável pela API**. Só o painel do Supabase (SQL).
+5. Sem rastreadores de terceiros (Google Analytics etc.).
+
+## Avisos do Supabase que são de propósito
+O verificador de segurança do Supabase mostra 3 avisos por causa da aba de devs. Todos são escolhas:
+- **`devs` com RLS e sem políticas** (nível INFO): é o que impede a API de ler ou alterar a lista.
+- **`dev_resumo()` e `dev_checagens()` chamáveis por quem fez login** (nível WARN): elas usam
+  `SECURITY DEFINER` para somar dados de todos, e **a primeira coisa que fazem é recusar quem
+  não é dev**. Foi testado: sem login e login comum levam erro, só dev recebe resposta.
+- **Proteção contra senhas vazadas desligada**: é uma opção do painel do Supabase (Authentication),
+  que pode exigir plano pago. Não tem relação com a aba de devs.
+
+## Como adicionar ou tirar um dev
+No Supabase, **SQL Editor** (ou peça para o Claude):
+```sql
+-- adicionar (a pessoa precisa já ter conta no site)
+insert into public.devs (user_id)
+select id from auth.users where email = 'nome.sobrenome@alunos.g12.br';
+
+-- tirar
+delete from public.devs
+where user_id = (select id from auth.users where email = 'nome.sobrenome@alunos.g12.br');
+```
+
+## Onde está cada coisa
+| O quê | Onde |
+|---|---|
+| Página, estilo e código | `dev.html`, `css/dev.css`, `js/dev.js` |
+| Banco (tabela `devs`, funções, checagens) | `supabase/migrations/20261212000100_aba_de_devs_fase1.sql` |
+
+## Próximas fases (ainda NÃO feitas)
+- **Fase 2:** registrar erros de JavaScript e eventos (`cadastro_ok`, `login_falhou`...) **sem
+  identidade** (sem usuário, e-mail ou IP), apagados depois de 30 dias.
+- **Fase 3:** aviso por e-mail quando os erros subirem.
+- Ligar **verificação em duas etapas** nas contas de dev.
+- Antes do lançamento: avisar a escola e os responsáveis sobre o monitoramento e escrever na página
+  de privacidade o que é medido.

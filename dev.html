@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel dos devs | Troca de Livros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dev.css">
+</head>
+<body class="dev-page" data-page="dev">
+
+  <!-- Esta página NÃO tem link em nenhuma outra página. Isso não é segurança: quem protege os
+       números é o banco (só quem está na tabela "devs" recebe resposta). -->
+  <main class="dev">
+    <header class="dev__topo">
+      <h1>Painel dos devs</h1>
+      <p class="dev__lead">Só números e erros. Nada aqui mostra nome, e-mail, senha ou horário de ninguém.</p>
+    </header>
+
+    <!-- Estados da página: só um aparece por vez -->
+    <p class="dev__aviso" id="carregando" role="status">Carregando...</p>
+
+    <section class="dev__aviso" id="precisa-login" hidden>
+      <p>Para ver o painel, entre com a sua conta de dev.</p>
+      <a class="dev__botao" href="login.html">Ir para o Log In</a>
+      <p class="dev__dica">Depois de entrar, volte para esta página.</p>
+    </section>
+
+    <section class="dev__aviso" id="sem-acesso" hidden>
+      <p><strong>Acesso restrito.</strong> Esta conta não é de dev.</p>
+      <p class="dev__dica">Quem precisa de acesso pede aos devs para serem adicionados no banco.</p>
+    </section>
+
+    <section class="dev__aviso dev__aviso--erro" id="erro-geral" role="alert" hidden></section>
+
+    <div id="painel" hidden>
+
+      <section class="dev__bloco" aria-labelledby="t-servidor">
+        <h2 id="t-servidor">Servidor</h2>
+        <ul class="dev__lista" id="lista-servidor"></ul>
+        <p class="dev__dica">Para ver logs de erro e alertas de segurança de verdade, use o painel do Supabase:</p>
+        <p class="dev__links">
+          <a href="https://supabase.com/dashboard/project/ithzvrxgrwgabhqlxxug/logs/explorer" target="_blank" rel="noopener noreferrer">Logs</a>
+          <a href="https://supabase.com/dashboard/project/ithzvrxgrwgabhqlxxug/advisors/security" target="_blank" rel="noopener noreferrer">Alertas de segurança</a>
+          <a href="https://supabase.com/dashboard/project/ithzvrxgrwgabhqlxxug/auth/users" target="_blank" rel="noopener noreferrer">Contas (cuidado: mostra e-mails)</a>
+        </p>
+      </section>
+
+      <section class="dev__bloco" aria-labelledby="t-checagens">
+        <h2 id="t-checagens">Checagens automáticas</h2>
+        <p class="dev__dica">O servidor testa as próprias regras de segurança. Os testes de cadastro são feitos e desfeitos: nenhuma conta é criada.</p>
+        <button class="dev__botao" type="button" id="rodar-checagens">Rodar checagens</button>
+        <ul class="dev__checagens" id="lista-checagens" aria-live="polite"></ul>
+      </section>
+
+      <section class="dev__bloco" aria-labelledby="t-contas">
+        <h2 id="t-contas">Contas</h2>
+        <div class="dev__numeros" id="numeros-contas"></div>
+        <h3>Cadastros por dia (últimos 14 dias)</h3>
+        <ul class="dev__lista" id="lista-dias"></ul>
+        <h3>Por ano escolar</h3>
+        <ul class="dev__lista" id="lista-ano"></ul>
+        <h3>Por programa</h3>
+        <ul class="dev__lista" id="lista-programa"></ul>
+        <h3>Por período</h3>
+        <ul class="dev__lista" id="lista-periodo"></ul>
+        <p class="dev__dica">Grupos com menos de 5 alunos aparecem como "poucos", sem o número, para ninguém ser identificado.</p>
+      </section>
+
+      <section class="dev__bloco" aria-labelledby="t-livros">
+        <h2 id="t-livros">Livros</h2>
+        <div class="dev__numeros" id="numeros-livros"></div>
+        <h3>De onde vieram os dados dos livros</h3>
+        <ul class="dev__lista" id="lista-fonte"></ul>
+        <h3>Exemplares por tipo de oferta</h3>
+        <ul class="dev__lista" id="lista-oferta"></ul>
+      </section>
+
+      <p class="dev__dica" id="gerado-em"></p>
+      <button class="dev__botao dev__botao--leve" type="button" id="atualizar">Atualizar números</button>
+    </div>
+  </main>
+
+  <script src="js/vendor/supabase-js-2.118.0.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/dev.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+/* ==========================================================
+   Painel dos devs (dev.html). Usa as cores do css/style.css.
+   ========================================================== */
+.dev-page {
+  min-height: 100vh;
+  background: var(--verde-azul-50);
+  color: var(--texto);
+}
+
+.dev {
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+.dev__topo h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.dev__lead {
+  margin: 0 0 24px;
+  color: var(--texto-suave);
+}
+
+.dev__bloco,
+.dev__aviso {
+  margin: 0 0 20px;
+  padding: 20px 24px;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+}
+
+.dev__aviso--erro {
+  border-color: #e0a3a3;
+  background: #fdeeee;
+  color: #7a1f1f;
+}
+
+.dev__bloco h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.dev__bloco h3 {
+  margin: 20px 0 8px;
+  font-size: 0.95rem;
+  color: var(--texto-suave);
+}
+
+.dev__dica {
+  margin: 8px 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.dev__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev__lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.95rem;
+}
+
+.dev__lista li:last-child {
+  border-bottom: 0;
+}
+
+.dev__numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.dev__numero {
+  padding: 14px 16px;
+  background: var(--verde-azul-50);
+  border-radius: 12px;
+}
+
+.dev__numero strong {
+  display: block;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--verde-azul-700);
+}
+
+.dev__numero span {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.dev__checagens {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev__checagens li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.95rem;
+}
+
+.dev__checagens li:last-child {
+  border-bottom: 0;
+}
+
+/* a cor nunca é o único sinal: cada linha também diz OK ou FALHOU */
+.dev__selo {
+  align-self: start;
+  min-width: 64px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dev__selo--ok {
+  background: var(--verde-azul-100);
+  color: var(--verde-azul-900);
+}
+
+.dev__selo--falhou {
+  background: #fbd5d5;
+  color: #7a1f1f;
+}
+
+.dev__checagens small {
+  grid-column: 2;
+  color: var(--texto-suave);
+}
+
+.dev__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.dev__links a {
+  color: var(--verde-azul-700);
+  font-weight: 600;
+}
+
+.dev__botao {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--verde-azul-700);
+  color: var(--branco);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dev__botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.dev__botao--leve {
+  background: var(--branco);
+  color: var(--verde-azul-700);
+  border: 1px solid var(--verde-azul-700);
+}
