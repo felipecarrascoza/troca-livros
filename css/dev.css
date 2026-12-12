@@ -180,3 +180,87 @@
   color: var(--verde-azul-700);
   border: 1px solid var(--verde-azul-700);
 }
+
+/* ---------- Abas ---------- */
+.dev__abas {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 0 0 0;
+  border-bottom: 2px solid var(--borda);
+  overflow-x: auto; /* no celular a barra rola para o lado */
+  -webkit-overflow-scrolling: touch;
+}
+
+.dev__aba {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -2px;
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  color: var(--texto-suave);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dev__aba:hover {
+  background: var(--verde-azul-100);
+  color: var(--verde-azul-900);
+}
+
+.dev__aba[aria-selected="true"] {
+  border-bottom-color: var(--verde-azul-700);
+  background: var(--branco);
+  color: var(--verde-azul-700);
+}
+
+.dev__aba:focus-visible,
+.dev__bloco:focus-visible {
+  outline: 3px solid var(--azul-600);
+  outline-offset: 2px;
+}
+
+/* bolinha vermelha da aba Checagens (tem "!" para não depender só da cor) */
+.dev__alerta {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #c62828;
+  color: var(--branco);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dev__bloco[hidden],
+.dev__alerta[hidden] {
+  display: none; /* o "display" de cima não pode passar por cima do atributo hidden */
+}
+
+/* celular: as 4 abas cabem sem precisar rolar */
+@media (max-width: 480px) {
+  .dev__abas {
+    gap: 0;
+  }
+
+  .dev__aba {
+    gap: 4px;
+    padding: 10px 9px;
+    font-size: 0.88rem;
+  }
+
+  .dev__alerta {
+    width: 16px;
+    height: 16px;
+    font-size: 0.7rem;
+  }
+}

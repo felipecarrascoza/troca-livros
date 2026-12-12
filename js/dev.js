@@ -27,6 +27,47 @@
     mostrarSo("erro-geral");
   }
 
+  /* ---------- Abas ---------- */
+
+  var ABAS = ["servidor", "checagens", "contas", "livros"];
+
+  function abrirAba(nome, focar) {
+    if (ABAS.indexOf(nome) === -1) nome = ABAS[0];
+    ABAS.forEach(function (a) {
+      var botao = porId("aba-" + a);
+      var ativa = a === nome;
+      botao.setAttribute("aria-selected", String(ativa));
+      botao.tabIndex = ativa ? 0 : -1;
+      porId("painel-" + a).hidden = !ativa;
+      if (ativa && focar) botao.focus();
+    });
+    // a aba aberta vai para o endereço: atualizar a página ou mandar o link mantém a aba
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", "#" + nome);
+    }
+  }
+
+  function iniciarAbas() {
+    ABAS.forEach(function (a, i) {
+      porId("aba-" + a).addEventListener("click", function () { abrirAba(a); });
+      porId("aba-" + a).addEventListener("keydown", function (e) {
+        var alvo = null;
+        if (e.key === "ArrowRight") alvo = ABAS[(i + 1) % ABAS.length];
+        else if (e.key === "ArrowLeft") alvo = ABAS[(i + ABAS.length - 1) % ABAS.length];
+        else if (e.key === "Home") alvo = ABAS[0];
+        else if (e.key === "End") alvo = ABAS[ABAS.length - 1];
+        if (alvo) {
+          e.preventDefault();
+          abrirAba(alvo, true);
+        }
+      });
+    });
+    abrirAba(window.location.hash.replace("#", ""));
+    window.addEventListener("hashchange", function () {
+      abrirAba(window.location.hash.replace("#", ""));
+    });
+  }
+
   function limpar(el) { while (el.firstChild) el.removeChild(el.firstChild); }
 
   function linha(lista, rotulo, valor) {
@@ -132,6 +173,7 @@
     desenhar(resposta.data);
     mostrarSo("painel");
     medirServidor(ms);
+    rodarChecagens(); // roda sozinha, para a bolinha vermelha avisar se algo falhar
   }
 
   async function rodarChecagens() {
@@ -140,6 +182,7 @@
     botao.disabled = true;
     botao.textContent = "Rodando...";
     limpar(lista);
+    porId("alerta-checagens").hidden = true;
     var resposta = await cliente.rpc("dev_checagens");
     botao.disabled = false;
     botao.textContent = "Rodar checagens de novo";
@@ -165,6 +208,7 @@
       li.appendChild(detalhe);
       lista.appendChild(li);
     });
+    porId("alerta-checagens").hidden = falhas === 0;
     var resumo = document.createElement("li");
     resumo.textContent = falhas === 0
       ? "Tudo certo: " + resposta.data.length + " de " + resposta.data.length + " checagens passaram."
@@ -179,6 +223,7 @@
     await carregar();
   }
 
+  iniciarAbas();
   porId("rodar-checagens").addEventListener("click", rodarChecagens);
   porId("atualizar").addEventListener("click", function () {
     mostrarSo("carregando");

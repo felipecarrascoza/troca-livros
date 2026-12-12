@@ -7,6 +7,11 @@ Ela **não tem link** em nenhuma outra página (é só abrir `.../dev.html`). Is
 quem protege é o banco.
 
 ## O que ela mostra
+O painel tem **4 abas no topo** (Servidor, Checagens, Contas, Livros). A aba aberta fica no endereço
+(por exemplo `dev.html#contas`), então atualizar a página ou mandar o link mantém a aba. As checagens
+rodam sozinhas quando o painel abre, e uma **bolinha vermelha com "!"** aparece na aba Checagens se
+alguma falhar. Dá para trocar de aba com as setas do teclado.
+
 - **Servidor:** se o login responde e quanto o banco demora. Links para os logs e alertas do Supabase.
 - **Checagens automáticas (9):** o servidor testa as próprias regras (RLS ligada, ninguém sem login
   acessa tabela, e-mail de aluno aceito, e-mail de professor/gmail/sem sobrenome recusados,

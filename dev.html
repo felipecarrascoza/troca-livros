@@ -39,8 +39,16 @@
 
     <div id="painel" hidden>
 
-      <section class="dev__bloco" aria-labelledby="t-servidor">
-        <h2 id="t-servidor">Servidor</h2>
+      <!-- Abas: ficam no topo, como no navegador. A aba aberta vai para o endereço (#contas...) -->
+      <div class="dev__abas" role="tablist" aria-label="Partes do painel">
+        <button class="dev__aba" role="tab" type="button" id="aba-servidor" aria-controls="painel-servidor" aria-selected="true" data-aba="servidor">Servidor</button>
+        <button class="dev__aba" role="tab" type="button" id="aba-checagens" aria-controls="painel-checagens" aria-selected="false" tabindex="-1" data-aba="checagens">Checagens<span class="dev__alerta" id="alerta-checagens" role="img" aria-label="Alguma checagem falhou" hidden>!</span></button>
+        <button class="dev__aba" role="tab" type="button" id="aba-contas" aria-controls="painel-contas" aria-selected="false" tabindex="-1" data-aba="contas">Contas</button>
+        <button class="dev__aba" role="tab" type="button" id="aba-livros" aria-controls="painel-livros" aria-selected="false" tabindex="-1" data-aba="livros">Livros</button>
+      </div>
+
+      <section class="dev__bloco" id="painel-servidor" role="tabpanel" aria-labelledby="aba-servidor" tabindex="0">
+        <h2>Servidor</h2>
         <ul class="dev__lista" id="lista-servidor"></ul>
         <p class="dev__dica">Para ver logs de erro e alertas de segurança de verdade, use o painel do Supabase:</p>
         <p class="dev__links">
@@ -50,15 +58,15 @@
         </p>
       </section>
 
-      <section class="dev__bloco" aria-labelledby="t-checagens">
-        <h2 id="t-checagens">Checagens automáticas</h2>
-        <p class="dev__dica">O servidor testa as próprias regras de segurança. Os testes de cadastro são feitos e desfeitos: nenhuma conta é criada.</p>
+      <section class="dev__bloco" id="painel-checagens" role="tabpanel" aria-labelledby="aba-checagens" tabindex="0" hidden>
+        <h2>Checagens automáticas</h2>
+        <p class="dev__dica">O servidor testa as próprias regras de segurança. Os testes de cadastro são feitos e desfeitos: nenhuma conta é criada. Elas rodam sozinhas quando o painel abre.</p>
         <button class="dev__botao" type="button" id="rodar-checagens">Rodar checagens</button>
         <ul class="dev__checagens" id="lista-checagens" aria-live="polite"></ul>
       </section>
 
-      <section class="dev__bloco" aria-labelledby="t-contas">
-        <h2 id="t-contas">Contas</h2>
+      <section class="dev__bloco" id="painel-contas" role="tabpanel" aria-labelledby="aba-contas" tabindex="0" hidden>
+        <h2>Contas</h2>
         <div class="dev__numeros" id="numeros-contas"></div>
         <h3>Cadastros por dia (últimos 14 dias)</h3>
         <ul class="dev__lista" id="lista-dias"></ul>
@@ -71,8 +79,8 @@
         <p class="dev__dica">Grupos com menos de 5 alunos aparecem como "poucos", sem o número, para ninguém ser identificado.</p>
       </section>
 
-      <section class="dev__bloco" aria-labelledby="t-livros">
-        <h2 id="t-livros">Livros</h2>
+      <section class="dev__bloco" id="painel-livros" role="tabpanel" aria-labelledby="aba-livros" tabindex="0" hidden>
+        <h2>Livros</h2>
         <div class="dev__numeros" id="numeros-livros"></div>
         <h3>De onde vieram os dados dos livros</h3>
         <ul class="dev__lista" id="lista-fonte"></ul>
