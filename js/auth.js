@@ -32,11 +32,11 @@
   var PROFESSORES_ATIVOS = false;
 
   var DIAS = [
-    { id: "seg", nome: "Segunda-feira" },
-    { id: "ter", nome: "Terça-feira" },
-    { id: "qua", nome: "Quarta-feira" },
-    { id: "qui", nome: "Quinta-feira" },
-    { id: "sex", nome: "Sexta-feira" }
+    { id: "seg", nome: "Monday" },
+    { id: "ter", nome: "Tuesday" },
+    { id: "qua", nome: "Wednesday" },
+    { id: "qui", nome: "Thursday" },
+    { id: "sex", nome: "Friday" }
   ];
   // BRASILEIRO-DESLIGADO: por enquanto só existe o programa Internacional. A pergunta saiu da tela e o
   // site salva este valor sozinho. Para religar o Brasileiro: troque por null, descomente a pergunta em
@@ -79,7 +79,7 @@
         var mostrar = alvo.type === "password";
         alvo.type = mostrar ? "text" : "password";
         botao.setAttribute("aria-pressed", String(mostrar));
-        botao.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
+        botao.setAttribute("aria-label", mostrar ? "Hide password" : "Show password");
       });
     });
   }
@@ -101,27 +101,31 @@
     var texto = String((erro && (erro.message || erro.code)) || "").toLowerCase();
     var status = erro && erro.status;
     if (!erro) return "";
-    if (texto.indexOf("invalid login") !== -1) return "E-mail ou senha incorretos.";
+    if (texto.indexOf("invalid login") !== -1) return "Incorrect email or password.";
     if (texto.indexOf("already registered") !== -1 || texto.indexOf("already been registered") !== -1) {
-      return "Esse e-mail já tem conta. Use o Log In.";
+      return "This email already has an account. Use Log In.";
     }
     if (texto.indexOf("not confirmed") !== -1) {
-      return "Essa conta ainda não foi confirmada. Avise os desenvolvedores do site.";
+      return "This account has not been confirmed yet. Let the site developers know.";
     }
     if (status === 429 || texto.indexOf("rate limit") !== -1 || texto.indexOf("too many") !== -1 || texto.indexOf("security purposes") !== -1) {
-      return "Muitas tentativas. Espere alguns minutos e tente de novo.";
+      return "Too many attempts. Wait a few minutes and try again.";
     }
-    if (texto.indexOf("database error saving new user") !== -1 || texto.indexOf("escola") !== -1) {
-      return "Esse e-mail não pode criar conta. Use o e-mail da escola.";
+    // a mensagem do banco (gatilho de e-mail) vem em inglês: "Students only for now..."
+    if (texto.indexOf("students only") !== -1) {
+      return "For now the site is for students only. Use your name.surname@alunos.g12.br email.";
     }
-    if (texto.indexOf("different from the old") !== -1) return "Escolha uma senha diferente da anterior.";
+    if (texto.indexOf("database error saving new user") !== -1 || texto.indexOf("school email") !== -1) {
+      return "This email cannot create an account. Use your school email.";
+    }
+    if (texto.indexOf("different from the old") !== -1) return "Choose a password different from the old one.";
     if (texto.indexOf("weak") !== -1 || texto.indexOf("password should") !== -1) {
-      return "Senha fraca. Use pelo menos 8 caracteres, com letras e números.";
+      return "Weak password. Use at least 8 characters, with letters and numbers.";
     }
     if (texto.indexOf("failed to fetch") !== -1 || texto.indexOf("network") !== -1 || texto.indexOf("load failed") !== -1) {
-      return "Não consegui falar com o servidor. Confira a internet e tente de novo.";
+      return "Couldn't reach the server. Check your internet and try again.";
     }
-    return "Algo deu errado. Tente de novo em instantes.";
+    return "Something went wrong. Please try again in a moment.";
   }
 
   // Mensagem de erro do formulário inteiro (acima do botão)
@@ -218,11 +222,11 @@
   // Devolve { ok, papel, mensagem } para o e-mail da escola
   function validarEmail(valor) {
     var email = valor.trim().toLowerCase();
-    if (!email) return { ok: false, mensagem: "Digite o seu e-mail da escola." };
+    if (!email) return { ok: false, mensagem: "Enter your school email." };
 
     var partes = email.split("@");
     if (partes.length !== 2 || !partes[0] || !partes[1]) {
-      return { ok: false, mensagem: "Digite um e-mail completo, como nome.sobrenome@alunos.g12.br." };
+      return { ok: false, mensagem: "Enter a full email, like name.surname@alunos.g12.br." };
     }
 
     var usuario = partes[0];
@@ -235,23 +239,23 @@
       return {
         ok: false,
         mensagem: PROFESSORES_ATIVOS
-          ? "Use o e-mail da escola: nome.sobrenome@alunos.g12.br (alunos) ou terminado em @santanna.g12.br (professores)."
-          : "Por enquanto o site é só para alunos. Use o e-mail nome.sobrenome@alunos.g12.br."
+          ? "Use your school email: name.surname@alunos.g12.br (students) or ending in @santanna.g12.br (teachers)."
+          : "For now the site is for students only. Use your name.surname@alunos.g12.br email."
       };
     }
     // letras/números separados por ponto, hífen ou sublinhado, sem repetir nem começar/terminar com símbolo
     if (!/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(usuario)) {
-      return { ok: false, mensagem: "O e-mail tem caracteres inválidos ou pontos no lugar errado." };
+      return { ok: false, mensagem: "The email has invalid characters or misplaced dots." };
     }
     if (papel === "aluno" && usuario.indexOf(".") === -1) {
-      return { ok: false, mensagem: "No e-mail de aluno, use o formato nome.sobrenome@alunos.g12.br." };
+      return { ok: false, mensagem: "For a student email, use the format name.surname@alunos.g12.br." };
     }
     return { ok: true, papel: papel, email: email };
   }
 
   function validarSenha(valor) {
-    if (valor.length < 8) return "A senha precisa ter pelo menos 8 caracteres.";
-    if (!/[A-Za-z]/.test(valor) || !/\d/.test(valor)) return "Use letras e números na senha.";
+    if (valor.length < 8) return "The password must have at least 8 characters.";
+    if (!/[A-Za-z]/.test(valor) || !/\d/.test(valor)) return "Use letters and numbers in the password.";
     return "";
   }
 
@@ -267,7 +271,7 @@
       var r = validarEmail(email.value);
       // PROFESSORES-DESLIGADOS: cadastro novo de professor fica fechado (o login de quem já tem conta continua)
       if (r.ok && r.papel === "professor" && !PROFESSORES_ATIVOS) {
-        r = { ok: false, mensagem: "Por enquanto o site é só para alunos. Use o e-mail nome.sobrenome@alunos.g12.br." };
+        r = { ok: false, mensagem: "For now the site is for students only. Use your name.surname@alunos.g12.br email." };
       }
       mostrarErro(email, r.ok ? "" : r.mensagem);
       return r;
@@ -278,8 +282,8 @@
       return !msg;
     }
     function checarSenha2() {
-      var msg = senha2.value && senha2.value !== senha.value ? "As senhas não são iguais." : "";
-      if (!senha2.value) msg = "Repita a senha para confirmar.";
+      var msg = senha2.value && senha2.value !== senha.value ? "The passwords do not match." : "";
+      if (!senha2.value) msg = "Repeat the password to confirm.";
       mostrarErro(senha2, msg);
       return !msg;
     }
@@ -291,7 +295,7 @@
     // professor tem mais etapas que aluno: o contador acompanha o e-mail digitado
     email.addEventListener("input", function () {
       var r = validarEmail(email.value);
-      definirEtapa("Etapa 1 de " + (r.ok && r.papel === "professor" ? 4 : 2) + " · Cadastro");
+      definirEtapa("Step 1 of " + (r.ok && r.papel === "professor" && PROFESSORES_ATIVOS ? 4 : 2) + " · Sign up");
     });
 
     // depois do primeiro erro, a mensagem some assim que a pessoa corrige
@@ -321,11 +325,11 @@
       var aviso = avisoDoFormulario(form);
       aviso.textContent = "";
       if (!c) {
-        aviso.textContent = "Não foi possível carregar o servidor. Recarregue a página.";
+        aviso.textContent = "Couldn't load the server connection. Reload the page.";
         return;
       }
 
-      ocupado(form, true, "Criando conta...");
+      ocupado(form, true, "Creating account...");
       try {
         // O servidor confere de novo se o e-mail é da escola.
         // Na demonstração o projeto NÃO exige confirmação por e-mail: a sessão já vem aberta.
@@ -340,8 +344,8 @@
         }
         // Sem sessão = o projeto ainda está pedindo confirmação por e-mail (opção "Confirm email"
         // ligada no painel do Supabase), e a demonstração não envia e-mails.
-        aviso.textContent = "A conta foi criada, mas o servidor ainda está pedindo confirmação por e-mail, " +
-          "e a demonstração não envia e-mails. Avise os desenvolvedores do site.";
+        aviso.textContent = "The account was created, but the server is still asking for email confirmation, " +
+          "and the demo does not send emails. Let the site developers know.";
       } catch (erro) {
         aviso.textContent = traduzirErro(erro);
       } finally {
@@ -375,8 +379,8 @@
       document.querySelectorAll(".somente-aluno").forEach(function (bloco) {
         bloco.hidden = true;
       });
-      definirEtapa("Etapa 2 de 4 · Informações");
-      form.querySelector("button[type=submit]").textContent = "Continuar";
+      definirEtapa("Step 2 of 4 · Information");
+      form.querySelector("button[type=submit]").textContent = "Continue";
     }
     // se a pessoa já preencheu antes (ou voltou da etapa seguinte), os dados aparecem
     // (o que a pessoa já digitou ou escolheu enquanto a página carregava não é apagado)
@@ -392,24 +396,24 @@
 
     function checarNome() {
       var texto = nome.value.trim().replace(/\s+/g, " ");
-      var msg = texto.split(" ").length < 2 || texto.length < 5 ? "Digite o seu nome completo (nome e sobrenome)." : "";
+      var msg = texto.split(" ").length < 2 || texto.length < 5 ? "Enter your full name (first and last name)." : "";
       mostrarErro(nome, msg);
       return !msg;
     }
     function checarAno() {
-      var msg = ano.value ? "" : "Escolha o seu ano escolar.";
+      var msg = ano.value ? "" : "Choose your grade.";
       mostrarErro(ano, msg);
       return !msg;
     }
     function programaEscolhido() {
       if (PROGRAMA_UNICO) return PROGRAMA_UNICO;
       var marcado = document.querySelector("input[name='programa']:checked");
-      porId("programa-erro").textContent = marcado ? "" : "Escolha o seu programa.";
+      porId("programa-erro").textContent = marcado ? "" : "Choose your program.";
       return marcado ? marcado.value : "";
     }
     function periodoEscolhido() {
       var marcado = document.querySelector("input[name='periodo']:checked");
-      porId("periodo-erro").textContent = marcado ? "" : "Escolha o seu período.";
+      porId("periodo-erro").textContent = marcado ? "" : "Choose your shift.";
       return marcado ? marcado.value : "";
     }
 
@@ -441,14 +445,14 @@
         : { nome: nomeLimpo };
       var aviso = avisoDoFormulario(form);
       aviso.textContent = "";
-      ocupado(form, true, "Salvando...");
+      ocupado(form, true, "Saving...");
       try {
         var salvo = await obterCliente().from("perfis")
           .update(campos)
           .eq("id", conta.usuario.id)
           .select("id");
         if (salvo.error || !salvo.data || !salvo.data.length) {
-          aviso.textContent = "Não consegui salvar. Tente de novo em instantes.";
+          aviso.textContent = "Couldn't save. Please try again in a moment.";
           return;
         }
       } catch (erro) {
@@ -464,7 +468,7 @@
         return;
       }
 
-      porId("sucesso-texto").textContent = "Bem-vindo(a), " + primeiroNome(nomeLimpo) + "!";
+      porId("sucesso-texto").textContent = "Welcome, " + primeiroNome(nomeLimpo) + "!";
       form.hidden = true;
       porId("sucesso").hidden = false;
       document.querySelector(".auth-lead").hidden = true;
@@ -512,7 +516,7 @@
       evento.preventDefault();
       var dias = selecionados();
       if (!dias.length) {
-        erro.textContent = "Escolha pelo menos um dia da semana.";
+        erro.textContent = "Choose at least one day of the week.";
         caixas[0].focus();
         return;
       }
@@ -574,8 +578,8 @@
       legenda.textContent = d.nome;
       var linha = document.createElement("div");
       linha.className = "horario__linha";
-      linha.appendChild(criarCampo("ini-" + d.id, "Das"));
-      linha.appendChild(criarCampo("fim-" + d.id, "Às"));
+      linha.appendChild(criarCampo("ini-" + d.id, "From"));
+      linha.appendChild(criarCampo("fim-" + d.id, "To"));
       var erro = document.createElement("p");
       erro.className = "field__error";
       erro.id = "erro-" + d.id;
@@ -602,10 +606,10 @@
     function conferirDia(id) {
       var c = campos(id);
       var msg = "";
-      if (!c.ini.value || !c.fim.value) msg = "Informe o horário de início e de fim.";
+      if (!c.ini.value || !c.fim.value) msg = "Enter the start and end times.";
       else if (c.ini.value < HORA_MIN || c.fim.value > HORA_MAX || c.ini.value > HORA_MAX || c.fim.value < HORA_MIN)
-        msg = "Use horários entre " + HORA_MIN + " e " + HORA_MAX + ".";
-      else if (c.fim.value <= c.ini.value) msg = "O horário final precisa ser depois do início.";
+        msg = "Use times between " + HORA_MIN + " and " + HORA_MAX + ".";
+      else if (c.fim.value <= c.ini.value) msg = "The end time must be after the start time.";
       c.erro.textContent = msg;
       [c.ini, c.fim].forEach(function (input) {
         input.setAttribute("aria-invalid", msg ? "true" : "false");
@@ -628,7 +632,7 @@
     porId("copiar").addEventListener("click", function () {
       var primeiro = campos(dias[0].id);
       if (!primeiro.ini.value || !primeiro.fim.value) {
-        status.textContent = "Preencha o primeiro dia (" + dias[0].nome + ") para copiar.";
+        status.textContent = "Fill in the first day (" + dias[0].nome + ") to copy.";
         primeiro.ini.focus();
         return;
       }
@@ -638,7 +642,7 @@
         c.fim.value = primeiro.fim.value;
         if (c.erro.textContent) conferirDia(d.id);
       });
-      status.textContent = "Horário de " + dias[0].nome + " copiado para todos os dias.";
+      status.textContent = "Hours for " + dias[0].nome + " copied to all days.";
     });
 
     form.addEventListener("submit", async function (evento) {
@@ -660,19 +664,19 @@
       });
       var aviso = avisoDoFormulario(form);
       aviso.textContent = "";
-      ocupado(form, true, "Salvando...");
+      ocupado(form, true, "Saving...");
       try {
         var cl = obterCliente();
         var gravou = await cl.from("horarios_professor").upsert(linhas, { onConflict: "professor_id,dia" });
         if (gravou.error) {
-          aviso.textContent = "Não consegui salvar os horários. Tente de novo em instantes.";
+          aviso.textContent = "Couldn't save the hours. Please try again in a moment.";
           return;
         }
         var apagou = await cl.from("horarios_professor").delete()
           .eq("professor_id", ctx.usuario.id)
           .not("dia", "in", "(" + dias.map(function (d) { return d.id; }).join(",") + ")");
         if (apagou.error) {
-          aviso.textContent = "Salvei os horários, mas não consegui tirar os dias antigos. Tente de novo.";
+          aviso.textContent = "Saved the hours, but couldn't remove the old days. Please try again.";
           return;
         }
       } catch (erro) {
@@ -691,10 +695,10 @@
         var nomeDia = document.createElement("strong");
         nomeDia.textContent = d.nome;
         item.appendChild(nomeDia);
-        item.appendChild(document.createTextNode(": das " + c.ini.value + " às " + c.fim.value));
+        item.appendChild(document.createTextNode(": from " + c.ini.value + " to " + c.fim.value));
         resumo.appendChild(item);
       });
-      porId("sucesso-texto").textContent = "Bem-vindo(a), " + primeiroNome(ctx.perfil.nome) + "!";
+      porId("sucesso-texto").textContent = "Welcome, " + primeiroNome(ctx.perfil.nome) + "!";
       form.hidden = true;
       porId("acoes-voltar").hidden = true;
       document.querySelector(".auth-lead").hidden = true;
@@ -719,7 +723,7 @@
     }
     function checarSenha() {
       // no login só pedimos que a senha seja digitada: quem confere é o servidor
-      var msg = senha.value ? "" : "Digite a sua senha.";
+      var msg = senha.value ? "" : "Enter your password.";
       mostrarErro(senha, msg);
       return !msg;
     }
@@ -740,8 +744,8 @@
     // Mostra a tela de "você entrou" (por enquanto não existe página depois do login)
     function mostrarEntrou(conta) {
       var nome = conta.perfil.nome ? primeiroNome(conta.perfil.nome) : conta.perfil.email;
-      porId("logado-titulo").textContent = "Você entrou, " + nome + "!";
-      porId("logado-texto").textContent = "Você já pode cadastrar os livros que quer trocar ou doar.";
+      porId("logado-titulo").textContent = "You are signed in, " + nome + "!";
+      porId("logado-texto").textContent = "You can now add the books you want to swap or donate.";
       form.hidden = true;
       porId("aviso-login").hidden = false;
       aviso.hidden = false;
@@ -769,11 +773,11 @@
       var erroForm = avisoDoFormulario(form);
       erroForm.textContent = "";
       if (!c) {
-        erroForm.textContent = "Não foi possível carregar o servidor. Recarregue a página.";
+        erroForm.textContent = "Couldn't load the server connection. Reload the page.";
         return;
       }
 
-      ocupado(form, true, "Entrando...");
+      ocupado(form, true, "Signing in...");
       try {
         var emailLimpo = email.value.trim().toLowerCase();
         var resposta = await c.auth.signInWithPassword({ email: emailLimpo, password: senha.value });
@@ -783,7 +787,7 @@
         }
         var conta = await carregarConta();
         if (!conta) {
-          erroForm.textContent = "Entrei, mas não achei o seu perfil. Tente de novo.";
+          erroForm.textContent = "Signed in, but couldn't find your profile. Please try again.";
           return;
         }
         // cadastro pela metade: continua de onde parou

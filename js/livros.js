@@ -90,14 +90,14 @@
   // Devolve { ok, isbn13 } ou { ok:false, mensagem }. Aceita ISBN de 10 ou 13 números.
   function interpretarIsbn(valor) {
     var s = String(valor || "").replace(/[\s-]/g, "").toUpperCase();
-    if (!s) return { ok: false, mensagem: "Digite o ISBN do livro." };
+    if (!s) return { ok: false, mensagem: "Enter the book's ISBN." };
     if (!/^(\d{13}|\d{9}[\dX])$/.test(s)) {
-      return { ok: false, mensagem: "O ISBN tem 10 ou 13 números (pode ter hífens)." };
+      return { ok: false, mensagem: "An ISBN has 10 or 13 digits (hyphens are allowed)." };
     }
-    var invalido = { ok: false, mensagem: "Esse ISBN não é válido. Confira os números: o último é um dígito de verificação." };
+    var invalido = { ok: false, mensagem: "This ISBN isn't valid. Check the digits: the last one is a check digit." };
     if (s.length === 13) {
       if (!/^97[89]/.test(s)) {
-        return { ok: false, mensagem: "Esse número não parece um ISBN: o de 13 números começa com 978 ou 979." };
+        return { ok: false, mensagem: "That number doesn't look like an ISBN: a 13-digit one starts with 978 or 979." };
       }
       return digitoIsbn13(s.slice(0, 12)) === Number(s.charAt(12)) ? { ok: true, isbn13: s } : invalido;
     }
@@ -240,7 +240,7 @@
       var aviso = avisoDoFormulario(formIsbn);
       aviso.textContent = "";
       atual.isbn13 = r.isbn13;
-      ocupado(botaoBuscar, true, "Procurando...");
+      ocupado(botaoBuscar, true, "Searching...");
       try {
         // 1) já está no catálogo do site?
         var noCatalogo = await c.from("livros")
@@ -249,7 +249,7 @@
           .maybeSingle();
         if (noCatalogo.data) {
           mostrarLivro(noCatalogo.data, "catalogo", noCatalogo.data.fonte,
-            "Esse livro já está no catálogo do site. Falta só dizer como está o seu exemplar.");
+            "This book is already in the site catalog. You just need to tell us the condition of your copy.");
           return;
         }
 
@@ -267,7 +267,7 @@
             return;
           }
           mostrarLivro(null, "manual", "manual",
-            "Não consegui consultar as bases de livros agora. Você pode preencher os dados à mão.");
+            "Couldn't search the book databases right now. You can fill in the details by hand.");
           return;
         }
         var d = resposta.data;
@@ -275,13 +275,13 @@
           var fonte = d.fontes && d.fontes.length ? d.fontes[0] : "manual";
           var nomes = (d.fontes || []).map(function (f) { return NOMES_DAS_FONTES[f] || f; }).join(", ");
           mostrarLivro(d.dados, "fora", fonte,
-            "Achamos o livro (" + nomes + ")! Confira os dados antes de salvar: eles podem ter erros.");
+            "We found the book (" + nomes + ")! Check the details before saving: they may have errors.");
         } else {
           mostrarLivro(null, "manual", "manual",
-            "Não achamos esse livro nas bases. Preencha os dados à mão.");
+            "We didn't find this book in the databases. Fill in the details by hand.");
         }
       } catch (erro) {
-        aviso.textContent = "Algo deu errado. Confira a internet e tente de novo.";
+        aviso.textContent = "Something went wrong. Check your internet and try again.";
       } finally {
         ocupado(botaoBuscar, false);
       }
@@ -302,7 +302,7 @@
     }
 
     function limiteDeTexto(campo, max, nome) {
-      var msg = campo.value.length > max ? nome + " pode ter até " + max + " letras." : "";
+      var msg = campo.value.length > max ? nome + " can have up to " + max + " characters." : "";
       mostrarErro(campo, msg);
       return !msg;
     }
@@ -329,15 +329,15 @@
     formLivro.addEventListener("submit", async function (evento) {
       evento.preventDefault();
       var titulo = campos.titulo.value.trim().replace(/\s+/g, " ");
-      mostrarErro(campos.titulo, titulo ? "" : "Digite o título do livro.");
-      var okTitulo = Boolean(titulo) && limiteDeTexto(campos.titulo, 300, "O título");
-      var okAutores = limiteDeTexto(campos.autores, 300, "O campo de autores");
-      var okEditora = limiteDeTexto(campos.editora, 200, "A editora");
-      var ano = numeroOuNulo(campos.ano, 1400, 2100, "Digite um ano com 4 números, como 2005.");
-      var paginas = numeroOuNulo(campos.paginas, 1, 20000, "Digite só números, entre 1 e 20000.");
-      var estado = radioEscolhido("estado", "estado-erro", "Escolha como está o seu exemplar.");
-      var oferta = radioEscolhido("oferta", "oferta-erro", "Escolha o que você quer fazer com o livro.");
-      var okObs = limiteDeTexto(campos.observacao, 200, "A observação");
+      mostrarErro(campos.titulo, titulo ? "" : "Enter the book title.");
+      var okTitulo = Boolean(titulo) && limiteDeTexto(campos.titulo, 300, "The title");
+      var okAutores = limiteDeTexto(campos.autores, 300, "The authors field");
+      var okEditora = limiteDeTexto(campos.editora, 200, "The publisher");
+      var ano = numeroOuNulo(campos.ano, 1400, 2100, "Enter a 4-digit year, like 2005.");
+      var paginas = numeroOuNulo(campos.paginas, 1, 20000, "Enter numbers only, between 1 and 20000.");
+      var estado = radioEscolhido("estado", "estado-erro", "Choose the condition of your copy.");
+      var oferta = radioEscolhido("oferta", "oferta-erro", "Choose what you want to do with the book.");
+      var okObs = limiteDeTexto(campos.observacao, 200, "The note");
 
       if (!okTitulo) return campos.titulo.focus();
       if (!okAutores) return campos.autores.focus();
@@ -351,7 +351,7 @@
       var c = obterCliente();
       var aviso = avisoDoFormulario(formLivro);
       aviso.textContent = "";
-      ocupado(botaoSalvar, true, "Salvando...");
+      ocupado(botaoSalvar, true, "Saving...");
       try {
         // Livro novo no catálogo (se for de outra pessoa que já cadastrou, não mexe nele)
         if (atual.origem !== "catalogo") {
@@ -368,8 +368,8 @@
           // 23505 = alguém acabou de cadastrar o mesmo ISBN: tudo bem, o exemplar segue
           if (novo.error && novo.error.code !== "23505") {
             aviso.textContent = novo.error.code === "42501"
-              ? "Não foi possível salvar. Termine o seu cadastro primeiro."
-              : "Algum dado não foi aceito. Confira os campos e tente de novo.";
+              ? "Couldn't save. Finish your sign-up first."
+              : "Some data wasn't accepted. Check the fields and try again.";
             return;
           }
         }
@@ -381,18 +381,18 @@
         });
         if (exemplar.error) {
           aviso.textContent = exemplar.error.code === "42501"
-            ? "Não foi possível salvar. Termine o seu cadastro primeiro."
-            : "Não consegui salvar o seu exemplar. Tente de novo em instantes.";
+            ? "Couldn't save. Finish your sign-up first."
+            : "Couldn't save your copy. Please try again in a moment.";
           return;
         }
       } catch (erro) {
-        aviso.textContent = "Algo deu errado. Confira a internet e tente de novo.";
+        aviso.textContent = "Something went wrong. Check your internet and try again.";
         return;
       } finally {
         ocupado(botaoSalvar, false);
       }
 
-      porId("sucesso-texto").textContent = "“" + titulo + "” já está no site, disponível para troca ou doação.";
+      porId("sucesso-texto").textContent = "“" + titulo + "” is now on the site, available for swapping or donating.";
       formLivro.hidden = true;
       porId("titulo").hidden = true;
       porId("sucesso").hidden = false;

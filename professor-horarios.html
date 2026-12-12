@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Horários na escola | Troca de Livros</title>
+  <title>Hours at school | Book Swap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -13,28 +13,28 @@
 <body class="auth-page" data-page="professor-horarios">
 
   <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
-  <p class="demo-selo" role="note">Versão de demonstração</p>
+  <p class="demo-selo" role="note">Demo version</p>
 
 
   <!-- Etapa só para professores (e-mail @santanna.g12.br).
        Os dias vêm da etapa anterior; cada dia escolhido ganha uma linha "das … às …". -->
   <main class="auth">
     <section class="auth-card" aria-labelledby="titulo">
-      <p class="auth-step">Etapa 4 de 4 · Horários</p>
-      <h1 id="titulo">Horários na escola</h1>
-      <p class="auth-lead">Informe o horário em que você fica na escola em cada dia.</p>
+      <p class="auth-step">Step 4 of 4 · Hours</p>
+      <h1 id="titulo">Hours at school</h1>
+      <p class="auth-lead">Enter the hours you are at school on each day.</p>
 
       <form id="form-horarios" novalidate>
         <div id="lista-horarios"></div>
 
-        <button class="link-button link-button--block" type="button" id="copiar">Usar o mesmo horário em todos os dias</button>
+        <button class="link-button link-button--block" type="button" id="copiar">Use the same hours on every day</button>
         <p class="auth-status" id="status" role="status"></p>
 
-        <button class="btn-gradient" type="submit">Concluir cadastro</button>
+        <button class="btn-gradient" type="submit">Finish sign-up</button>
       </form>
 
       <div class="auth-actions auth-actions--center" id="acoes-voltar">
-        <a class="link-button" id="voltar" href="professor-dias.html">&larr; Voltar</a>
+        <a class="link-button" id="voltar" href="professor-dias.html">&larr; Back</a>
       </div>
 
       <!-- Tela de sucesso: aparece no lugar do formulário -->
@@ -42,20 +42,20 @@
         <div class="envelope envelope--ok" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
         </div>
-        <h2 class="auth-done" id="sucesso-titulo" tabindex="-1">Cadastro concluído!</h2>
+        <h2 class="auth-done" id="sucesso-titulo" tabindex="-1">Sign-up complete!</h2>
         <p class="auth-lead" id="sucesso-texto"></p>
-        <ul class="resumo" id="resumo" aria-label="Seus horários na escola"></ul>
+        <ul class="resumo" id="resumo" aria-label="Your hours at school"></ul>
         <div class="test-box" role="note">
-          <strong>Modo de teste.</strong> Estes dados agora são salvos de verdade no banco de dados (Supabase).
+          <strong>Test mode.</strong> This data is now saved for real in the database (Supabase).
         </div>
-        <a class="btn-gradient btn-gradient--link" href="cadastrar-livro.html">Cadastrar um livro</a>
+        <a class="btn-gradient btn-gradient--link" href="cadastrar-livro.html">Add a book</a>
         <div class="auth-actions auth-actions--center">
-          <a class="link-button" href="index.html">Ir para o início</a>
+          <a class="link-button" href="index.html">Go to home</a>
         </div>
       </div>
     </section>
 
-    <a class="auth-back" href="index.html">&larr; Voltar ao início</a>
+    <a class="auth-back" href="index.html">&larr; Back to home</a>
   </main>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>

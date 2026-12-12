@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dias na escola | Troca de Livros</title>
+  <title>Days at school | Book Swap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -13,40 +13,40 @@
 <body class="auth-page" data-page="professor-dias">
 
   <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
-  <p class="demo-selo" role="note">Versão de demonstração</p>
+  <p class="demo-selo" role="note">Demo version</p>
 
 
   <!-- Etapa só para professores (e-mail @santanna.g12.br).
        Quem não é professor é mandado de volta pelo js/auth.js. -->
   <main class="auth">
     <section class="auth-card" aria-labelledby="titulo">
-      <p class="auth-step">Etapa 3 de 4 · Dias na escola</p>
-      <h1 id="titulo">Dias na escola</h1>
-      <p class="auth-lead">Em quais dias da semana você fica na escola?</p>
+      <p class="auth-step">Step 3 of 4 · Days at school</p>
+      <h1 id="titulo">Days at school</h1>
+      <p class="auth-lead">On which days of the week are you at school?</p>
 
       <form id="form-dias" novalidate>
         <fieldset class="field" aria-describedby="dias-dica dias-erro">
-          <legend class="sr-only">Dias da semana</legend>
+          <legend class="sr-only">Days of the week</legend>
           <div class="choices choices--list">
-            <label class="choice"><input type="checkbox" name="dia" value="seg"><span>Segunda-feira</span></label>
-            <label class="choice"><input type="checkbox" name="dia" value="ter"><span>Terça-feira</span></label>
-            <label class="choice"><input type="checkbox" name="dia" value="qua"><span>Quarta-feira</span></label>
-            <label class="choice"><input type="checkbox" name="dia" value="qui"><span>Quinta-feira</span></label>
-            <label class="choice"><input type="checkbox" name="dia" value="sex"><span>Sexta-feira</span></label>
+            <label class="choice"><input type="checkbox" name="dia" value="seg"><span>Monday</span></label>
+            <label class="choice"><input type="checkbox" name="dia" value="ter"><span>Tuesday</span></label>
+            <label class="choice"><input type="checkbox" name="dia" value="qua"><span>Wednesday</span></label>
+            <label class="choice"><input type="checkbox" name="dia" value="qui"><span>Thursday</span></label>
+            <label class="choice"><input type="checkbox" name="dia" value="sex"><span>Friday</span></label>
           </div>
-          <p class="field__hint" id="dias-dica">Marque todos os dias em que você está na escola.</p>
+          <p class="field__hint" id="dias-dica">Check every day you are at school.</p>
           <p class="field__error" id="dias-erro" role="alert"></p>
         </fieldset>
 
-        <button class="btn-gradient" type="submit">Continuar</button>
+        <button class="btn-gradient" type="submit">Continue</button>
       </form>
 
       <div class="auth-actions auth-actions--center">
-        <a class="link-button" id="voltar" href="informacoes.html">&larr; Voltar</a>
+        <a class="link-button" id="voltar" href="informacoes.html">&larr; Back</a>
       </div>
     </section>
 
-    <a class="auth-back" href="index.html">&larr; Voltar ao início</a>
+    <a class="auth-back" href="index.html">&larr; Back to home</a>
   </main>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>

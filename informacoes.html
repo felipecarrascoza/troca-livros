@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Informações adicionais | Troca de Livros</title>
+  <title>Additional information | Book Swap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -13,22 +13,22 @@
 <body class="auth-page" data-page="informacoes">
 
   <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
-  <p class="demo-selo" role="note">Versão de demonstração</p>
+  <p class="demo-selo" role="note">Demo version</p>
 
 
   <main class="auth">
     <section class="auth-card" aria-labelledby="titulo" id="cartao">
-      <p class="auth-step">Etapa 2 de 2 · Informações</p>
-      <h1 id="titulo">Informações adicionais</h1>
-      <p class="auth-lead">Falta pouco! Conte um pouco sobre você.</p>
+      <p class="auth-step">Step 2 of 2 · Information</p>
+      <h1 id="titulo">Additional information</h1>
+      <p class="auth-lead">Almost there! Tell us a bit about yourself.</p>
 
       <form id="form-informacoes" novalidate>
 
         <div class="field">
-          <label for="nome">Nome completo</label>
+          <label for="nome">Full name</label>
           <div class="field__control">
             <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-            <input id="nome" name="nome" type="text" autocomplete="name" placeholder="Nome e sobrenome"
+            <input id="nome" name="nome" type="text" autocomplete="name" placeholder="First and last name"
                    aria-describedby="nome-erro" required>
           </div>
           <p class="field__error" id="nome-erro" role="alert"></p>
@@ -52,10 +52,10 @@
         -->
 
         <div class="field somente-aluno">
-          <label for="ano">Ano escolar</label>
+          <label for="ano">Grade</label>
           <div class="field__control">
             <select id="ano" name="ano" aria-describedby="ano-erro" required>
-              <option value="">Escolha o seu ano</option>
+              <option value="">Choose your grade</option>
               <!-- Programa Internacional: o valor salvo é o nome em inglês. O ano muda sozinho a cada
                    agosto (veja docs/ANO-ESCOLAR-AUTOMATICO.md). Nomes antigos em português: 6º a 9º ano
                    (Fundamental) e 1º a 3º ano (Ensino Médio). -->
@@ -72,18 +72,18 @@
         </div>
 
         <fieldset class="field somente-aluno" aria-describedby="periodo-erro">
-          <legend>Período</legend>
+          <legend>Shift</legend>
           <!-- NOTURNO-DESLIGADO: a opção Noturno e a grade de 3 colunas (class="choices") ficam guardadas aqui.
                Para religar: tire o modificador de 2 colunas da classe do bloco e descomente a linha do Noturno.
           <label class="choice"><input type="radio" name="periodo" value="Noturno"><span>Noturno</span></label> -->
           <div class="choices choices--2">
-            <label class="choice"><input type="radio" name="periodo" value="Diurno"><span>Diurno</span></label>
-            <label class="choice"><input type="radio" name="periodo" value="Integral"><span>Integral</span></label>
+            <label class="choice"><input type="radio" name="periodo" value="Diurno"><span>Daytime</span></label>
+            <label class="choice"><input type="radio" name="periodo" value="Integral"><span>Full-time</span></label>
           </div>
           <p class="field__error" id="periodo-erro" role="alert"></p>
         </fieldset>
 
-        <button class="btn-gradient" type="submit">Concluir cadastro</button>
+        <button class="btn-gradient" type="submit">Finish sign-up</button>
       </form>
 
       <!-- Tela de sucesso: aparece no lugar do formulário -->
@@ -91,19 +91,19 @@
         <div class="envelope envelope--ok" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
         </div>
-        <h2 class="auth-done" id="sucesso-titulo" tabindex="-1">Cadastro concluído!</h2>
+        <h2 class="auth-done" id="sucesso-titulo" tabindex="-1">Sign-up complete!</h2>
         <p class="auth-lead" id="sucesso-texto"></p>
         <div class="test-box" role="note">
-          <strong>Modo de teste.</strong> Estes dados agora são salvos de verdade no banco de dados (Supabase).
+          <strong>Test mode.</strong> This data is now saved for real in the database (Supabase).
         </div>
-        <a class="btn-gradient btn-gradient--link" href="cadastrar-livro.html">Cadastrar um livro</a>
+        <a class="btn-gradient btn-gradient--link" href="cadastrar-livro.html">Add a book</a>
         <div class="auth-actions auth-actions--center">
-          <a class="link-button" href="index.html">Ir para o início</a>
+          <a class="link-button" href="index.html">Go to home</a>
         </div>
       </div>
     </section>
 
-    <a class="auth-back" href="index.html">&larr; Voltar ao início</a>
+    <a class="auth-back" href="index.html">&larr; Back to home</a>
   </main>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
