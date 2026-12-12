@@ -4,9 +4,8 @@ Por enquanto o site é **só para alunos** (Middle School e High School) e **sem
 Noturno**, para testar tudo com um grupo pequeno. Nada foi apagado: o código de professor
 continua no repositório, só desligado.
 
-> **Status:** o site já está com professor e Noturno desligados, mas a migração do banco
-> **ainda não foi aplicada** (existem 1 conta de professor e 1 aluno do Noturno no banco).
-> Enquanto isso, o servidor ainda aceita os dois.
+> **Status:** site e banco estão com professor e Noturno desligados. A migração foi aplicada
+> em 12/12/2026, depois de apagar as 2 contas de teste (uma de professor e uma do Noturno).
 
 ## Onde está guardado o "antes"
 

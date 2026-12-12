@@ -1,6 +1,6 @@
 -- Troca-Livros: por enquanto o site é só para alunos, e sem o período Noturno.
--- STATUS: AINDA NÃO APLICADA NO BANCO. Antes, decidir o que fazer com a conta de professor
--- e com o aluno do Noturno que já existem (esta migração recusaria o Noturno dele).
+-- STATUS: aplicada no banco em 12/12/2026 (depois de apagar as 2 contas de teste que
+-- eram de professor e de Noturno).
 -- Para voltar (professores e Noturno), veja docs/RESTAURAR-PROFESSORES-E-NOTURNO.md.
 -- Nada é apagado: as tabelas e colunas de professor continuam existindo.
 
