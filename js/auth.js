@@ -26,6 +26,11 @@
   var DOMINIO_ALUNO = "alunos.g12.br";
   var DOMINIO_PROFESSOR = "santanna.g12.br";
 
+  // PROFESSORES-DESLIGADOS: por enquanto o site é só para alunos (Middle e High School).
+  // O código do professor continua aqui, só desligado. Para religar, troque false por true
+  // e veja docs/RESTAURAR-PROFESSORES-E-NOTURNO.md (o banco também precisa voltar).
+  var PROFESSORES_ATIVOS = false;
+
   var DIAS = [
     { id: "seg", nome: "Segunda-feira" },
     { id: "ter", nome: "Terça-feira" },
@@ -224,7 +229,9 @@
     if (!papel) {
       return {
         ok: false,
-        mensagem: "Use o e-mail da escola: nome.sobrenome@alunos.g12.br (alunos) ou terminado em @santanna.g12.br (professores)."
+        mensagem: PROFESSORES_ATIVOS
+          ? "Use o e-mail da escola: nome.sobrenome@alunos.g12.br (alunos) ou terminado em @santanna.g12.br (professores)."
+          : "Por enquanto o site é só para alunos. Use o e-mail nome.sobrenome@alunos.g12.br."
       };
     }
     // letras/números separados por ponto, hífen ou sublinhado, sem repetir nem começar/terminar com símbolo
@@ -253,6 +260,10 @@
 
     function checarEmail() {
       var r = validarEmail(email.value);
+      // PROFESSORES-DESLIGADOS: cadastro novo de professor fica fechado (o login de quem já tem conta continua)
+      if (r.ok && r.papel === "professor" && !PROFESSORES_ATIVOS) {
+        r = { ok: false, mensagem: "Por enquanto o site é só para alunos. Use o e-mail nome.sobrenome@alunos.g12.br." };
+      }
       mostrarErro(email, r.ok ? "" : r.mensagem);
       return r;
     }

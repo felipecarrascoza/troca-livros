@@ -65,10 +65,12 @@
 
         <fieldset class="field somente-aluno" aria-describedby="periodo-erro">
           <legend>Período</legend>
-          <div class="choices">
+          <!-- NOTURNO-DESLIGADO: a opção Noturno e a grade de 3 colunas (class="choices") ficam guardadas aqui.
+               Para religar: tire o modificador de 2 colunas da classe do bloco e descomente a linha do Noturno.
+          <label class="choice"><input type="radio" name="periodo" value="Noturno"><span>Noturno</span></label> -->
+          <div class="choices choices--2">
             <label class="choice"><input type="radio" name="periodo" value="Diurno"><span>Diurno</span></label>
             <label class="choice"><input type="radio" name="periodo" value="Integral"><span>Integral</span></label>
-            <label class="choice"><input type="radio" name="periodo" value="Noturno"><span>Noturno</span></label>
           </div>
           <p class="field__error" id="periodo-erro" role="alert"></p>
         </fieldset>
