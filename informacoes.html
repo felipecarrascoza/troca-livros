@@ -56,13 +56,16 @@
           <div class="field__control">
             <select id="ano" name="ano" aria-describedby="ano-erro" required>
               <option value="">Escolha o seu ano</option>
-              <option>6º ano (Fundamental)</option>
-              <option>7º ano (Fundamental)</option>
-              <option>8º ano (Fundamental)</option>
-              <option>9º ano (Fundamental)</option>
-              <option>1º ano (Ensino Médio)</option>
-              <option>2º ano (Ensino Médio)</option>
-              <option>3º ano (Ensino Médio)</option>
+              <!-- Programa Internacional: o valor salvo é o nome em inglês. O ano muda sozinho a cada
+                   agosto (veja docs/ANO-ESCOLAR-AUTOMATICO.md). Nomes antigos em português: 6º a 9º ano
+                   (Fundamental) e 1º a 3º ano (Ensino Médio). -->
+              <option value="Sixth grade">Sixth grade (Middle School)</option>
+              <option value="Seventh grade">Seventh grade (Middle School)</option>
+              <option value="Eighth grade">Eighth grade (Middle School)</option>
+              <option value="Ninth grade">Ninth grade (High School)</option>
+              <option value="Tenth grade">Tenth grade (High School)</option>
+              <option value="Eleventh grade">Eleventh grade (High School)</option>
+              <option value="Twelfth grade">Twelfth grade (High School)</option>
             </select>
           </div>
           <p class="field__error" id="ano-erro" role="alert"></p>
