@@ -1,6 +1,6 @@
 # Aba de devs (Fase 1)
 
-A página **`dev.html`** é o painel dos desenvolvedores: mostra **só números e resultados de
+A página **`dev.html`** (o painel está em **inglês**, o resto deste documento em português) é o painel dos desenvolvedores: mostra **só números e resultados de
 checagens**, para testar e acompanhar o site sem olhar dados das pessoas.
 
 Ela **não tem link** em nenhuma outra página (é só abrir `.../dev.html`). Isso não é segurança:

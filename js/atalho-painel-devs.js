@@ -31,7 +31,7 @@
     var a = document.createElement("a");
     a.className = "atalho-painel-devs";
     a.href = "dev.html";
-    a.textContent = "Painel dos devs →";
+    a.textContent = "Dev panel \u2192";
     document.body.appendChild(a);
   }
 

@@ -13,8 +13,8 @@ Para mudar o nome, procure por `Book Swap` nos arquivos `.html`.
 - Nomes dos dias da semana (Monday...) e do contador de etapas ("Step 1 of 2").
 
 ## O que NÃO mudou de propósito
-- **Painel dos devs** (`dev.html`, `js/dev.js`, botão "Painel dos devs →"): continua em português, porque é
-  uma ferramenta interna dos devs. Dá para traduzir depois.
+- ~~Painel dos devs~~ **(já traduzido depois)**: o painel (`dev.html`, `js/dev.js`, o botão "Dev panel →") e os
+  nomes das 10 checagens (migração `20261212000600_checagens_dos_devs_em_ingles.sql`) estão em inglês.
 - **Documentos** da pasta `docs/`, comentários no código e o `js/dev-atalhos.js` (atalhos de teste).
 - **Valores guardados no banco** continuam como eram, só o texto na tela mudou:
 
@@ -24,7 +24,7 @@ Para mudar o nome, procure por `Book Swap` nos arquivos `.html`.
 | New / Good / Fair / Worn | `novo` / `bom` / `regular` / `desgastado` |
 | Swap / Donate / Both | `troca` / `doacao` / `ambos` |
 
-Por isso o painel dos devs mostra esses valores em português.
+O painel dos devs traduz esses valores na tela (ex.: `Diurno` aparece como "Daytime").
 
 ## Como voltar ao português
 Não foi criado um seletor de idioma: os textos estão direto nos arquivos. O site **todo em português**

@@ -95,7 +95,7 @@
 
   function dataCurta(iso) {
     var d = new Date(iso);
-    return isNaN(d) ? String(iso) : d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    return isNaN(d) ? String(iso) : d.toLocaleString("en-US", { dateStyle: "short", timeStyle: "short" });
   }
 
   // Grupo com menos de 5 pessoas vem sem número ("poucos")
@@ -103,48 +103,54 @@
     var ul = porId(idLista);
     limpar(ul);
     if (!itens || !itens.length) {
-      linha(ul, vazio || "Ainda sem dados", "—");
+      linha(ul, vazio || "No data yet", "—");
       return;
     }
     itens.forEach(function (g) {
-      linha(ul, g.grupo, g.poucos ? "poucos (menos de 5)" : g.total);
+      linha(ul, g.grupo, g.poucos ? "few (fewer than 5)" : g.total);
     });
   }
 
   function desenhar(r) {
     var contas = porId("numeros-contas");
     limpar(contas);
-    numero(contas, r.contas, "contas de alunos (sem os devs)");
-    numero(contas, r.perfis_completos, "com perfil completo");
-    numero(contas, r.contas - r.perfis_completos, "só criaram a conta");
+    numero(contas, r.contas, "student accounts (devs excluded)");
+    numero(contas, r.perfis_completos, "with a complete profile");
+    numero(contas, r.contas - r.perfis_completos, "only created the account");
 
     var dias = porId("lista-dias");
     limpar(dias);
     if (r.cadastros_por_dia && r.cadastros_por_dia.length) {
       r.cadastros_por_dia.forEach(function (d) {
-        linha(dias, new Date(d.dia + "T12:00:00").toLocaleDateString("pt-BR"), d.total);
+        linha(dias, new Date(d.dia + "T12:00:00").toLocaleDateString("en-US"), d.total);
       });
     } else {
-      linha(dias, "Nenhum cadastro nos últimos 14 dias", "—");
+      linha(dias, "No sign-ups in the last 14 days", "—");
     }
-    if (r.ultimo_cadastro_em) linha(dias, "Último cadastro", dataCurta(r.ultimo_cadastro_em));
+    if (r.ultimo_cadastro_em) linha(dias, "Last sign-up", dataCurta(r.ultimo_cadastro_em));
 
     grupos("lista-ano", r.por_ano);
-    grupos("lista-programa", r.por_programa);
-    grupos("lista-periodo", r.por_periodo);
+    // os valores guardados no banco continuam em português; aqui só o texto da tela muda
+    function renomear(itens, nomes) {
+      return (itens || []).map(function (g) {
+        return { grupo: nomes[g.grupo] || g.grupo, total: g.total, poucos: g.poucos };
+      });
+    }
+    grupos("lista-programa", renomear(r.por_programa, { Internacional: "International", Brasileiro: "Brazilian" }));
+    grupos("lista-periodo", renomear(r.por_periodo, { Diurno: "Daytime", Integral: "Full-time" }));
 
     var livros = porId("numeros-livros");
     limpar(livros);
-    numero(livros, r.livros, "livros no catálogo");
-    numero(livros, r.exemplares, "exemplares");
-    numero(livros, r.exemplares_disponiveis, "disponíveis");
-    grupos("lista-fonte", r.livros_por_fonte, "Nenhum livro ainda");
-    var nomesOferta = { troca: "Troca", doacao: "Doação", ambos: "Troca e doação" };
+    numero(livros, r.livros, "books in the catalog");
+    numero(livros, r.exemplares, "copies");
+    numero(livros, r.exemplares_disponiveis, "available");
+    grupos("lista-fonte", r.livros_por_fonte, "No books yet");
+    var nomesOferta = { troca: "Swap", doacao: "Donate", ambos: "Swap and donate" };
     grupos("lista-oferta", (r.exemplares_por_oferta || []).map(function (g) {
       return { grupo: nomesOferta[g.grupo] || g.grupo, total: g.total, poucos: g.poucos };
-    }), "Nenhum exemplar ainda");
+    }), "No copies yet");
 
-    porId("gerado-em").textContent = "Números gerados em " + dataCurta(r.gerado_em) + ".";
+    porId("gerado-em").textContent = "Numbers generated at " + dataCurta(r.gerado_em) + ".";
   }
 
   // Mede se o servidor de login responde e quanto demora
@@ -154,12 +160,12 @@
     var inicio = performance.now();
     try {
       var resp = await fetch(cfg.url + "/auth/v1/health", { headers: { apikey: cfg.chavePublica } });
-      linha(ul, "Login (Auth)", resp.ok ? "responde, " + Math.round(performance.now() - inicio) + " ms" : "PROBLEMA (código " + resp.status + ")");
+      linha(ul, "Login (Auth)", resp.ok ? "responding, " + Math.round(performance.now() - inicio) + " ms" : "PROBLEM (code " + resp.status + ")");
     } catch (e) {
-      linha(ul, "Login (Auth)", "NÃO RESPONDE");
+      linha(ul, "Login (Auth)", "NOT RESPONDING");
     }
-    linha(ul, "Banco de dados (resumo)", msResumo + " ms");
-    linha(ul, "Biblioteca do Supabase", window.supabase && window.supabase.createClient ? "carregada" : "NÃO CARREGOU");
+    linha(ul, "Database (summary)", msResumo + " ms");
+    linha(ul, "Supabase library", window.supabase && window.supabase.createClient ? "loaded" : "DID NOT LOAD");
   }
 
   async function carregar() {
@@ -168,7 +174,7 @@
     var ms = Math.round(performance.now() - inicio);
     if (resposta.error) {
       if (resposta.error.code === "42501") return mostrarSo("sem-acesso");
-      return erroGeral("Não consegui carregar os números (" + (resposta.error.code || "erro") + "). Se o projeto ficou dias parado, ele pode estar pausado no Supabase.");
+      return erroGeral("Couldn't load the numbers (" + (resposta.error.code || "error") + "). If the project sat idle for days, it may be paused on Supabase.");
     }
     desenhar(resposta.data);
     mostrarSo("painel");
@@ -180,15 +186,15 @@
     var botao = porId("rodar-checagens");
     var lista = porId("lista-checagens");
     botao.disabled = true;
-    botao.textContent = "Rodando...";
+    botao.textContent = "Running...";
     limpar(lista);
     porId("alerta-checagens").hidden = true;
     var resposta = await cliente.rpc("dev_checagens");
     botao.disabled = false;
-    botao.textContent = "Rodar checagens de novo";
+    botao.textContent = "Run checks again";
     if (resposta.error) {
       var li = document.createElement("li");
-      li.textContent = "Não consegui rodar as checagens (" + (resposta.error.code || "erro") + ").";
+      li.textContent = "Couldn't run the checks (" + (resposta.error.code || "error") + ").";
       lista.appendChild(li);
       return;
     }
@@ -198,7 +204,7 @@
       var li = document.createElement("li");
       var selo = document.createElement("span");
       selo.className = "dev__selo " + (c.ok ? "dev__selo--ok" : "dev__selo--falhou");
-      selo.textContent = c.ok ? "OK" : "FALHOU";
+      selo.textContent = c.ok ? "OK" : "FAILED";
       var nome = document.createElement("span");
       nome.textContent = c.nome;
       var detalhe = document.createElement("small");
@@ -211,13 +217,13 @@
     porId("alerta-checagens").hidden = falhas === 0;
     var resumo = document.createElement("li");
     resumo.textContent = falhas === 0
-      ? "Tudo certo: " + resposta.data.length + " de " + resposta.data.length + " checagens passaram."
-      : "ATENÇÃO: " + falhas + " checagem(ns) falharam.";
+      ? "All good: " + resposta.data.length + " of " + resposta.data.length + " checks passed."
+      : "WARNING: " + falhas + " check(s) failed.";
     lista.insertBefore(resumo, lista.firstChild);
   }
 
   async function iniciar() {
-    if (!cliente) return erroGeral("Não foi possível carregar a biblioteca do servidor. Recarregue a página.");
+    if (!cliente) return erroGeral("Couldn't load the server library. Reload the page.");
     var sessao = (await cliente.auth.getSession()).data.session;
     if (!sessao) return mostrarSo("precisa-login");
     await carregar();
@@ -231,6 +237,6 @@
   });
 
   iniciar().catch(function () {
-    erroGeral("Algo deu errado ao carregar. Tente de novo em instantes.");
+    erroGeral("Something went wrong while loading. Please try again in a moment.");
   });
 })();
