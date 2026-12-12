@@ -19,6 +19,25 @@
   line-height: 1.2;
 }
 
+.dev__trocar {
+  margin: -8px 0 20px;
+}
+
+.dev__trocar a {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--verde-azul-700);
+  border-radius: 999px;
+  color: var(--verde-azul-700);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dev__trocar a:hover {
+  background: var(--verde-azul-100);
+}
+
 .dev__lead {
   margin: 0 0 24px;
   color: var(--texto-suave);

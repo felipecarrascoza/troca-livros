@@ -543,3 +543,25 @@ h3 {
   letter-spacing: 0.02em;
   pointer-events: none;
 }
+
+/* ---------- Atalho "Painel dos devs" (só aparece para devs; ver js/atalho-painel-devs.js) ---------- */
+.atalho-painel-devs {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 90;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--verde-azul-900);
+  color: var(--verde-azul-100);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.atalho-painel-devs:hover,
+.atalho-painel-devs:focus-visible {
+  background: var(--verde-azul-700);
+  color: var(--branco);
+}

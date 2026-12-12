@@ -114,7 +114,7 @@
   function desenhar(r) {
     var contas = porId("numeros-contas");
     limpar(contas);
-    numero(contas, r.contas, "contas criadas");
+    numero(contas, r.contas, "contas de alunos (sem os devs)");
     numero(contas, r.perfis_completos, "com perfil completo");
     numero(contas, r.contas - r.perfis_completos, "só criaram a conta");
 

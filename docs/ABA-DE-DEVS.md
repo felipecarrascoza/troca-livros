@@ -20,6 +20,18 @@ alguma falhar. Dá para trocar de aba com as setas do teclado.
 - **Livros:** livros, exemplares, de onde vieram os dados (BrasilAPI, Open Library, Google Books,
   manual) e exemplares por tipo de oferta.
 
+## Ir e voltar entre o site normal e o painel
+Os devs usam **contas de aluno normais** (`nome.sobrenome@alunos.g12.br`), para também trocar livros.
+- **Site normal → painel:** quem é dev vê um botão **"Painel dos devs →"** no canto inferior esquerdo
+  (páginas: início, login, informações e cadastrar livro). Quem **não** é dev não vê nada.
+  Código: `js/atalho-painel-devs.js`. Ele pergunta ao servidor "eu sou dev?" (`sou_dev()`) e só
+  mostra o botão se a resposta for sim. Sem login guardado no navegador, não faz nenhuma chamada.
+- **Painel → site normal:** o botão **"← Ir para o site normal"** no topo do painel.
+- Esconder o botão **não é segurança**: quem decide é o banco (`dev_resumo()` e `dev_checagens()`
+  recusam quem não é dev).
+- As **contas de dev não entram nas contagens de alunos** do painel (ficam de fora de "contas",
+  cadastros por dia, ano, programa e período). Os livros dos devs contam normalmente.
+
 ## Regras de privacidade (não mudar sem conversar)
 1. **Nada de dados pessoais:** nem nome, e-mail, senha, token, IP ou horário de ninguém.
 2. **Grupos com menos de 5 alunos** aparecem como "poucos", sem o número (numa escola pequena, um
@@ -41,7 +53,8 @@ O verificador de segurança do Supabase mostra 3 avisos por causa da aba de devs
 ## Como adicionar ou tirar um dev
 No Supabase, **SQL Editor** (ou peça para o Claude):
 ```sql
--- adicionar (a pessoa precisa já ter conta no site)
+-- adicionar (a pessoa precisa já ter conta no site, e ser mesmo dona dela:
+-- o e-mail não é confirmado na demonstração, então confirme com a pessoa antes)
 insert into public.devs (user_id)
 select id from auth.users where email = 'nome.sobrenome@alunos.g12.br';
 
@@ -55,6 +68,8 @@ where user_id = (select id from auth.users where email = 'nome.sobrenome@alunos.
 |---|---|
 | Página, estilo e código | `dev.html`, `css/dev.css`, `js/dev.js` |
 | Banco (tabela `devs`, funções, checagens) | `supabase/migrations/20261212000100_aba_de_devs_fase1.sql` |
+| Banco (`sou_dev()`, contas de dev fora das contagens) | `supabase/migrations/20261212000200_dev_atalho_e_contagem.sql` |
+| Botão no site normal | `js/atalho-painel-devs.js` e o bloco `.atalho-painel-devs` em `css/style.css` |
 
 ## Próximas fases (ainda NÃO feitas)
 - **Fase 2:** registrar erros de JavaScript e eventos (`cadastro_ok`, `login_falhou`...) **sem
