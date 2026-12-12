@@ -58,7 +58,7 @@
         var ehAluno = !document.querySelector(".somente-aluno").hidden;
         document.getElementById("nome").value = ehAluno ? "Estudante Teste" : "Professor Teste";
         if (ehAluno) {
-          marcarRadio("programa", "Brasileiro");
+          marcarRadio("programa", "Internacional"); // (a pergunta está desligada; sem efeito por enquanto)
           document.getElementById("ano").selectedIndex = 4;
           marcarRadio("periodo", "Diurno");
         }

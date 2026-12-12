@@ -38,6 +38,11 @@
     { id: "qui", nome: "Quinta-feira" },
     { id: "sex", nome: "Sexta-feira" }
   ];
+  // BRASILEIRO-DESLIGADO: por enquanto só existe o programa Internacional. A pergunta saiu da tela e o
+  // site salva este valor sozinho. Para religar o Brasileiro: troque por null, descomente a pergunta em
+  // informacoes.html e veja docs/RESTAURAR-PROGRAMA-BRASILEIRO.md (o banco também precisa voltar).
+  var PROGRAMA_UNICO = "Internacional";
+
   var HORA_MIN = "06:00";
   var HORA_MAX = "22:00";
 
@@ -397,6 +402,7 @@
       return !msg;
     }
     function programaEscolhido() {
+      if (PROGRAMA_UNICO) return PROGRAMA_UNICO;
       var marcado = document.querySelector("input[name='programa']:checked");
       porId("programa-erro").textContent = marcado ? "" : "Escolha o seu programa.";
       return marcado ? marcado.value : "";
