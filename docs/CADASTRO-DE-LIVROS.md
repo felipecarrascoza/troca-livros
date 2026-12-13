@@ -5,7 +5,7 @@ Como funciona a tela **Cadastrar livro** (`cadastrar-livro.html`) e onde mexer e
 ## Como funciona
 
 A tela **Add a book** (`cadastrar-livro.html`) fica dentro da moldura do site (barra de cima + aba
-lateral) e tem **3 passos**, com um indicador "1 Find the book > 2 Confirm it > 3 Your copy":
+lateral) e tem **3 passos** (sem indicador de passos na tela):
 
 1. **Find the book:** a pessoa digita o **ISBN** (10 ou 13 números, com ou sem hífens). O site confere o
    dígito verificador sozinho e converte o de 10 para 13. A direita mostra onde achar o ISBN.

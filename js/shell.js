@@ -173,7 +173,7 @@
     puxador.setAttribute("aria-label", "Open or close the menu");
     puxador.setAttribute("aria-expanded", "false");
     puxador.setAttribute("aria-controls", "trilho");
-    puxador.appendChild(svg('<path d="m9 6 6 6-6 6"/>', "12"));
+    puxador.appendChild(svg('<path d="m9 6 6 6-6 6"/>', "24"));
     trilho.appendChild(puxador);
 
     // logo depois da barra de cima, para o Tab do teclado chegar na aba cedo

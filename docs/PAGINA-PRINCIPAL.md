@@ -34,7 +34,7 @@ Depois de entrar, a pessoa vê uma **moldura** com 3 partes. Ela vale para `home
 |---|---|
 | Itens da aba lateral (adicionar, tirar o "Soon") | lista `ITENS` em `js/shell.js` |
 | Barra de cima, Options, abrir/fechar da aba | `js/shell.js` |
-| Cores, tamanhos, o pedacinho (`--pedaco-trilho`), largura (`--largura-trilho`) | `css/shell.css` |
+| Cores, tamanhos, o pedacinho (`--pedaco-trilho`, hoje 32 px), largura (`--largura-trilho`) | `css/shell.css` |
 | Conteúdo da página principal | `home.html` (saudação em `js/home.js`) |
 | Animações e transições | `css/motion.css` |
 

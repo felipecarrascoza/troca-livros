@@ -176,14 +176,6 @@
       porId("sucesso").hidden = nome !== "sucesso";
       porId("cabecalho").hidden = nome === "sucesso";
       porId("lead").hidden = nome !== "isbn";
-      var ordem = ["isbn", "confirmar", "dados"];
-      var posicao = ordem.indexOf(nome);
-      porId("indicador").querySelectorAll("li").forEach(function (li) {
-        var i = ordem.indexOf(li.dataset.passo);
-        li.classList.toggle("is-atual", i === posicao);
-        li.classList.toggle("is-feito", posicao > i);
-        if (i === posicao) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
-      });
     }
 
     /* ----- capa (imagem ou capa de reserva com o título) ----- */

@@ -25,11 +25,6 @@
       <header class="livro-cab" id="cabecalho">
         <h1 id="titulo">Add a book</h1>
         <p class="livro-lead" id="lead">Type the ISBN and we fill in the book's details for you.</p>
-        <ol class="livro-passos" id="indicador" aria-label="Progress">
-          <li data-passo="isbn" class="is-atual" aria-current="step"><span class="livro-passos__num">1</span> Find the book</li>
-          <li data-passo="confirmar"><span class="livro-passos__num">2</span> Confirm it</li>
-          <li data-passo="dados"><span class="livro-passos__num">3</span> Your copy</li>
-        </ol>
       </header>
 
       <!-- Passo 1: o ISBN -->
@@ -48,14 +43,6 @@
 
           <button class="btn-gradient" type="submit" id="botao-buscar">Search book</button>
 
-          <div class="livro-proximos">
-            <h2>What happens next</h2>
-            <ol>
-              <li>We look for your book on up to 3 book sites, one at a time, until every detail is filled in.</li>
-              <li>You confirm that it is your book.</li>
-              <li>You choose swap or donate, and promise that it is in good condition.</li>
-            </ol>
-          </div>
         </form>
 
         <aside class="livro-lateral" aria-labelledby="onde-isbn">
