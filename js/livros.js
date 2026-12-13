@@ -65,7 +65,8 @@
     if (cliente) return cliente;
     var cfg = window.SUPABASE_CONFIG;
     if (!window.supabase || !cfg || !cfg.url || !cfg.chavePublica) return null;
-    cliente = window.supabase.createClient(cfg.url, cfg.chavePublica);
+    // a moldura (js/shell.js) já criou um cliente: reaproveitar evita dois logins "concorrentes"
+    cliente = window.TROCA_CLIENTE || window.supabase.createClient(cfg.url, cfg.chavePublica);
     return cliente;
   }
 

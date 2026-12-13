@@ -714,8 +714,6 @@
     var form = porId("form-login");
     var email = porId("email");
     var senha = porId("senha");
-    var aviso = porId("aviso-teste");
-
     function checarEmail() {
       var r = validarEmail(email.value);
       mostrarErro(email, r.ok ? "" : r.mensagem);
@@ -741,25 +739,9 @@
     });
     ativarBotoesSenha();
 
-    // Mostra a tela de "você entrou" (por enquanto não existe página depois do login)
-    function mostrarEntrou(conta) {
-      var nome = conta.perfil.nome ? primeiroNome(conta.perfil.nome) : conta.perfil.email;
-      porId("logado-titulo").textContent = "You are signed in, " + nome + "!";
-      porId("logado-texto").textContent = "You can now add the books you want to swap or donate.";
-      form.hidden = true;
-      porId("aviso-login").hidden = false;
-      aviso.hidden = false;
-    }
-
-    porId("sair").addEventListener("click", async function () {
-      var c = obterCliente();
-      if (c) await c.auth.signOut();
-      window.location.reload();
-    });
-
-    // se a pessoa já está logada, mostra direto
+    // Se a pessoa já está logada, não precisa ver o login: vai para a página principal.
     carregarConta().then(function (conta) {
-      if (conta) mostrarEntrou(conta);
+      if (conta) window.location.replace(conta.perfil.nome ? "home.html" : "informacoes.html");
     });
 
     form.addEventListener("submit", async function (evento) {
@@ -795,7 +777,8 @@
           window.location.href = "informacoes.html";
           return;
         }
-        mostrarEntrou(conta);
+        window.location.href = "home.html";
+        return; // não destrava o botão: a página vai mudar
       } catch (erro) {
         erroForm.textContent = traduzirErro(erro);
       } finally {

@@ -1,0 +1,131 @@
+/* ==========================================================
+   Movimento: transições entre telas e animações de sucesso.
+
+   Regra: tudo é rápido e suave (0,2 a 0,5 s). Quem pediu "reduzir
+   movimento" no aparelho NÃO vê animação nenhuma (veja o fim do arquivo).
+   ========================================================== */
+
+/* Troca de página com fade, nos navegadores que já têm a função
+   "view transitions". Nos outros, vale só a entrada suave abaixo. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: 0.18s ease both mov-sai;
+}
+
+::view-transition-new(root) {
+  animation: 0.3s ease both mov-entra;
+}
+
+@keyframes mov-sai {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mov-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Entrada suave do conteúdo de cada página */
+@keyframes mov-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.auth-card,
+.home,
+main.auth > .auth-back {
+  animation: mov-sobe 0.4s ease both;
+}
+
+/* Telas que aparecem no lugar de outras (ex.: o formulário vira a tela de sucesso) */
+#sucesso:not([hidden]),
+form:not([hidden]) + .logado {
+  animation: mov-sobe 0.4s ease both;
+}
+
+/* O "check" do sucesso: o círculo dá um pulinho e o tique é desenhado */
+@keyframes mov-pulo {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mov-desenha {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.envelope--ok {
+  animation: mov-pulo 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.envelope--ok svg path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 0;
+  animation: mov-desenha 0.45s 0.3s ease-out both;
+}
+
+/* Botões e campos */
+.btn-gradient:active,
+.btn:active {
+  transform: scale(0.98);
+}
+
+@keyframes mov-tremer {
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.field__control.is-invalid {
+  animation: mov-tremer 0.35s ease;
+}
+
+.field__error:not(:empty) {
+  animation: mov-entra 0.25s ease both;
+}
+
+/* ---------- Quem pediu "reduzir movimento": sem animação ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

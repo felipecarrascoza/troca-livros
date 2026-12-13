@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | Book Swap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/motion.css">
+</head>
+<body class="app-page" data-page="home">
+
+  <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
+  <p class="demo-selo" role="note">Demo version</p>
+
+  <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
+  <main class="app-main" id="conteudo">
+    <section class="home">
+      <h1 id="saudacao">Hi!</h1>
+      <p class="home__lead">What would you like to do today?</p>
+
+      <ul class="home__cartoes" aria-label="Where to go">
+        <li>
+          <a class="cartao-home cartao-home--ativo" href="cadastrar-livro.html" data-tour="cartao-adicionar">
+            <h2>Add a book</h2>
+            <p>Type the ISBN, check the details and offer it for swap or donation.</p>
+          </a>
+        </li>
+        <li>
+          <div class="cartao-home cartao-home--breve" aria-disabled="true" data-tour="cartao-buscar">
+            <h2>Search books <span class="etiqueta-breve">Soon</span></h2>
+            <p>Find books that other students are offering.</p>
+          </div>
+        </li>
+        <li>
+          <div class="cartao-home cartao-home--breve" aria-disabled="true" data-tour="cartao-meus-livros">
+            <h2>My books <span class="etiqueta-breve">Soon</span></h2>
+            <p>See and manage the books you have added.</p>
+          </div>
+        </li>
+      </ul>
+
+      <section class="home__guia" aria-labelledby="como-adicionar" data-tour="guia">
+        <h2 id="como-adicionar">How to add a book</h2>
+        <ol class="home__passos">
+          <li><strong>Type the ISBN</strong> It is on the back cover, near the barcode.</li>
+          <li><strong>Check the details</strong> The site fills them in. Fix anything that looks wrong.</li>
+          <li><strong>Choose what to do</strong> Say the condition of your copy and whether to swap, donate or both.</li>
+        </ol>
+      </section>
+    </section>
+  </main>
+
+  <script src="js/vendor/supabase-js-2.118.0.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

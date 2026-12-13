@@ -9,13 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/motion.css">
 </head>
-<body class="auth-page" data-page="cadastrar-livro">
+<body class="app-page" data-page="cadastrar-livro">
 
   <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
   <p class="demo-selo" role="note">Demo version</p>
 
-  <main class="auth">
+  <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
+  <main class="app-main" id="conteudo">
     <section class="auth-card" aria-labelledby="titulo">
       <h1 id="titulo">Add a book</h1>
       <p class="auth-lead" id="lead">Type the ISBN and we fill in the book's details for you.</p>
@@ -127,17 +130,15 @@
         <p class="auth-lead" id="sucesso-texto"></p>
         <button class="btn-gradient btn-gradient--link" type="button" id="outro-livro">Add another book</button>
         <div class="auth-actions auth-actions--center">
-          <a class="link-button" href="index.html">Go to home</a>
+          <a class="link-button" href="home.html">Back to the main page</a>
         </div>
       </div>
     </section>
-
-    <a class="auth-back" href="index.html">&larr; Back to home</a>
   </main>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
   <script src="js/supabase-config.js"></script>
+  <script src="js/shell.js"></script>
   <script src="js/livros.js"></script>
-  <script src="js/atalho-painel-devs.js"></script>
 </body>
 </html>

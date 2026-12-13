@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/motion.css">
 </head>
 <body class="auth-page" data-page="login">
 
@@ -48,18 +49,6 @@
 
         <button class="btn-gradient" type="submit">Log In</button>
       </form>
-
-      <!-- Aparece depois de um login válido: por enquanto não existe página depois do login -->
-      <div class="logado" id="aviso-login" role="status" hidden>
-        <strong id="logado-titulo"></strong>
-        <p id="logado-texto"></p>
-        <a class="btn-gradient btn-gradient--link" href="cadastrar-livro.html">Add a book</a>
-        <button class="link-button" type="button" id="sair">Sign out</button>
-      </div>
-      <div class="test-box test-box--login" id="aviso-teste" role="note" hidden>
-        <strong>Test mode.</strong> Login is real now, but there is no page
-        after login yet.
-      </div>
 
       <p class="auth-switch">Don't have an account? <a href="cadastro.html">Sign up</a></p>
     </section>
