@@ -6,7 +6,7 @@
 // - Não grava nada no banco: quem grava é o site, depois que a pessoa confere os dados.
 // - Fontes, UMA DE CADA VEZ, nesta ordem: BrasilAPI, Open Library, Google Books.
 //   Depois de cada fonte a função confere se TODOS os dados estão preenchidos (título, autor,
-//   editora, ano, páginas e capa). Se estiverem, para e devolve. Se faltar algum, pergunta à próxima
+//   editora, ano, páginas, capa e descrição). Se estiverem, para e devolve. Se faltar algum, pergunta à próxima
 //   fonte e usa dela só o que ainda falta (o que já veio de uma fonte anterior não é trocado).
 //   Um livro sem autor nunca fica "completo", então nesse caso as 3 fontes são consultadas.
 // - Chave do Google (opcional): guardar em segredo no Supabase com o nome GOOGLE_BOOKS_API_KEY.
@@ -29,6 +29,7 @@ type Dados = {
   ano: number | null;
   paginas: number | null;
   capa: string | null;
+  descricao: string | null;
 };
 
 function responder(corpo: unknown, status = 200): Response {
@@ -123,6 +124,24 @@ function anoDe(valor: unknown): number | null {
   return m ? inteiro(m[1], 1400, 2100) : null;
 }
 
+// A descrição vem de fora e pode trazer HTML (<p>, <br>, <b>...). Guardamos só TEXTO simples.
+function descricaoLimpa(valor: unknown): string | null {
+  if (typeof valor !== "string") return null;
+  const t = valor
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/p>/gi, " ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+  return t.length >= 20 ? t.slice(0, 2000) : null; // frases minúsculas não ajudam
+}
+
 function capaHttps(valor: unknown): string | null {
   const t = texto(valor, 500);
   if (!t) return null;
@@ -159,6 +178,7 @@ async function brasilApi(isbn: string): Promise<Dados | null> {
     ano: anoDe(d.year),
     paginas: inteiro(d.page_count, 1, 20000),
     capa: capaHttps(d.cover_url),
+    descricao: descricaoLimpa(d.synopsis),
   };
 }
 
@@ -175,6 +195,7 @@ async function openLibrary(isbn: string): Promise<Dados | null> {
     ano: anoDe(d.publish_date),
     paginas: inteiro(d.number_of_pages, 1, 20000),
     capa: capaHttps(d.cover?.large ?? d.cover?.medium ?? d.cover?.small),
+    descricao: null, // a consulta por ISBN da Open Library quase nunca traz descrição
   };
 }
 
@@ -192,6 +213,7 @@ async function googleBooks(isbn: string): Promise<Dados | null> {
     ano: anoDe(v.publishedDate),
     paginas: inteiro(v.pageCount, 1, 20000),
     capa: capaHttps(v.imageLinks?.thumbnail ?? v.imageLinks?.smallThumbnail),
+    descricao: descricaoLimpa(v.description),
   };
 }
 
@@ -219,10 +241,10 @@ Deno.serve(async (req: Request) => {
   if (!isbn13) return responder({ ok: false, erro: "isbn_invalido" }, 400);
 
   // Uma fonte de cada vez: só pergunta à próxima se ainda faltar alguma informação
-  const CAMPOS: (keyof Dados)[] = ["titulo", "autores", "editora", "ano", "paginas", "capa"];
+  const CAMPOS: (keyof Dados)[] = ["titulo", "autores", "editora", "ano", "paginas", "capa", "descricao"];
   const completo = (d: Dados) => CAMPOS.every((campo) => d[campo] !== null);
 
-  const juntos: Dados = { titulo: null, autores: null, editora: null, ano: null, paginas: null, capa: null };
+  const juntos: Dados = { titulo: null, autores: null, editora: null, ano: null, paginas: null, capa: null, descricao: null };
   const fontesQueAchou: string[] = [];
   const fontesConsultadas: string[] = [];
   for (const fonte of FONTES) {

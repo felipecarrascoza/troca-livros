@@ -84,3 +84,14 @@ por um adulto responsável), guarde-a como **segredo** do Supabase com o nome `G
 - **Ainda não há foto do exemplar** (falta o armazenamento de imagens) **nem busca de livros**.
 - A Open Library pede que os sites se identifiquem; a função usa `TrocaLivros/1.0 (projeto escolar)`.
   Se o uso crescer, vale colocar um contato de verdade (de um responsável, nunca um e-mail pessoal de aluno).
+
+
+## Descrição do livro ("About this book")
+
+- A função `consultar-isbn` (versão 5) também procura uma **descrição curta**. Ela tira HTML, decodifica símbolos, ignora textos com menos de 20 caracteres e corta em 2000.
+- Fontes: BrasilAPI (`synopsis`) e Google Books (`description`). A Open Library, na consulta que usamos, quase nunca traz descrição.
+- A descrição aparece na tela "Is this your book?", com 4 linhas e o botão "Read more" / "Show less".
+- **Não é obrigatória:** se nenhuma fonte tiver, a caixa fica escondida e o livro é salvo igual.
+- Livro novo: a descrição vai junto com o livro. Livro que já estava no catálogo **sem descrição**: a tela abre na hora e procura em segundo plano ("Looking for a description..."). Ao salvar, a função `completar_livro` **só preenche se estiver vazio** e nunca troca uma descrição que já existe.
+- Limite de 2000 caracteres, conferido também no banco.
+- Sem a chave do Google Books, o Google costuma recusar por excesso de consultas. Por isso muitos livros ficam sem descrição.

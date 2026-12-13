@@ -518,3 +518,50 @@
     padding-right: 4px;
   }
 }
+
+/* ---------- Descrição do livro (passo "Is this your book?") ---------- */
+.livro-descricao {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--verde-azul-600);
+  border-radius: 0 12px 12px 0;
+  background: var(--verde-azul-50);
+}
+
+.livro-descricao[hidden] {
+  display: none;
+}
+
+.livro-descricao h3 {
+  margin-bottom: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--verde-azul-700);
+}
+
+.livro-descricao__texto {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--texto);
+}
+
+.livro-descricao.is-aberta .livro-descricao__texto {
+  -webkit-line-clamp: unset;
+  display: block;
+}
+
+.livro-descricao .link-button {
+  margin-top: 4px;
+  font-size: 0.88rem;
+}
+
+.livro-descricao__texto.is-carregando {
+  color: var(--texto-suave);
+  font-style: italic;
+}

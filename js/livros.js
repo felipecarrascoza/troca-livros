@@ -154,7 +154,7 @@
     }
 
     // livro que está na tela
-    var atual = { isbn13: "", origem: "manual", fonte: "manual", capa: null, vazios: {}, dados: null, faltando: [], fontes: [] };
+    var atual = { isbn13: "", origem: "manual", fonte: "manual", capa: null, vazios: {}, dados: null, faltando: [], fontes: [], descricao: null };
 
     var campos = {
       titulo: porId("titulo-livro"),
@@ -165,7 +165,7 @@
       observacao: porId("observacao")
     };
 
-    var NOMES_DOS_CAMPOS = { titulo: "title", autores: "author", editora: "publisher", ano: "year", paginas: "pages", capa: "cover" };
+    var NOMES_DOS_CAMPOS = { titulo: "title", autores: "author", editora: "publisher", ano: "year", paginas: "pages", capa: "cover", descricao: "description" };
     var NOMES_DA_OFERTA = { troca: "Swap", doacao: "Donate", ambos: "Either" };
 
     /* ----- qual passo aparece ----- */
@@ -260,8 +260,58 @@
       campoIsbn.focus();
     }
 
+    /* ----- descrição curta ("About this book") ----- */
+    var descricaoCaixa = porId("confirma-descricao-caixa");
+    var descricaoTexto = porId("confirma-descricao");
+    var descricaoMais = porId("confirma-descricao-mais");
+
+    function mostrarDescricao(texto, carregando) {
+      descricaoCaixa.classList.remove("is-aberta");
+      descricaoMais.hidden = true;
+      descricaoTexto.classList.toggle("is-carregando", Boolean(carregando));
+      if (carregando) {
+        descricaoTexto.textContent = "Looking for a description...";
+        descricaoCaixa.hidden = false;
+      } else if (texto) {
+        descricaoTexto.textContent = texto;
+        descricaoCaixa.hidden = false;
+        // "Read more" só aparece se o texto passa do tamanho curto (precisa da tela visível para medir)
+        window.requestAnimationFrame(function () {
+          descricaoMais.hidden = !(descricaoTexto.scrollHeight > descricaoTexto.clientHeight + 2);
+          descricaoMais.textContent = "Read more";
+        });
+      } else {
+        descricaoTexto.textContent = "";
+        descricaoCaixa.hidden = true;
+      }
+    }
+
+    descricaoMais.addEventListener("click", function () {
+      var aberta = descricaoCaixa.classList.toggle("is-aberta");
+      descricaoMais.textContent = aberta ? "Show less" : "Read more";
+    });
+
+    // Livro que já estava no catálogo SEM descrição: procura uma em segundo plano (a tela não espera)
+    async function buscarDescricaoEmSegundoPlano(isbn13) {
+      var c = obterCliente();
+      mostrarDescricao(null, true);
+      var resposta = null;
+      try {
+        resposta = await comTempoMaximo(c.functions.invoke("consultar-isbn", { body: { isbn: isbn13 } }), ESPERA_MAXIMA_MS);
+      } catch (e) {
+        resposta = null;
+      }
+      // a pessoa pode ter trocado de livro enquanto esperava
+      if (atual.isbn13 !== isbn13) return;
+      var d = resposta && resposta.data;
+      var texto = d && d.dados && typeof d.dados.descricao === "string" ? d.dados.descricao : "";
+      atual.descricao = texto || null;
+      mostrarDescricao(texto, false);
+    }
+
     function listaDeFaltas(faltando) {
-      var nomes = (faltando || []).filter(function (k) { return k !== "titulo"; })
+      // a descrição é um extra: não pedimos para a pessoa escrevê-la, então não entra na lista de faltas
+      var nomes = (faltando || []).filter(function (k) { return k !== "titulo" && k !== "descricao"; })
         .map(function (k) { return NOMES_DOS_CAMPOS[k]; });
       return nomes.join(", ");
     }
@@ -269,10 +319,12 @@
     // Mostra o livro achado. Se há dados, primeiro vem "Is this your book?"; senão vai direto aos campos.
     function mostrarLivro(dados, origem, fonte, mensagem, extra) {
       limparFormularioDoLivro();
+      mostrarDescricao(null, false);
       extra = extra || {};
       atual = {
         isbn13: atual.isbn13, origem: origem, fonte: fonte, capa: null, vazios: {}, dados: dados || null,
-        faltando: extra.faltando || [], fontes: extra.fontes || [], autorTravado: false
+        faltando: extra.faltando || [], fontes: extra.fontes || [], autorTravado: false,
+        descricao: dados && dados.descricao ? dados.descricao : null
       };
       if (dados) {
         campos.titulo.value = dados.titulo || "";
@@ -290,7 +342,8 @@
           autores: !dados.autores && !dados.sem_autor,
           editora: !dados.editora,
           ano: !dados.ano,
-          paginas: !dados.paginas
+          paginas: !dados.paginas,
+          descricao: !dados.descricao
         };
         campos.titulo.readOnly = true;
         ["autores", "editora", "ano", "paginas"].forEach(function (k) { campos[k].readOnly = !atual.vazios[k]; });
@@ -333,6 +386,11 @@
           : "Found on " + atual.fontes.map(function (n) { return NOMES_DAS_FONTES[n] || n; }).join(" and ") + ".";
         porId("confirma-fonte").textContent = fonteTexto;
         mostrarPasso("confirmar");
+        if (origem === "catalogo" && atual.vazios.descricao) {
+          buscarDescricaoEmSegundoPlano(atual.isbn13);
+        } else {
+          mostrarDescricao(atual.descricao, false);
+        }
         porId("confirma-pergunta").focus();
       } else {
         mostrarPasso("dados");
@@ -369,7 +427,7 @@
       try {
         // 1) já está no catálogo do site?
         var noCatalogo = await c.from("livros")
-          .select("isbn13,titulo,autores,sem_autor,editora,ano,paginas,capa_url,fonte")
+          .select("isbn13,titulo,autores,sem_autor,editora,ano,paginas,capa_url,fonte,descricao")
           .eq("isbn13", r.isbn13)
           .maybeSingle();
         if (noCatalogo.data) {
@@ -506,6 +564,7 @@
             ano: ano.valor,
             paginas: paginas.valor,
             capa_url: atual.capa,
+            descricao: atual.descricao,
             fonte: atual.fonte
           });
           // 23505 = alguém acabou de cadastrar o mesmo ISBN: tudo bem, o exemplar segue
@@ -523,6 +582,7 @@
           if (atual.vazios.editora && campos.editora.value.trim()) completar.p_editora = campos.editora.value.trim();
           if (atual.vazios.ano && ano.valor !== null) completar.p_ano = ano.valor;
           if (atual.vazios.paginas && paginas.valor !== null) completar.p_paginas = paginas.valor;
+          if (atual.vazios.descricao && atual.descricao) completar.p_descricao = atual.descricao;
           if (Object.keys(completar).length) {
             completar.p_isbn13 = atual.isbn13;
             var feito = await c.rpc("completar_livro", completar);
