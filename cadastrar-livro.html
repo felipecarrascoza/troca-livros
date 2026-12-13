@@ -152,7 +152,14 @@
                 <div class="choices">
                   <label class="choice"><input type="radio" name="oferta" value="troca"><span>Swap</span></label>
                   <label class="choice"><input type="radio" name="oferta" value="doacao"><span>Donate</span></label>
-                  <label class="choice"><input type="radio" name="oferta" value="ambos"><span>Both</span></label>
+                  <label class="choice choice--info">
+                    <input type="radio" name="oferta" value="ambos" aria-labelledby="rotulo-either" aria-describedby="dica-either">
+                    <span>
+                      <b id="rotulo-either">Either</b>
+                      <i class="info-icone" aria-hidden="true">i</i>
+                      <small class="dica-balao" id="dica-either" role="tooltip">Either means you are open to a swap or a donation. Whoever asks can offer a book in exchange or ask for it for free, and you decide.</small>
+                    </span>
+                  </label>
                 </div>
                 <p class="field__error" id="oferta-erro" role="alert"></p>
               </fieldset>

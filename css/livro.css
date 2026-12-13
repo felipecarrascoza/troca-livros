@@ -435,3 +435,86 @@
   padding: 0;
   margin: 0;
 }
+
+/* ---------- Opção "Either" com o "i" que explica ao passar o mouse ---------- */
+.choice.choice--info > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.choice--info b {
+  font-weight: inherit;
+}
+
+.info-icone {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.8rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--verde-azul-700);
+  cursor: help;
+}
+
+.info-icone:hover {
+  background: var(--verde-azul-700);
+  color: var(--branco);
+}
+
+/* o balão: aparece ao passar o mouse no "i" ou ao focar a opção pelo teclado */
+.dica-balao {
+  position: absolute;
+  right: -4px;
+  bottom: calc(100% + 14px);
+  z-index: 30;
+  width: 272px;
+  max-width: 78vw;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--verde-azul-900);
+  color: var(--branco);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 10px 26px rgba(11, 59, 63, 0.3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
+  pointer-events: none;
+}
+
+.dica-balao::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 18px;
+  border: 7px solid transparent;
+  border-top-color: var(--verde-azul-900);
+}
+
+.info-icone:hover + .dica-balao,
+.choice--info input:focus-visible + span .dica-balao {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .choice.choice--info > span {
+    gap: 5px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}

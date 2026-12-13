@@ -22,7 +22,7 @@ Para mudar o nome, procure por `Book Swap` nos arquivos `.html`.
 |---|---|
 | Daytime / Full-time | `Diurno` / `Integral` |
 | New / Good / Fair / Worn | `novo` / `bom` / `regular` / `desgastado` |
-| Swap / Donate / Both | `troca` / `doacao` / `ambos` |
+| Swap / Donate / Either | `troca` / `doacao` / `ambos` |
 
 O painel dos devs traduz esses valores na tela (ex.: `Diurno` aparece como "Daytime").
 

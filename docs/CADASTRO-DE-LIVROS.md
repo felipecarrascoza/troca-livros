@@ -12,7 +12,7 @@ lateral) e tem **3 passos** (sem indicador de passos na tela):
 2. **Confirm it:** quando o site acha o livro, aparece **"Is this your book?"** com **"Título by Autor"** ao
    lado da **capa grande**. A pessoa escolhe **"Yes, this is my book"** ou **"No, search another ISBN"**.
    Se ninguém achar o livro, o site pula este passo e vai direto aos campos (para preencher à mão).
-3. **Your copy:** a pessoa confere os dados (podem ter erros), diz se quer **trocar, doar ou os dois** e marca a
+3. **Your copy:** a pessoa confere os dados (podem ter erros), diz se quer **trocar (Swap), doar (Donate) ou qualquer um dos dois (Either)** e marca a
    **caixa de compromisso**: *"I promise that my book is in good condition to be swapped or donated."*
    Ela **não escolhe mais** New/Good/Fair/Worn: o exemplar é guardado com o estado `bom`, que é o que a
    caixa declara. Os outros valores (`novo`, `regular`, `desgastado`) continuam permitidos no banco, mas não são usados.

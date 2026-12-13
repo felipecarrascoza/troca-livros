@@ -145,7 +145,7 @@
     numero(livros, r.exemplares, "copies");
     numero(livros, r.exemplares_disponiveis, "available");
     grupos("lista-fonte", r.livros_por_fonte, "No books yet");
-    var nomesOferta = { troca: "Swap", doacao: "Donate", ambos: "Swap and donate" };
+    var nomesOferta = { troca: "Swap", doacao: "Donate", ambos: "Either" };
     grupos("lista-oferta", (r.exemplares_por_oferta || []).map(function (g) {
       return { grupo: nomesOferta[g.grupo] || g.grupo, total: g.total, poucos: g.poucos };
     }), "No copies yet");

@@ -166,7 +166,7 @@
     };
 
     var NOMES_DOS_CAMPOS = { titulo: "title", autores: "author", editora: "publisher", ano: "year", paginas: "pages", capa: "cover" };
-    var NOMES_DA_OFERTA = { troca: "Swap", doacao: "Donate", ambos: "Swap or donate" };
+    var NOMES_DA_OFERTA = { troca: "Swap", doacao: "Donate", ambos: "Either" };
 
     /* ----- qual passo aparece ----- */
     function mostrarPasso(nome) {
