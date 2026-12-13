@@ -1,14 +1,16 @@
 /* ==========================================================
    Tela "Cadastrar livro" (cadastrar-livro.html).
 
-   Caminho: a pessoa digita o ISBN, o site procura o livro e preenche
-   os dados, ela confere, diz como está o exemplar dela e salva.
+   Caminho: 1) a pessoa digita o ISBN; 2) o site procura o livro e pergunta
+   "Is this your book?" (capa + título + autor); 3) ela confere os dados, diz
+   como está o exemplar dela e salva. Se o livro não for achado, vai direto ao 3.
 
    Onde procura, nesta ordem:
    1. no catálogo do próprio site (tabela livros): se outra pessoa já
       cadastrou esse ISBN, os dados vêm de lá e não são mudados;
-   2. na função de servidor "consultar-isbn" (BrasilAPI, Open Library e
-      Google Books juntos);
+   2. na função de servidor "consultar-isbn": BrasilAPI, Open Library e Google
+      Books UMA DE CADA VEZ, parando quando todos os dados estiverem preenchidos
+      (se faltar algum, ela pergunta à próxima fonte);
    3. se ninguém achar, a pessoa preenche à mão.
 
    Os dados que vêm de fora podem ter erros: por isso a pessoa SEMPRE
@@ -135,27 +137,24 @@
     var botaoSalvar = porId("botao-salvar");
     var campoIsbn = porId("isbn");
     var resultado = porId("resultado");
-    var capa = porId("capa");
+    var chkSemAutor = porId("sem-autor");
+    var chkCompromisso = porId("compromisso");
 
-    // enquanto a conta carrega, os formulários não enviam e os botões ficam desligados
+    // enquanto a conta carrega, os formulários não enviam e o botão fica desligado
     [formIsbn, formLivro].forEach(function (f) {
       f.addEventListener("submit", function (e) { e.preventDefault(); });
     });
     botaoBuscar.disabled = true;
 
-    var conta = await carregarConta();
+    // js/shell.js já exige login e perfil pronto; aqui só esperamos a resposta dele
+    var conta = window.TROCA_PRONTO ? await window.TROCA_PRONTO : await carregarConta();
     if (!conta) {
-      window.location.replace("login.html");
-      return;
-    }
-    if (!conta.perfil.nome) {
-      // cadastro pela metade: termina primeiro as informações
-      window.location.replace("informacoes.html");
+      if (!window.TROCA_PRONTO) window.location.replace("login.html");
       return;
     }
 
-    // estado do livro que está na tela
-    var atual = { isbn13: "", origem: "manual", fonte: "manual", capa: null };
+    // livro que está na tela
+    var atual = { isbn13: "", origem: "manual", fonte: "manual", capa: null, vazios: {}, dados: null, faltando: [], fontes: [] };
 
     var campos = {
       titulo: porId("titulo-livro"),
@@ -166,61 +165,194 @@
       observacao: porId("observacao")
     };
 
+    var NOMES_DOS_CAMPOS = { titulo: "title", autores: "author", editora: "publisher", ano: "year", paginas: "pages", capa: "cover" };
+    var NOMES_DA_OFERTA = { troca: "Swap", doacao: "Donate", ambos: "Swap or donate" };
+
+    /* ----- qual passo aparece ----- */
+    function mostrarPasso(nome) {
+      porId("passo-isbn").hidden = nome !== "isbn";
+      porId("passo-confirmar").hidden = nome !== "confirmar";
+      porId("passo-dados").hidden = nome !== "dados";
+      porId("sucesso").hidden = nome !== "sucesso";
+      porId("cabecalho").hidden = nome === "sucesso";
+      porId("lead").hidden = nome !== "isbn";
+      var ordem = ["isbn", "confirmar", "dados"];
+      var posicao = ordem.indexOf(nome);
+      porId("indicador").querySelectorAll("li").forEach(function (li) {
+        var i = ordem.indexOf(li.dataset.passo);
+        li.classList.toggle("is-atual", i === posicao);
+        li.classList.toggle("is-feito", posicao > i);
+        if (i === posicao) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      });
+    }
+
+    /* ----- capa (imagem ou capa de reserva com o título) ----- */
+    function definirCapa(url) {
+      [["capa", "capa-vazia"], ["confirma-capa", "confirma-capa-vazia"]].forEach(function (par) {
+        var img = porId(par[0]);
+        var vazia = porId(par[1]);
+        img.onerror = function () { img.hidden = true; vazia.hidden = false; };
+        img.onload = function () { img.hidden = false; vazia.hidden = true; };
+        if (url) {
+          // enquanto a imagem carrega (ou se falhar), fica a capa de reserva: nunca um quadrado vazio
+          img.hidden = true;
+          vazia.hidden = false;
+          img.src = url;
+        } else {
+          img.hidden = true;
+          img.removeAttribute("src");
+          vazia.hidden = false;
+        }
+      });
+    }
+
+    function textoDoAutor() {
+      if (chkSemAutor.checked) return "";
+      return campos.autores.value.trim();
+    }
+
+    function atualizarCapaDeReserva() {
+      var titulo = campos.titulo.value.trim() || (atual.dados && atual.dados.titulo) || "";
+      var autor = textoDoAutor();
+      ["capa-vazia", "confirma-capa-vazia"].forEach(function (id) {
+        var caixa = porId(id);
+        caixa.querySelector(".capa-vazia__titulo").textContent = titulo;
+        caixa.querySelector(".capa-vazia__autor").textContent = autor;
+      });
+    }
+
+    function atualizarResumo() {
+      var o = formLivro.querySelector("input[name='oferta']:checked");
+      porId("resumo-compromisso").textContent = chkCompromisso.checked ? "Promised" : "Not promised yet";
+      porId("resumo-oferta").textContent = o ? NOMES_DA_OFERTA[o.value] : "Not chosen yet";
+    }
+
+    /* ----- "sem autor" ----- */
+    function aplicarSemAutor() {
+      var marcado = chkSemAutor.checked;
+      if (marcado) {
+        campos.autores.value = "";
+        mostrarErro(campos.autores, "");
+      }
+      campos.autores.readOnly = marcado || atual.autorTravado === true;
+      campos.autores.placeholder = marcado ? "No author" : "";
+      atualizarCapaDeReserva();
+    }
+    chkSemAutor.addEventListener("change", aplicarSemAutor);
+
     function limparFormularioDoLivro() {
       Object.keys(campos).forEach(function (k) {
         campos[k].value = "";
         campos[k].readOnly = false;
         mostrarErro(campos[k], "");
       });
+      chkSemAutor.checked = false;
+      chkSemAutor.disabled = false;
+      chkCompromisso.checked = false;
+      campos.autores.placeholder = "";
       formLivro.querySelectorAll("input[type=radio]").forEach(function (r) { r.checked = false; });
-      porId("estado-erro").textContent = "";
+      porId("compromisso-erro").textContent = "";
       porId("oferta-erro").textContent = "";
       var erro = formLivro.querySelector(".form-erro");
       if (erro) erro.textContent = "";
-      capa.hidden = true;
-      capa.removeAttribute("src");
+      definirCapa(null);
+      atualizarResumo();
     }
 
     function voltarParaOIsbn() {
       limparFormularioDoLivro();
-      formLivro.hidden = true;
-      porId("sucesso").hidden = true;
-      formIsbn.hidden = false;
-      porId("lead").hidden = false;
-      porId("titulo").hidden = false;
+      atual.dados = null;
+      mostrarPasso("isbn");
       campoIsbn.value = "";
       mostrarErro(campoIsbn, "");
       campoIsbn.focus();
     }
 
-    function mostrarLivro(dados, origem, fonte, mensagem) {
+    function listaDeFaltas(faltando) {
+      var nomes = (faltando || []).filter(function (k) { return k !== "titulo"; })
+        .map(function (k) { return NOMES_DOS_CAMPOS[k]; });
+      return nomes.join(", ");
+    }
+
+    // Mostra o livro achado. Se há dados, primeiro vem "Is this your book?"; senão vai direto aos campos.
+    function mostrarLivro(dados, origem, fonte, mensagem, extra) {
       limparFormularioDoLivro();
-      atual = { isbn13: atual.isbn13, origem: origem, fonte: fonte, capa: null };
+      extra = extra || {};
+      atual = {
+        isbn13: atual.isbn13, origem: origem, fonte: fonte, capa: null, vazios: {}, dados: dados || null,
+        faltando: extra.faltando || [], fontes: extra.fontes || [], autorTravado: false
+      };
       if (dados) {
         campos.titulo.value = dados.titulo || "";
         campos.autores.value = dados.autores || "";
         campos.editora.value = dados.editora || "";
         campos.ano.value = dados.ano ? String(dados.ano) : "";
         campos.paginas.value = dados.paginas ? String(dados.paginas) : "";
+        chkSemAutor.checked = Boolean(dados.sem_autor);
         var url = dados.capa || dados.capa_url || "";
-        if (typeof url === "string" && url.indexOf("https://") === 0) {
-          atual.capa = url;
-          capa.onerror = function () { capa.hidden = true; };
-          capa.src = url;
-          capa.hidden = false;
-        }
+        if (typeof url === "string" && url.indexOf("https://") === 0) atual.capa = url;
       }
-      // dado que já está no catálogo não é mudado por quem cadastra o exemplar
-      ["titulo", "autores", "editora", "ano", "paginas"].forEach(function (k) {
-        campos[k].readOnly = origem === "catalogo";
-      });
+      if (origem === "catalogo") {
+        // O que já está no catálogo não muda. O que está VAZIO a pessoa pode completar.
+        atual.vazios = {
+          autores: !dados.autores && !dados.sem_autor,
+          editora: !dados.editora,
+          ano: !dados.ano,
+          paginas: !dados.paginas
+        };
+        campos.titulo.readOnly = true;
+        ["autores", "editora", "ano", "paginas"].forEach(function (k) { campos[k].readOnly = !atual.vazios[k]; });
+        atual.autorTravado = !atual.vazios.autores;
+        chkSemAutor.disabled = !atual.vazios.autores;
+        var faltas = ["autores", "editora", "ano", "paginas"].filter(function (k) { return atual.vazios[k]; });
+        if (faltas.length) {
+          mensagem += " Some details are missing (" + listaDeFaltas(faltas) + "): you can add them below.";
+        }
+      } else if (atual.faltando.length) {
+        var f = listaDeFaltas(atual.faltando);
+        if (f) mensagem += " Missing from the databases: " + f + ". Add it below if you know it.";
+      }
+      definirCapa(atual.capa);
+      aplicarSemAutor();
+      atualizarCapaDeReserva();
       porId("isbn-mostrado").textContent = formatarIsbn13(atual.isbn13);
+      porId("confirma-isbn").textContent = formatarIsbn13(atual.isbn13);
       resultado.textContent = mensagem;
-      formIsbn.hidden = true;
-      porId("lead").hidden = true;
-      formLivro.hidden = false;
-      resultado.focus();
+
+      if (dados && dados.titulo) {
+        // "Is this your book?"  ->  Título by Autor, ao lado da capa
+        porId("confirma-titulo").textContent = dados.titulo;
+        var autorEl = porId("confirma-autor");
+        autorEl.textContent = "";
+        autorEl.className = "";
+        if (dados.autores) {
+          autorEl.textContent = " by " + dados.autores;
+        } else {
+          autorEl.className = "sem-autor";
+          autorEl.textContent = dados.sem_autor ? "(this book has no author)" : "(no author listed)";
+        }
+        var detalhes = [];
+        if (dados.editora) detalhes.push(dados.editora);
+        if (dados.ano) detalhes.push(String(dados.ano));
+        if (dados.paginas) detalhes.push(dados.paginas + " pages");
+        porId("confirma-extra").textContent = detalhes.join(" · ");
+        var fonteTexto = origem === "catalogo"
+          ? "Already in the Book Swap catalog."
+          : "Found on " + atual.fontes.map(function (n) { return NOMES_DAS_FONTES[n] || n; }).join(" and ") + ".";
+        porId("confirma-fonte").textContent = fonteTexto;
+        mostrarPasso("confirmar");
+        porId("confirma-pergunta").focus();
+      } else {
+        mostrarPasso("dados");
+        resultado.focus();
+      }
     }
+
+    porId("confirma-sim").addEventListener("click", function () {
+      mostrarPasso("dados");
+      resultado.focus();
+    });
+    porId("confirma-nao").addEventListener("click", voltarParaOIsbn);
 
     /* ----- passo 1: procurar o livro ----- */
 
@@ -245,16 +377,16 @@
       try {
         // 1) já está no catálogo do site?
         var noCatalogo = await c.from("livros")
-          .select("isbn13,titulo,autores,editora,ano,paginas,capa_url,fonte")
+          .select("isbn13,titulo,autores,sem_autor,editora,ano,paginas,capa_url,fonte")
           .eq("isbn13", r.isbn13)
           .maybeSingle();
         if (noCatalogo.data) {
           mostrarLivro(noCatalogo.data, "catalogo", noCatalogo.data.fonte,
-            "This book is already in the site catalog. You just need to tell us the condition of your copy.");
+            "This book is already in the site catalog. You just need to choose what to do with your copy.");
           return;
         }
 
-        // 2) procura nas fontes de fora (BrasilAPI, Open Library, Google Books)
+        // 2) procura nas fontes de fora, uma de cada vez, até todos os dados estarem preenchidos
         var resposta = null;
         try {
           resposta = await comTempoMaximo(c.functions.invoke("consultar-isbn", { body: { isbn: r.isbn13 } }), ESPERA_MAXIMA_MS);
@@ -276,7 +408,8 @@
           var fonte = d.fontes && d.fontes.length ? d.fontes[0] : "manual";
           var nomes = (d.fontes || []).map(function (f) { return NOMES_DAS_FONTES[f] || f; }).join(", ");
           mostrarLivro(d.dados, "fora", fonte,
-            "We found the book (" + nomes + ")! Check the details before saving: they may have errors.");
+            "We found the book (" + nomes + ")! Check the details before saving: they may have errors.",
+            { faltando: d.faltando || [], fontes: d.fontes || [] });
         } else {
           mostrarLivro(null, "manual", "manual",
             "We didn't find this book in the databases. Fill in the details by hand.");
@@ -291,7 +424,7 @@
     porId("trocar-isbn").addEventListener("click", voltarParaOIsbn);
     porId("outro-livro").addEventListener("click", voltarParaOIsbn);
 
-    /* ----- passo 2: conferir e salvar ----- */
+    /* ----- passo 3: conferir e salvar ----- */
 
     function numeroOuNulo(campo, min, max, mensagem) {
       var t = campo.value.trim();
@@ -317,13 +450,19 @@
     formLivro.querySelectorAll("input[type=radio]").forEach(function (radio) {
       radio.addEventListener("change", function () {
         porId(radio.name + "-erro").textContent = "";
+        atualizarResumo();
       });
+    });
+    chkCompromisso.addEventListener("change", function () {
+      if (chkCompromisso.checked) porId("compromisso-erro").textContent = "";
+      atualizarResumo();
     });
 
     // a mensagem de erro de um campo some assim que a pessoa começa a corrigir
     Object.keys(campos).forEach(function (k) {
       campos[k].addEventListener("input", function () {
         if (campos[k].getAttribute("aria-invalid") === "true") mostrarErro(campos[k], "");
+        if (k === "titulo" || k === "autores") atualizarCapaDeReserva();
       });
     });
 
@@ -332,11 +471,20 @@
       var titulo = campos.titulo.value.trim().replace(/\s+/g, " ");
       mostrarErro(campos.titulo, titulo ? "" : "Enter the book title.");
       var okTitulo = Boolean(titulo) && limiteDeTexto(campos.titulo, 300, "The title");
+      var semAutor = chkSemAutor.checked;
+      var autoresTexto = campos.autores.value.trim();
       var okAutores = limiteDeTexto(campos.autores, 300, "The authors field");
+      // livro NOVO no catálogo: precisa de autor ou da marca "sem autor"
+      if (okAutores && atual.origem !== "catalogo" && !semAutor && !autoresTexto) {
+        mostrarErro(campos.autores, "Enter the author(s), or check “This book has no author”.");
+        okAutores = false;
+      }
       var okEditora = limiteDeTexto(campos.editora, 200, "The publisher");
       var ano = numeroOuNulo(campos.ano, 1400, 2100, "Enter a 4-digit year, like 2005.");
       var paginas = numeroOuNulo(campos.paginas, 1, 20000, "Enter numbers only, between 1 and 20000.");
-      var estado = radioEscolhido("estado", "estado-erro", "Choose the condition of your copy.");
+      // A pessoa não escolhe mais o estado: ela PROMETE que o livro está em bom estado.
+      var prometeu = chkCompromisso.checked;
+      porId("compromisso-erro").textContent = prometeu ? "" : "Check the box to promise that your book is in good condition.";
       var oferta = radioEscolhido("oferta", "oferta-erro", "Choose what you want to do with the book.");
       var okObs = limiteDeTexto(campos.observacao, 200, "The note");
 
@@ -345,21 +493,23 @@
       if (!okEditora) return campos.editora.focus();
       if (!ano.ok) return campos.ano.focus();
       if (!paginas.ok) return campos.paginas.focus();
-      if (!estado) return formLivro.querySelector("input[name='estado']").focus();
       if (!oferta) return formLivro.querySelector("input[name='oferta']").focus();
+      if (!prometeu) return chkCompromisso.focus();
       if (!okObs) return campos.observacao.focus();
 
       var c = obterCliente();
       var aviso = avisoDoFormulario(formLivro);
       aviso.textContent = "";
       ocupado(botaoSalvar, true, "Saving...");
+      var notaFinal = "";
       try {
-        // Livro novo no catálogo (se for de outra pessoa que já cadastrou, não mexe nele)
         if (atual.origem !== "catalogo") {
+          // Livro novo no catálogo
           var novo = await c.from("livros").insert({
             isbn13: atual.isbn13,
             titulo: titulo,
-            autores: campos.autores.value.trim() || null,
+            autores: semAutor ? null : (autoresTexto || null),
+            sem_autor: semAutor,
             editora: campos.editora.value.trim() || null,
             ano: ano.valor,
             paginas: paginas.valor,
@@ -373,10 +523,23 @@
               : "Some data wasn't accepted. Check the fields and try again.";
             return;
           }
+        } else {
+          // Livro que já estava no catálogo: a pessoa só pode PREENCHER o que estava vazio
+          var completar = {};
+          if (atual.vazios.autores && semAutor) completar.p_sem_autor = true;
+          else if (atual.vazios.autores && autoresTexto) completar.p_autores = autoresTexto;
+          if (atual.vazios.editora && campos.editora.value.trim()) completar.p_editora = campos.editora.value.trim();
+          if (atual.vazios.ano && ano.valor !== null) completar.p_ano = ano.valor;
+          if (atual.vazios.paginas && paginas.valor !== null) completar.p_paginas = paginas.valor;
+          if (Object.keys(completar).length) {
+            completar.p_isbn13 = atual.isbn13;
+            var feito = await c.rpc("completar_livro", completar);
+            if (feito.error) notaFinal = " We couldn't save the extra details you added to the book, but your copy was saved.";
+          }
         }
         var exemplar = await c.from("exemplares").insert({
           isbn13: atual.isbn13,
-          estado: estado,
+          estado: "bom", // o que a caixa de compromisso declara
           oferta: oferta,
           observacao: campos.observacao.value.trim() || null
         });
@@ -393,10 +556,8 @@
         ocupado(botaoSalvar, false);
       }
 
-      porId("sucesso-texto").textContent = "“" + titulo + "” is now on the site, available for swapping or donating.";
-      formLivro.hidden = true;
-      porId("titulo").hidden = true;
-      porId("sucesso").hidden = false;
+      porId("sucesso-texto").textContent = "“" + titulo + "” is now on the site, available for swapping or donating." + notaFinal;
+      mostrarPasso("sucesso");
       porId("sucesso-titulo").focus();
     });
 

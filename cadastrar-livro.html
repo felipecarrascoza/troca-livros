@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/livro.css">
   <link rel="stylesheet" href="css/motion.css">
 </head>
 <body class="app-page" data-page="cadastrar-livro">
@@ -18,111 +19,199 @@
   <p class="demo-selo" role="note">Demo version</p>
 
   <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
-  <main class="app-main" id="conteudo">
-    <section class="auth-card" aria-labelledby="titulo">
-      <h1 id="titulo">Add a book</h1>
-      <p class="auth-lead" id="lead">Type the ISBN and we fill in the book's details for you.</p>
+  <main class="app-main app-main--largo" id="conteudo">
+    <section class="livro-pagina" aria-labelledby="titulo">
+
+      <header class="livro-cab" id="cabecalho">
+        <h1 id="titulo">Add a book</h1>
+        <p class="livro-lead" id="lead">Type the ISBN and we fill in the book's details for you.</p>
+        <ol class="livro-passos" id="indicador" aria-label="Progress">
+          <li data-passo="isbn" class="is-atual" aria-current="step"><span class="livro-passos__num">1</span> Find the book</li>
+          <li data-passo="confirmar"><span class="livro-passos__num">2</span> Confirm it</li>
+          <li data-passo="dados"><span class="livro-passos__num">3</span> Your copy</li>
+        </ol>
+      </header>
 
       <!-- Passo 1: o ISBN -->
-      <form id="form-isbn" novalidate>
-        <div class="field">
-          <label for="isbn">Book ISBN</label>
-          <div class="field__control">
-            <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/></svg>
-            <input id="isbn" name="isbn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
-                   maxlength="24" placeholder="978-85-209-1767-1" aria-describedby="isbn-dica isbn-erro" required>
+      <div class="livro-grade" id="passo-isbn">
+        <form id="form-isbn" class="livro-painel" novalidate>
+          <div class="field">
+            <label for="isbn">Book ISBN</label>
+            <div class="field__control">
+              <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/></svg>
+              <input id="isbn" name="isbn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
+                     maxlength="24" placeholder="978-0-14-032872-1" aria-describedby="isbn-dica isbn-erro" required>
+            </div>
+            <p class="field__hint" id="isbn-dica">It is on the back cover, near the barcode. It has 10 or 13 digits and may have hyphens.</p>
+            <p class="field__error" id="isbn-erro" role="alert"></p>
           </div>
-          <p class="field__hint" id="isbn-dica">It is on the back cover, near the barcode. It has 10 or 13 digits and may have hyphens.</p>
-          <p class="field__error" id="isbn-erro" role="alert"></p>
+
+          <button class="btn-gradient" type="submit" id="botao-buscar">Search book</button>
+
+          <div class="livro-proximos">
+            <h2>What happens next</h2>
+            <ol>
+              <li>We look for your book on up to 3 book sites, one at a time, until every detail is filled in.</li>
+              <li>You confirm that it is your book.</li>
+              <li>You choose swap or donate, and promise that it is in good condition.</li>
+            </ol>
+          </div>
+        </form>
+
+        <aside class="livro-lateral" aria-labelledby="onde-isbn">
+          <svg class="livro-ilustracao" viewBox="0 0 220 180" role="img" aria-label="Drawing of the back of a book with the barcode highlighted">
+          <rect x="52" y="8" width="116" height="164" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="3"/>
+          <rect x="52" y="8" width="14" height="164" rx="4" fill="#0f766e"/>
+          <rect x="78" y="24" width="72" height="8" rx="4" fill="#0f766e" opacity=".35"/>
+          <rect x="78" y="40" width="56" height="8" rx="4" fill="#0f766e" opacity=".25"/>
+          <rect x="78" y="56" width="64" height="8" rx="4" fill="#0f766e" opacity=".25"/>
+          <rect x="74" y="104" width="80" height="52" rx="4" fill="#fff" stroke="#0e7490" stroke-width="3" stroke-dasharray="6 4"/>
+          <g fill="#12302f"><rect x="82" y="112" width="3" height="26"/><rect x="88" y="112" width="2" height="26"/><rect x="93" y="112" width="4" height="26"/><rect x="100" y="112" width="2" height="26"/><rect x="105" y="112" width="3" height="26"/><rect x="111" y="112" width="2" height="26"/><rect x="116" y="112" width="4" height="26"/><rect x="123" y="112" width="2" height="26"/><rect x="128" y="112" width="3" height="26"/><rect x="134" y="112" width="2" height="26"/><rect x="139" y="112" width="3" height="26"/></g>
+          <text x="114" y="150" text-anchor="middle" font-size="9" font-family="Inter, sans-serif" fill="#12302f">ISBN 978-0-14-032872-1</text>
+          <path d="M186 130 C 176 130 170 128 160 128" fill="none" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/>
+          <path d="m165 121-7 7 7 7" fill="none" stroke="#0e7490" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+          <h2 id="onde-isbn">Where is the ISBN?</h2>
+          <ul class="livro-dicas">
+            <li>Look at the <strong>back cover</strong>, next to the barcode.</li>
+            <li>It can also be on the <strong>copyright page</strong>, inside the first pages.</li>
+            <li>No hyphens needed: <strong>9780140328721</strong> works too.</li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- Passo 2: "Is this your book?" (aparece quando o site acha o livro) -->
+      <div class="livro-grade" id="passo-confirmar" hidden>
+        <div class="livro-painel livro-confirma">
+          <h2 class="livro-pergunta" id="confirma-pergunta" tabindex="-1">Is this your book?</h2>
+          <p class="livro-confirma__livro">
+            <strong id="confirma-titulo"></strong>
+            <span id="confirma-autor"></span>
+          </p>
+          <p class="livro-confirma__extra" id="confirma-extra"></p>
+          <p class="livro-confirma__fonte" id="confirma-fonte"></p>
+          <div class="livro-confirma__botoes">
+            <button class="btn-gradient" type="button" id="confirma-sim">Yes, this is my book</button>
+            <button class="app-botao" type="button" id="confirma-nao">No, search another ISBN</button>
+          </div>
         </div>
 
-        <button class="btn-gradient" type="submit" id="botao-buscar">Search book</button>
-      </form>
+        <aside class="livro-lateral livro-lateral--capa" aria-label="Book cover">
+          <div class="capa-grande">
+            <img id="confirma-capa" alt="Book cover" referrerpolicy="no-referrer" hidden>
+            <div class="capa-vazia" id="confirma-capa-vazia">
+              <span class="capa-vazia__titulo"></span>
+              <span class="capa-vazia__autor"></span>
+              <span class="capa-vazia__aviso">No cover available</span>
+            </div>
+          </div>
+          <p class="livro-isbn">ISBN <strong id="confirma-isbn"></strong></p>
+        </aside>
+      </div>
 
-      <!-- Passo 2: conferir os dados e dizer como está o seu exemplar -->
-      <form id="form-livro" novalidate hidden>
+      <!-- Passo 3: conferir os dados e dizer como está o seu exemplar -->
+      <div id="passo-dados" hidden>
         <p class="resultado" id="resultado" role="status" tabindex="-1"></p>
 
-        <div class="livro-cabeca">
-          <img id="capa" alt="Book cover" width="72" height="104" referrerpolicy="no-referrer" hidden>
-          <p class="livro-isbn">ISBN <strong id="isbn-mostrado"></strong><br>
-            <button class="link-button" type="button" id="trocar-isbn">Search another ISBN</button></p>
-        </div>
+        <div class="livro-grade">
+          <form id="form-livro" class="livro-painel" novalidate>
+            <div class="livro-campos">
+              <div class="field livro-campos__12">
+                <label for="titulo-livro">Title</label>
+                <div class="field__control">
+                  <input id="titulo-livro" name="titulo" type="text" maxlength="300" aria-describedby="titulo-livro-erro" required>
+                </div>
+                <p class="field__error" id="titulo-livro-erro" role="alert"></p>
+              </div>
 
-        <div class="field">
-          <label for="titulo-livro">Title</label>
-          <div class="field__control">
-            <input id="titulo-livro" name="titulo" type="text" maxlength="300" aria-describedby="titulo-livro-erro" required>
-          </div>
-          <p class="field__error" id="titulo-livro-erro" role="alert"></p>
-        </div>
+              <div class="field livro-campos__12">
+                <label for="autores">Author(s)</label>
+                <div class="field__control">
+                  <input id="autores" name="autores" type="text" maxlength="300" aria-describedby="autores-erro">
+                </div>
+                <label class="check-simples" for="sem-autor">
+                  <input type="checkbox" id="sem-autor" name="sem-autor">
+                  <span>This book has no author, or none is shown</span>
+                </label>
+                <p class="field__error" id="autores-erro" role="alert"></p>
+              </div>
 
-        <div class="field">
-          <label for="autores">Author(s)</label>
-          <div class="field__control">
-            <input id="autores" name="autores" type="text" maxlength="300" aria-describedby="autores-erro">
-          </div>
-          <p class="field__error" id="autores-erro" role="alert"></p>
-        </div>
+              <div class="field livro-campos__6">
+                <label for="editora">Publisher</label>
+                <div class="field__control">
+                  <input id="editora" name="editora" type="text" maxlength="200" aria-describedby="editora-erro">
+                </div>
+                <p class="field__error" id="editora-erro" role="alert"></p>
+              </div>
 
-        <div class="field">
-          <label for="editora">Publisher</label>
-          <div class="field__control">
-            <input id="editora" name="editora" type="text" maxlength="200" aria-describedby="editora-erro">
-          </div>
-          <p class="field__error" id="editora-erro" role="alert"></p>
-        </div>
+              <div class="field livro-campos__3">
+                <label for="ano">Year</label>
+                <div class="field__control">
+                  <input id="ano" name="ano" type="text" inputmode="numeric" maxlength="4" aria-describedby="ano-erro">
+                </div>
+                <p class="field__error" id="ano-erro" role="alert"></p>
+              </div>
 
-        <div class="horario__linha">
-          <div class="field">
-            <label for="ano">Year</label>
-            <div class="field__control">
-              <input id="ano" name="ano" type="text" inputmode="numeric" maxlength="4" aria-describedby="ano-erro">
+              <div class="field livro-campos__3">
+                <label for="paginas">Pages</label>
+                <div class="field__control">
+                  <input id="paginas" name="paginas" type="text" inputmode="numeric" maxlength="5" aria-describedby="paginas-erro">
+                </div>
+                <p class="field__error" id="paginas-erro" role="alert"></p>
+              </div>
+
+              <fieldset class="field livro-campos__12" aria-describedby="oferta-erro">
+                <legend>What do you want to do with it?</legend>
+                <div class="choices">
+                  <label class="choice"><input type="radio" name="oferta" value="troca"><span>Swap</span></label>
+                  <label class="choice"><input type="radio" name="oferta" value="doacao"><span>Donate</span></label>
+                  <label class="choice"><input type="radio" name="oferta" value="ambos"><span>Both</span></label>
+                </div>
+                <p class="field__error" id="oferta-erro" role="alert"></p>
+              </fieldset>
+
+              <div class="field livro-campos__12">
+                <label class="compromisso" for="compromisso">
+                  <input type="checkbox" id="compromisso" name="compromisso" aria-describedby="compromisso-erro">
+                  <span><strong>I promise</strong> that my book is in good condition to be swapped or donated.</span>
+                </label>
+                <p class="field__error" id="compromisso-erro" role="alert"></p>
+              </div>
+
+              <div class="field livro-campos__12">
+                <label for="observacao">Note (optional)</label>
+                <textarea id="observacao" name="observacao" maxlength="200" rows="3"
+                          placeholder="E.g.: some pencil underlining on the last pages" aria-describedby="observacao-erro"></textarea>
+                <p class="field__error" id="observacao-erro" role="alert"></p>
+              </div>
             </div>
-            <p class="field__error" id="ano-erro" role="alert"></p>
-          </div>
-          <div class="field">
-            <label for="paginas">Pages</label>
-            <div class="field__control">
-              <input id="paginas" name="paginas" type="text" inputmode="numeric" maxlength="5" aria-describedby="paginas-erro">
+
+            <button class="btn-gradient" type="submit" id="botao-salvar">Add book</button>
+          </form>
+
+          <aside class="livro-lateral livro-lateral--capa" aria-label="Book cover and summary">
+            <div class="capa-grande">
+              <img id="capa" alt="Book cover" referrerpolicy="no-referrer" hidden>
+              <div class="capa-vazia" id="capa-vazia">
+                <span class="capa-vazia__titulo"></span>
+                <span class="capa-vazia__autor"></span>
+                <span class="capa-vazia__aviso">No cover available</span>
+              </div>
             </div>
-            <p class="field__error" id="paginas-erro" role="alert"></p>
-          </div>
+            <p class="livro-isbn">ISBN <strong id="isbn-mostrado"></strong></p>
+            <button class="link-button" type="button" id="trocar-isbn">This is not my book: search another ISBN</button>
+
+            <div class="livro-resumo" aria-live="polite">
+              <h2>Your copy</h2>
+              <p><span class="rotulo">Good condition</span> <strong id="resumo-compromisso">Not promised yet</strong></p>
+              <p><span class="rotulo">Offer</span> <strong id="resumo-oferta">Not chosen yet</strong></p>
+            </div>
+          </aside>
         </div>
+      </div>
 
-        <fieldset class="field" aria-describedby="estado-erro">
-          <legend>What condition is your copy in?</legend>
-          <div class="choices choices--2">
-            <label class="choice"><input type="radio" name="estado" value="novo"><span>New</span></label>
-            <label class="choice"><input type="radio" name="estado" value="bom"><span>Good</span></label>
-            <label class="choice"><input type="radio" name="estado" value="regular"><span>Fair</span></label>
-            <label class="choice"><input type="radio" name="estado" value="desgastado"><span>Worn</span></label>
-          </div>
-          <p class="field__error" id="estado-erro" role="alert"></p>
-        </fieldset>
-
-        <fieldset class="field" aria-describedby="oferta-erro">
-          <legend>What do you want to do with it?</legend>
-          <div class="choices">
-            <label class="choice"><input type="radio" name="oferta" value="troca"><span>Swap</span></label>
-            <label class="choice"><input type="radio" name="oferta" value="doacao"><span>Donate</span></label>
-            <label class="choice"><input type="radio" name="oferta" value="ambos"><span>Both</span></label>
-          </div>
-          <p class="field__error" id="oferta-erro" role="alert"></p>
-        </fieldset>
-
-        <div class="field">
-          <label for="observacao">Note (optional)</label>
-          <textarea id="observacao" name="observacao" maxlength="200" rows="3"
-                    placeholder="E.g.: some pencil underlining on the last pages" aria-describedby="observacao-erro"></textarea>
-          <p class="field__error" id="observacao-erro" role="alert"></p>
-        </div>
-
-        <button class="btn-gradient" type="submit" id="botao-salvar">Add book</button>
-      </form>
-
-      <!-- Tela de sucesso: aparece no lugar do formulário -->
-      <div id="sucesso" hidden>
+      <!-- Tela de sucesso: aparece no lugar do resto -->
+      <div id="sucesso" class="livro-sucesso" hidden>
         <div class="envelope envelope--ok" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
         </div>
@@ -133,6 +222,7 @@
           <a class="link-button" href="home.html">Back to the main page</a>
         </div>
       </div>
+
     </section>
   </main>
 

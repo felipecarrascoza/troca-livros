@@ -1,0 +1,527 @@
+/* ==========================================================
+   Tela "Add a book" (cadastrar-livro.html): 2 colunas.
+   Esquerda: o que a pessoa faz (formulário / pergunta).
+   Direita: capa grande e resumo, para nenhum espaço ficar vazio.
+   Passos: 1) ISBN  2) "Is this your book?"  3) detalhes do exemplar.
+   ========================================================== */
+.app-main--largo {
+  max-width: 1240px;
+}
+
+.livro-cab {
+  margin-bottom: 20px;
+}
+
+.livro-cab h1 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.livro-lead {
+  margin-top: 6px;
+  color: var(--texto-suave);
+}
+
+/* ---------- Indicador de passos (1 > 2 > 3) ---------- */
+.livro-passos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.livro-passos li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--branco);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.livro-passos__num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--verde-azul-100);
+  color: var(--verde-azul-700);
+  font-size: 0.8rem;
+}
+
+.livro-passos li.is-atual {
+  border-color: var(--verde-azul-700);
+  color: var(--verde-azul-700);
+}
+
+.livro-passos li.is-atual .livro-passos__num,
+.livro-passos li.is-feito .livro-passos__num {
+  background: var(--verde-azul-700);
+  color: var(--branco);
+}
+
+.livro-passos li.is-feito {
+  color: var(--verde-azul-700);
+}
+
+/* ---------- Grade de 2 colunas ---------- */
+.livro-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* nos passos 1 e 2 os dois lados têm a mesma altura (sem "buraco" embaixo) */
+#passo-isbn,
+#passo-confirmar {
+  align-items: stretch;
+}
+
+.livro-painel {
+  padding: 30px 32px;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(11, 59, 63, 0.08);
+}
+
+#passo-isbn .livro-painel,
+.livro-confirma {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#isbn {
+  font-size: 1.25rem;
+}
+
+/* "o que acontece depois": enche o cartão do passo 1 com informação útil */
+.livro-proximos {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--borda);
+}
+
+.livro-proximos h2 {
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+
+.livro-proximos ol {
+  display: grid;
+  gap: 10px;
+  counter-reset: depois;
+  font-size: 0.92rem;
+  color: var(--texto-suave);
+}
+
+.livro-proximos li {
+  position: relative;
+  padding-left: 34px;
+  counter-increment: depois;
+}
+
+.livro-proximos li::before {
+  content: counter(depois);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--verde-azul-100);
+  color: var(--verde-azul-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ---------- Coluna da direita ---------- */
+.livro-lateral {
+  position: sticky;
+  top: calc(var(--altura-topo) + 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 24px;
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--branco), var(--verde-azul-50));
+  text-align: center;
+}
+
+#passo-isbn .livro-lateral,
+#passo-confirmar .livro-lateral {
+  position: static;
+  justify-content: center;
+}
+
+.livro-ilustracao {
+  width: min(100%, 250px);
+  height: auto;
+}
+
+.livro-lateral h2 {
+  font-size: 1.1rem;
+}
+
+.livro-dicas {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  font-size: 0.92rem;
+  color: var(--texto-suave);
+}
+
+.livro-dicas li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.livro-dicas li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--verde-azul-600);
+}
+
+/* ---------- Capa ---------- */
+.capa-grande {
+  width: min(100%, 300px);
+  aspect-ratio: 2 / 3;
+  border-radius: 8px 14px 14px 8px;
+  overflow: hidden;
+  background: var(--verde-azul-100);
+  box-shadow: 0 18px 34px rgba(11, 59, 63, 0.28);
+}
+
+.capa-grande img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.capa-grande img[hidden],
+.capa-vazia[hidden] {
+  display: none;
+}
+
+/* capa de reserva: usa o título e o autor, para não ficar um buraco quando não há imagem */
+.capa-vazia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 28px 22px 28px 30px;
+  background: linear-gradient(160deg, var(--verde-azul-700), var(--azul-700));
+  color: var(--branco);
+  text-align: center;
+}
+
+.capa-vazia::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 12px;
+  width: 3px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.capa-vazia__titulo {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.capa-vazia__autor {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.capa-vazia__aviso {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.livro-isbn {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.livro-resumo {
+  width: 100%;
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--branco);
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.livro-resumo h2 {
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.livro-resumo p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.livro-resumo .rotulo {
+  color: var(--texto-suave);
+}
+
+/* ---------- Passo 2: "Is this your book?" ---------- */
+.livro-pergunta {
+  margin-bottom: 14px;
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  line-height: 1.15;
+}
+
+.livro-confirma__livro {
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  line-height: 1.35;
+}
+
+.livro-confirma__livro strong {
+  font-weight: 700;
+}
+
+.livro-confirma__livro .sem-autor {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.95rem;
+  color: var(--texto-suave);
+}
+
+.livro-confirma__extra {
+  margin-top: 8px;
+  font-size: 1rem;
+  color: var(--texto);
+}
+
+.livro-confirma__extra:empty {
+  display: none;
+}
+
+.livro-confirma__fonte {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+}
+
+.livro-confirma__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 26px;
+}
+
+.livro-confirma__botoes .btn-gradient {
+  width: auto;
+  min-width: 240px;
+}
+
+.livro-confirma__botoes .app-botao {
+  padding: 12px 20px;
+  font-size: 0.95rem;
+}
+
+/* ---------- Passo 3: campos ---------- */
+.livro-pagina .resultado {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--verde-azul-100);
+  color: var(--verde-azul-900);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.livro-campos {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.livro-campos__12 { grid-column: span 12; }
+.livro-campos__6 { grid-column: span 6; }
+.livro-campos__3 { grid-column: span 3; }
+.livro-campos__todos { grid-column: 1 / -1; }
+
+.check-simples {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.check-simples input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--verde-azul-700);
+}
+
+/* caixa de compromisso (bom estado) */
+.compromisso {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--borda);
+  border-radius: 14px;
+  background: var(--verde-azul-50);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.compromisso:hover {
+  border-color: var(--verde-azul-600);
+}
+
+.compromisso:has(input:checked) {
+  border-color: var(--verde-azul-700);
+  background: var(--verde-azul-100);
+}
+
+.compromisso input {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--verde-azul-700);
+}
+
+.livro-pagina .field input[readonly] {
+  background: rgba(204, 251, 241, 0.35);
+  color: var(--texto-suave);
+}
+
+.livro-pagina .btn-gradient {
+  margin-top: 6px;
+}
+
+/* ---------- Sucesso ---------- */
+.livro-sucesso {
+  max-width: 480px;
+  margin: 24px auto 0;
+  padding: 32px;
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+  background: var(--branco);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(11, 59, 63, 0.08);
+}
+
+/* ---------- Telas menores: 1 coluna, capa em cima ---------- */
+@media (max-width: 900px) {
+  .livro-grade {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .livro-lateral,
+  .livro-lateral--capa {
+    position: static;
+  }
+
+  .livro-lateral--capa {
+    order: -1;
+  }
+
+  .capa-grande {
+    width: min(100%, 190px);
+  }
+
+  .livro-painel {
+    padding: 22px 18px;
+  }
+
+  .livro-campos__6,
+  .livro-campos__3 {
+    grid-column: span 12;
+  }
+
+  .livro-campos__3 {
+    grid-column: span 6;
+  }
+
+  .livro-confirma__botoes .btn-gradient {
+    width: 100%;
+  }
+}
+
+/* ---------- Caixas de marcar (precisam ganhar do estilo geral dos campos) ---------- */
+.livro-pagina .field .compromisso {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 18px;
+  font-size: 0.98rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.livro-pagina .field .compromisso input {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+}
+
+.livro-pagina .field .check-simples {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.livro-pagina .field .check-simples input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+}

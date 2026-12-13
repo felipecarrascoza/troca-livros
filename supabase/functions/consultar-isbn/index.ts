@@ -4,12 +4,16 @@
 //   a chave pública do site, que todo mundo vê. Por isso a função pergunta ao servidor de login se o
 //   token é de uma pessoa de verdade (usuarioLogado).
 // - Não grava nada no banco: quem grava é o site, depois que a pessoa confere os dados.
-// - Fontes (consultadas ao mesmo tempo): BrasilAPI, Open Library e Google Books.
-//   Para cada campo vale a primeira fonte que trouxer um valor, nessa ordem.
+// - Fontes, UMA DE CADA VEZ, nesta ordem: BrasilAPI, Open Library, Google Books.
+//   Depois de cada fonte a função confere se TODOS os dados estão preenchidos (título, autor,
+//   editora, ano, páginas e capa). Se estiverem, para e devolve. Se faltar algum, pergunta à próxima
+//   fonte e usa dela só o que ainda falta (o que já veio de uma fonte anterior não é trocado).
+//   Um livro sem autor nunca fica "completo", então nesse caso as 3 fontes são consultadas.
 // - Chave do Google (opcional): guardar em segredo no Supabase com o nome GOOGLE_BOOKS_API_KEY.
 //   Sem ela o Google Books ainda tenta, mas pode recusar por excesso de consultas.
 
-const TEMPO_MAXIMO_MS = 6000;
+// 4 s por fonte: as 3 em fila gastam no máximo ~12 s (o site espera até 15 s)
+const TEMPO_MAXIMO_MS = 4000;
 const USER_AGENT = "TrocaLivros/1.0 (projeto escolar)";
 
 const CORS = {
@@ -214,21 +218,40 @@ Deno.serve(async (req: Request) => {
   const isbn13 = paraIsbn13(corpo?.isbn);
   if (!isbn13) return responder({ ok: false, erro: "isbn_invalido" }, 400);
 
-  const respostas = await Promise.all(FONTES.map((f) => f.consultar(isbn13).catch(() => null)));
+  // Uma fonte de cada vez: só pergunta à próxima se ainda faltar alguma informação
+  const CAMPOS: (keyof Dados)[] = ["titulo", "autores", "editora", "ano", "paginas", "capa"];
+  const completo = (d: Dados) => CAMPOS.every((campo) => d[campo] !== null);
 
-  // Junta as fontes: para cada campo vale a primeira que trouxe valor
   const juntos: Dados = { titulo: null, autores: null, editora: null, ano: null, paginas: null, capa: null };
   const fontesQueAchou: string[] = [];
-  respostas.forEach((d, i) => {
-    if (!d || !d.titulo) return; // sem título não consideramos que a fonte achou o livro
-    fontesQueAchou.push(FONTES[i].nome);
-    (Object.keys(juntos) as (keyof Dados)[]).forEach((campo) => {
-      if (juntos[campo] === null && d[campo] !== null) (juntos[campo] as unknown) = d[campo];
-    });
-  });
+  const fontesConsultadas: string[] = [];
+  for (const fonte of FONTES) {
+    if (completo(juntos)) break; // tudo preenchido: não precisa perguntar aos outros sites
+    fontesConsultadas.push(fonte.nome);
+    const d = await fonte.consultar(isbn13).catch(() => null);
+    if (!d || !d.titulo) continue; // sem título não consideramos que a fonte achou o livro
+    let ajudou = false;
+    for (const campo of CAMPOS) {
+      if (juntos[campo] === null && d[campo] !== null) {
+        (juntos[campo] as unknown) = d[campo];
+        ajudou = true;
+      }
+    }
+    if (ajudou) fontesQueAchou.push(fonte.nome);
+  }
+  const faltando = CAMPOS.filter((campo) => juntos[campo] === null);
 
   if (!fontesQueAchou.length) {
-    return responder({ ok: true, isbn13, encontrado: false, dados: null, fontes: [] });
+    return responder({ ok: true, isbn13, encontrado: false, dados: null, fontes: [], consultadas: fontesConsultadas });
   }
-  return responder({ ok: true, isbn13, encontrado: true, dados: juntos, fontes: fontesQueAchou });
+  return responder({
+    ok: true,
+    isbn13,
+    encontrado: true,
+    dados: juntos,
+    fontes: fontesQueAchou,
+    consultadas: fontesConsultadas,
+    completo: faltando.length === 0,
+    faltando,
+  });
 });

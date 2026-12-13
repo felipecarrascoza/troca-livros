@@ -4,26 +4,49 @@ Como funciona a tela **Cadastrar livro** (`cadastrar-livro.html`) e onde mexer e
 
 ## Como funciona
 
-1. A pessoa digita o **ISBN** (10 ou 13 números, com ou sem hífens). O site confere o dígito
-   verificador sozinho e converte o de 10 para 13.
-2. O site procura o livro, **nesta ordem**:
-   1. no **catálogo do próprio site** (tabela `livros`): se outra pessoa já cadastrou esse ISBN,
-      os dados vêm de lá e **não podem ser mudados** por quem cadastra o exemplar;
-   2. na **função de servidor `consultar-isbn`**, que pergunta ao mesmo tempo à **BrasilAPI**, à
-      **Open Library** e ao **Google Books** e junta o resultado (para cada campo vale a primeira
-      fonte que trouxer valor, nessa ordem);
-   3. se ninguém achar, a pessoa **preenche à mão**.
-3. A pessoa **confere os dados** (eles podem ter erros), diz como está o exemplar
-   (novo, bom, regular ou desgastado), se quer trocar, doar ou os dois, e salva.
+A tela **Add a book** (`cadastrar-livro.html`) fica dentro da moldura do site (barra de cima + aba
+lateral) e tem **3 passos**, com um indicador "1 Find the book > 2 Confirm it > 3 Your copy":
 
-Salvar grava duas coisas: o **livro** no catálogo (se ainda não existia) e o **exemplar** da pessoa.
+1. **Find the book:** a pessoa digita o **ISBN** (10 ou 13 números, com ou sem hífens). O site confere o
+   dígito verificador sozinho e converte o de 10 para 13. A direita mostra onde achar o ISBN.
+2. **Confirm it:** quando o site acha o livro, aparece **"Is this your book?"** com **"Título by Autor"** ao
+   lado da **capa grande**. A pessoa escolhe **"Yes, this is my book"** ou **"No, search another ISBN"**.
+   Se ninguém achar o livro, o site pula este passo e vai direto aos campos (para preencher à mão).
+3. **Your copy:** a pessoa confere os dados (podem ter erros), diz se quer **trocar, doar ou os dois** e marca a
+   **caixa de compromisso**: *"I promise that my book is in good condition to be swapped or donated."*
+   Ela **não escolhe mais** New/Good/Fair/Worn: o exemplar é guardado com o estado `bom`, que é o que a
+   caixa declara. Os outros valores (`novo`, `regular`, `desgastado`) continuam permitidos no banco, mas não são usados.
+
+### Onde o site procura o livro
+1. No **catálogo do próprio site** (tabela `livros`).
+2. Na função de servidor **`consultar-isbn`**, que pergunta **uma fonte de cada vez**, nesta ordem:
+   **BrasilAPI, Open Library, Google Books**. Depois de cada fonte ela confere se **tudo está preenchido**
+   (título, autor, editora, ano, páginas e capa). Se estiver, **para**; se faltar algo, pergunta à próxima fonte
+   e usa dela só o que falta. Cada fonte tem até 4 segundos. Um livro sem autor nunca fica "completo", então
+   nesse caso as 3 fontes são consultadas. A resposta também diz quais fontes foram consultadas e o que faltou.
+3. Se ninguém achar, a pessoa preenche à mão.
+
+### Livro sem autor
+Alguns livros não têm ou não mostram autor. A caixa **"This book has no author, or none is shown"** grava
+`sem_autor = true` (e o autor fica vazio). Para um livro **novo** no catálogo, a pessoa precisa escrever o autor
+**ou** marcar essa caixa.
+
+### Completar um livro que já está no catálogo
+Se o livro já está no catálogo mas **faltam** autor, editora, ano ou páginas, esses campos ficam **liberados**
+para a pessoa preencher. Isso passa pela função do banco `completar_livro()`, que **só preenche campos vazios**:
+nunca troca um valor que já existe (o título e a capa também não mudam). Quem não está logado, ou não terminou o
+cadastro, é recusado, e as regras de tamanho (ano de 1400 a 2100, páginas de 1 a 20000...) continuam valendo.
+
+Salvar grava duas coisas: o **livro** no catálogo (se ainda não existia, ou os dados que faltavam) e o
+**exemplar** da pessoa.
 
 ## Onde está cada coisa
 
 | O quê | Onde |
 |---|---|
-| Tela | `cadastrar-livro.html` e `js/livros.js` |
+| Tela | `cadastrar-livro.html`, `css/livro.css` e `js/livros.js` |
 | Banco (tabelas `livros` e `exemplares`, regras de acesso) | `supabase/migrations/20261113000000_cria_livros_e_exemplares.sql` |
+| Banco ("sem autor" e `completar_livro()`) | `supabase/migrations/20261213000100_livros_sem_autor_e_completar.sql` |
 | Função que consulta as fontes | `supabase/functions/consultar-isbn/index.ts` (publicada no Supabase) |
 
 ## Regras de segurança (resumo)
