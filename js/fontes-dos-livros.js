@@ -14,7 +14,10 @@
   var FONTES = {
     "brasilapi": {
       nome: "BrasilAPI",
-      nota: "Brazilian book data (the page shows the raw record).",
+      nota: "Brazilian book data. Its own page is only a raw technical record (not a regular web page).",
+      // sem página "de verdade" para pessoas: o endereço dela mostra só o registro técnico (JSON).
+      // Por isso, mesmo sendo a única fonte, o "See sources" abre a nossa página de fontes, e não ela.
+      paginaParaPessoas: false,
       url: function (isbn) { return "https://brasilapi.com.br/api/isbn/v1/" + isbn; }
     },
     "open-library": {
@@ -68,10 +71,13 @@
     return lista;
   }
 
-  // Endereço do link "See sources": 1 fonte -> a página da própria fonte; 2 ou mais -> fontes.html
+  // Endereço do link "See sources": 1 fonte COM página para pessoas -> a página da própria fonte;
+  // 2 ou mais fontes, ou uma fonte sem página para pessoas (BrasilAPI) -> fontes.html
   function enderecoDasFontes(isbn13, lista, titulo) {
     if (!isbn13Valido(isbn13) || !lista.length) return null;
-    if (lista.length === 1) return { href: FONTES[lista[0].id].url(isbn13), direto: true };
+    if (lista.length === 1 && FONTES[lista[0].id].paginaParaPessoas !== false) {
+      return { href: FONTES[lista[0].id].url(isbn13), direto: true };
+    }
     var p = new URLSearchParams();
     p.set("isbn", isbn13);
     if (titulo) p.set("title", String(titulo).slice(0, 200));

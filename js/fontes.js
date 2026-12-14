@@ -57,7 +57,7 @@
     a.href = fonte.url(isbn);
     a.target = "_blank";
     a.rel = "noopener noreferrer";
-    a.textContent = "Open on " + fonte.nome + " \u2197";
+    a.textContent = "Open on " + fonte.nome + (fonte.paginaParaPessoas === false ? " (raw data)" : "") + " \u2197";
     li.appendChild(a);
 
     lista.appendChild(li);

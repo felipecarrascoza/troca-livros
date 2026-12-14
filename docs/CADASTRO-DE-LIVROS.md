@@ -100,7 +100,10 @@ Contam cinco informações: **título, autor, editora, ano e páginas** (capa e 
 
 ### "See sources" (de onde veio o livro)
 Embaixo da descrição, no lugar do antigo "Found on ...", aparece o link **See sources**.
-- **Uma fonte só:** o link abre **direto a página do livro nessa fonte** (BrasilAPI, Open Library ou Google Books), em outra aba.
+- **Uma fonte só:** o link abre **direto a página do livro nessa fonte** (Open Library ou Google Books), em outra aba.
+  **Exceção: a BrasilAPI.** O endereço dela é só um registro técnico (JSON, um texto enorme), não uma página para pessoas
+  (`paginaParaPessoas: false` em `js/fontes-dos-livros.js`). Por isso, mesmo sozinha, ela abre `fontes.html`, e o botão de lá
+  diz "Open on BrasilAPI (raw data)".
 - **Duas ou mais fontes:** o link abre `fontes.html`, uma página que lista cada fonte, **o que ela forneceu**
   (título, autor, editora, ano, páginas, capa, descrição) e um botão "Open on ..." para cada uma.
 - A reserva de capa da Open Library conta como **o mesmo site** da Open Library (não vira uma segunda fonte).
