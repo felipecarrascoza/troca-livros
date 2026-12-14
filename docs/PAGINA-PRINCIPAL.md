@@ -50,7 +50,7 @@ Para criar **uma nova página** dentro da moldura: use `<body class="app-page" d
 `supabase-config.js` e `shell.js` (nessa ordem). Depois ponha a página na lista `ITENS`.
 
 ## Tour guiado (próximo passo, ainda NÃO feito)
-Os elementos da página principal já têm marcas `data-tour="..."` (cartões e guia) para o tour destacar.
+Os cartões da página principal já têm marcas `data-tour="..."` para o tour destacar. (A antiga seção "How to add a book" saiu da página: o passo a passo fica na própria tela "Add a book".)
 O item "Take the tour" do menu **Options** está desligado ("Soon") até o tour existir.
 
 ## Transições e movimento
