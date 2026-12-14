@@ -30,10 +30,12 @@ vai preencher à mão. Os elementos são `#busca-estado`, `#busca-roda` e `#busc
 No mesmo instante em que o check aparece, o texto do **botão** muda de "Searching..." para **"Book found!"**
 (em `mostrarAchou()`); o texto do botão só volta ao normal quando a busca recomeça.
 
-**A capa chega junto com a tela do livro.** Enquanto o check aparece, o site já baixa a capa (a versão pequena).
-A tela "Is this your book?" só abre quando ela chegou, então a capa não "pula" depois do resto e entra sem
-fade. Se a capa demorar mais de **5 s** (`LIMITE_DA_CAPA_MS`) ou der erro, a tela abre do mesmo jeito, com a
-capa de reserva ("No cover available"). Durante uma espera longa o texto vira "Book found! Loading the cover...".
+**A capa chega junto com a tela do livro.** Enquanto o check aparece, o site já baixa e **decodifica** a capa (a
+versão pequena). A tela "Is this your book?" só abre quando ela está pronta, então a capa já sai no primeiro
+desenho da tela, sem "pular" depois do resto e sem fade. **Não há texto de espera:** o botão e o check ficam em
+"Book found!" até a tela trocar. Se a capa demorar mais de **5 s** (`LIMITE_DA_CAPA_MS`) ou der erro, a tela abre do
+mesmo jeito, sem prender a pessoa: com um espaço de espera sem texto (ou "No cover available" se a capa falhar), e a
+capa real entra assim que chegar.
 
 ### "Go back one step"
 Os passos **"Is this your book?"** e **dos dados** têm o botão **"← Go back one step"** (no topo):
@@ -72,7 +74,7 @@ versão final, apague a `<section id="dev-busca">` do HTML e o bloco "quadro de 
 
 ### Como a capa aparece (e por que ficou mais rápida)
 - O site pede primeiro a versão **pequena** (`-M`) da capa da Open Library, que chega rápido, e só troca pela
-  grande (`-L`) quando ela termina de carregar. Enquanto espera, o espaço mostra **"Loading cover…"**.
+  grande (`-L`) quando ela termina de carregar. Enquanto espera (só quando a capa não ficou pronta a tempo), o espaço mostra um efeito de espera **sem texto**.
 - A capa entra com um **fade** curto; sem capa, aparece **"No cover available"** e a capa genérica.
 - Páginas de login e cadastro **pré-carregam** o fundo de livros (`img/bg-livros.svg`).
 - A tela já avisa o navegador (`preconnect`) para abrir a conexão com o site das capas antes de precisar.

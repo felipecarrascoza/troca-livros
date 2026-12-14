@@ -242,10 +242,12 @@
       textoBusca.textContent = "";
     }
 
-    // A capa carrega ENQUANTO o check aparece, e a tela do livro só abre quando ela já chegou.
-    // Assim a capa não "pula" na tela depois do resto. Se a capa demorar demais ou falhar, a tela abre
-    // do mesmo jeito (com a capa de reserva), sem prender a pessoa.
+    // A capa é BAIXADA e DECODIFICADA ENQUANTO o check aparece, e a tela do livro só abre quando ela já está
+    // pronta para ser desenhada. Assim a capa aparece no primeiro quadro da tela, sem "pular" depois do resto,
+    // e sem nenhum texto de espera. Se a capa demorar demais ou falhar, a tela abre do mesmo jeito (sem prender
+    // a pessoa) e a capa entra assim que chegar.
     var LIMITE_DA_CAPA_MS = 5000;
+    var capaPreparada = null; // guarda a imagem já decodificada até a tela usá-la (o navegador não a descarta antes)
     var capaJaBaixada = ""; // endereço da capa que já chegou ao navegador (a tela mostra sem esperar nem "surgir")
 
     function urlDaCapaDe(dados) {
@@ -267,7 +269,15 @@
         var relogio = window.setTimeout(fim, LIMITE_DA_CAPA_MS);
         img.referrerPolicy = "no-referrer";
         img.decoding = "async";
-        img.onload = function () { capaJaBaixada = url; fim(); };
+        img.onload = function () {
+          // decodifica agora (em segundo plano) para o primeiro desenho da tela já sair com a capa pronta
+          var pronta = typeof img.decode === "function" ? img.decode() : Promise.resolve();
+          pronta.catch(function () { /* se não conseguir decodificar, a tela abre do mesmo jeito */ }).then(function () {
+            capaJaBaixada = url;
+            capaPreparada = img;
+            fim();
+          });
+        };
         img.onerror = fim;
         img.src = versaoPequenaDaCapa(url);
       });
@@ -275,11 +285,10 @@
 
     async function mostrarAchouComCapa(dados) {
       var url = urlDaCapaDe(dados);
-      var carregou = !url;
-      var capa = url ? precarregarCapa(url).then(function () { carregou = true; }) : Promise.resolve();
+      capaPreparada = null;
+      var capa = url ? precarregarCapa(url) : Promise.resolve();
       await mostrarAchou();
-      if (!carregou) textoBusca.textContent = "Book found! Loading the cover...";
-      await capa;
+      await capa; // sem texto de espera: o check e "Book found!" ficam na tela até a capa estar pronta
     }
 
     /* ----- quadro de testes (só para devs): etapas da busca e origem de cada informação ----- */
@@ -402,7 +411,7 @@
 
     var cargaDaCapa = 0; // número da carga atual: o que chega de uma carga antiga é ignorado
 
-    // Texto da capa de reserva: "Loading cover…" enquanto espera, "No cover available" só se não houver
+    // Texto da capa de reserva: nenhum enquanto espera (só o efeito de espera), "No cover available" só se não houver
     function textoDaCapaDeReserva(vazia, texto, carregando) {
       vazia.classList.toggle("capa-vazia--carregando", carregando);
       var aviso = vazia.querySelector(".capa-vazia__aviso");
@@ -428,7 +437,7 @@
         var semFade = url === capaJaBaixada; // já veio junto com o check: aparece na hora, sem "surgir" depois
         img.hidden = true;
         vazia.hidden = false;
-        textoDaCapaDeReserva(vazia, "Loading cover…", true);
+        textoDaCapaDeReserva(vazia, "", true);
         img.onerror = function () {
           if (carga !== cargaDaCapa) return;
           img.hidden = true;
