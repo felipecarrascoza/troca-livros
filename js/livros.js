@@ -432,6 +432,43 @@
       controleDe(campos[chave]).classList.remove("is-achado");
     }
 
+    // O campo verde dá um tremor curto quando a pessoa tenta editá-lo (liga o pop-up ao campo)
+    function tremerCampo(chave) {
+      var caixa = controleDe(campos[chave]);
+      if (!caixa) return;
+      caixa.classList.remove("is-tremendo");
+      void caixa.offsetWidth; // reinicia a animação se ela já estava rodando
+      caixa.classList.add("is-tremendo");
+      window.setTimeout(function () { caixa.classList.remove("is-tremendo"); }, 450);
+    }
+
+    function semMovimento() {
+      return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+
+    // Fecha o pop-up com a animação de saída; "valor" vira o returnValue ("alterar", "manter" ou "")
+    function fecharComAnimacao(valor) {
+      if (!dialogoEdicao.open || dialogoEdicao.classList.contains("is-saindo")) return;
+      if (semMovimento()) {
+        dialogoEdicao.close(valor);
+        return;
+      }
+      var feito = false;
+      function fim() {
+        if (feito) return;
+        feito = true;
+        dialogoEdicao.removeEventListener("animationend", aoAcabar);
+        dialogoEdicao.classList.remove("is-saindo");
+        if (dialogoEdicao.open) dialogoEdicao.close(valor);
+      }
+      function aoAcabar(e) {
+        if (e.target === dialogoEdicao) fim();
+      }
+      dialogoEdicao.addEventListener("animationend", aoAcabar);
+      dialogoEdicao.classList.add("is-saindo");
+      window.setTimeout(fim, 400); // garantia: fecha mesmo se o navegador não avisar que a animação acabou
+    }
+
     // "foco" é o elemento que a pessoa estava usando: o foco volta para ele ao fechar o pop-up
     function pedirConfirmacaoDeEdicao(chave, foco, depois) {
       var info = atual.protegidos && atual.protegidos[chave];
@@ -447,6 +484,7 @@
       dialogoEdicao.returnValue = "";
       if (typeof dialogoEdicao.showModal === "function") {
         dialogoEdicao.showModal();
+        tremerCampo(chave);
       } else {
         var sim = window.confirm(dialogoTexto.textContent); // navegador muito antigo, sem <dialog>
         var pendente = edicaoPendente;
@@ -465,9 +503,21 @@
       devolverOFoco(pendente.foco);
     });
 
+    // Os botões fecham COM animação: guardamos qual foi o botão e fechamos só quando a saída acaba
+    dialogoEdicao.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      fecharComAnimacao((e.submitter && e.submitter.value) || "");
+    });
+
+    // Esc também fecha com animação (conta como "Keep it")
+    dialogoEdicao.addEventListener("cancel", function (e) {
+      e.preventDefault();
+      fecharComAnimacao("");
+    });
+
     // Fechar clicando fora da caixa conta como "Keep it"
     dialogoEdicao.addEventListener("click", function (e) {
-      if (e.target === dialogoEdicao) dialogoEdicao.close("");
+      if (e.target === dialogoEdicao) fecharComAnimacao("");
     });
 
     // Depois de "Change it", a pessoa continua de onde parou: foco no campo e cursor no fim do texto

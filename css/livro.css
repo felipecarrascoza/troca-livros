@@ -911,3 +911,70 @@
   background: var(--branco);
   color: var(--texto);
 }
+
+/* ---------- Animação do pop-up e tremor do campo ---------- */
+/* entra: sobe um pouco, cresce e dá um leve "pulinho"; o fundo escuro aparece em fade */
+.dialogo[open] {
+  animation: dialogo-entra 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.dialogo[open]::backdrop {
+  animation: dialogo-fundo-entra 0.25s ease both;
+}
+
+/* sai: desce e some (js/livros.js espera esta animação acabar antes de fechar de verdade) */
+.dialogo[open].is-saindo {
+  animation: dialogo-sai 0.15s ease-in both;
+}
+
+.dialogo[open].is-saindo::backdrop {
+  animation: dialogo-fundo-sai 0.15s ease-in both;
+}
+
+@keyframes dialogo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dialogo-sai {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@keyframes dialogo-fundo-entra {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialogo-fundo-sai {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* o campo verde treme quando a pessoa tenta editá-lo (reaproveita o "mov-tremer" de motion.css) */
+.field__control.is-tremendo {
+  animation: mov-tremer 0.35s ease;
+}
+
+/* quem pediu "reduzir movimento": sem animação (o ::backdrop não é pego pelo "*" de motion.css) */
+@media (prefers-reduced-motion: reduce) {
+  .dialogo[open],
+  .dialogo[open]::backdrop,
+  .dialogo[open].is-saindo,
+  .dialogo[open].is-saindo::backdrop,
+  .field__control.is-tremendo {
+    animation: none;
+  }
+}

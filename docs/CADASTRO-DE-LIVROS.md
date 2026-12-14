@@ -95,6 +95,10 @@ Contam cinco informações: **título, autor, editora, ano e páginas** (capa e 
 - **Livro que já está no catálogo do site:** os campos verdes ficam **travados** (o catálogo é compartilhado e a função
   `completar_livro` só preenche o que está vazio). Ao clicar ou tentar digitar neles aparece só um aviso curto:
   "This information is already in the catalog and can't be changed here." Os campos que faltaram ficam brancos e livres.
+- **Animação:** o pop-up **sobe, cresce um pouco e dá um leve pulinho** ao abrir (cerca de 0,28 s), com o fundo escuro em
+  fade; ao fechar (qualquer um dos jeitos) ele **desce e some** em 0,15 s. `js/livros.js` (`fecharComAnimacao`) espera a
+  saída acabar antes de fechar de verdade. O **campo editado treme** (a mesma animação `mov-tremer` dos erros) enquanto o
+  pop-up abre. Quem ativou **"reduzir movimento"** no sistema vê tudo sem animação. Estilos no fim de `css/livro.css`.
 - O pop-up é um `<dialog>` nativo (`#aviso-edicao`): o foco fica preso nele e volta ao campo ao fechar.
   A lógica está em `js/livros.js` (`aplicarCoresEStatus`, `pedirConfirmacaoDeEdicao`) e os estilos em `css/livro.css`.
 
