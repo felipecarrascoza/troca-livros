@@ -18,11 +18,28 @@ Como funciona a tela **Cadastrar livro** (`cadastrar-livro.html`) e onde mexer e
 
 Salvar grava duas coisas: o **livro** no catálogo (se ainda não existia) e o **exemplar** da pessoa.
 
+## Última etapa do cadastro: "Add your first book"
+
+Depois das informações, o cadastro termina com a tela `primeiro-livro.html` (**"Step 3 of 3"** para
+aluno; **"Step 5 of 5"** para professor, que hoje está desligado):
+
+- **"Add it now"** abre a tela de cadastrar livro em **modo tutorial**
+  (`cadastrar-livro.html?tutorial=1`): um painel com 5 dicas, bem explícitas, e o campo certo
+  **piscando** em cada passo (achar o ISBN, digitar e buscar, conferir os dados, dizer o estado e o
+  que quer fazer, cadastrar). É o formulário de verdade, então o primeiro livro é cadastrado de verdade.
+  As dicas avançam sozinhas conforme a pessoa faz cada coisa, e há um botão **"Skip tutorial"**.
+- **"Do this later"** termina o cadastro sem cadastrar nada.
+- Só chega nessa tela quem completou as etapas anteriores (aluno: nome, programa, ano e período;
+  professor: nome e pelo menos um dia com horário). Quem tentar pular volta para a etapa que falta.
+- O texto das dicas está em `js/tutorial.js` (lista `PASSOS`); a ilustração do ISBN está no
+  `cadastrar-livro.html`; os estilos, no fim do `css/auth.css`. Tudo em inglês, como o resto do site.
+
 ## Onde está cada coisa
 
 | O quê | Onde |
 |---|---|
 | Tela | `cadastrar-livro.html` e `js/livros.js` |
+| Tutorial e última etapa do cadastro | `js/tutorial.js`, `primeiro-livro.html` e `js/primeiro-livro.js` |
 | Banco (tabelas `livros` e `exemplares`, regras de acesso) | `supabase/migrations/20261113000000_cria_livros_e_exemplares.sql` |
 | Função que consulta as fontes | `supabase/functions/consultar-isbn/index.ts` (publicada no Supabase) |
 

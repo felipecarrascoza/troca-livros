@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your first book | Book Swap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page" data-page="primeiro-livro">
+
+  <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
+  <p class="demo-selo" role="note">Demo version</p>
+
+  <!-- Última etapa do cadastro (aluno: 3 de 3; professor, hoje desligado: 5 de 5).
+       "Add it now" leva à tela de cadastrar livro em modo tutorial (?tutorial=1). -->
+  <main class="auth">
+    <section class="auth-card" aria-labelledby="titulo">
+      <p class="auth-step" id="etapa">Step 3 of 3 · Your first book</p>
+
+      <div id="oferta">
+        <h1 id="titulo">Add your first book</h1>
+        <p class="auth-lead">To start swapping, put one of your books on the site. We'll show you how, step by step.</p>
+
+        <ol class="como-vai-ser" aria-label="How it works">
+          <li>
+            <span class="step-number" aria-hidden="true">1</span>
+            <div><strong>Find the ISBN on the book</strong><p>It's the number on the back cover, near the barcode.</p></div>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">2</span>
+            <div><strong>The site fills in the rest</strong><p>Title, author and cover show up on their own.</p></div>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">3</span>
+            <div><strong>You check it and save</strong><p>Tell us its condition and whether you want to swap or donate.</p></div>
+          </li>
+        </ol>
+
+        <p class="auth-lead auth-lead--small">It takes less than 2 minutes. Grab a book you want to swap or donate.</p>
+
+        <a class="btn-gradient" id="aceitar" href="cadastrar-livro.html?tutorial=1">Add it now</a>
+        <div class="auth-actions auth-actions--center">
+          <button class="link-button" type="button" id="pular">Do this later</button>
+        </div>
+      </div>
+
+      <!-- Quem escolhe "depois" termina o cadastro aqui -->
+      <div id="sucesso" hidden>
+        <div class="envelope envelope--ok" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
+        </div>
+        <h2 class="auth-done" id="sucesso-titulo" tabindex="-1">Sign-up complete!</h2>
+        <p class="auth-lead" id="sucesso-texto"></p>
+        <a class="btn-gradient btn-gradient--link" href="cadastrar-livro.html">Add a book</a>
+        <div class="auth-actions auth-actions--center">
+          <a class="link-button" href="index.html">Go to home</a>
+        </div>
+      </div>
+    </section>
+
+    <a class="auth-back" href="index.html">&larr; Back to home</a>
+  </main>
+
+  <script src="js/vendor/supabase-js-2.118.0.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/primeiro-livro.js"></script>
+  <script src="js/atalho-painel-devs.js"></script>
+</body>
+</html>

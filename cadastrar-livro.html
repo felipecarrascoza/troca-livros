@@ -17,8 +17,26 @@
 
   <main class="auth">
     <section class="auth-card" aria-labelledby="titulo">
+      <p class="auth-step" id="etapa" hidden></p>
       <h1 id="titulo">Add a book</h1>
       <p class="auth-lead" id="lead">Type the ISBN and we fill in the book's details for you.</p>
+
+      <!-- Tutorial: só aparece com ?tutorial=1 (último passo do cadastro). Ver js/tutorial.js -->
+      <aside class="tutorial" id="tutorial" aria-label="Tutorial: how to add a book" hidden>
+        <div class="tutorial__topo">
+          <span id="tutorial-passo">Tutorial · tip 1 of 5</span>
+          <button class="link-button" type="button" id="tutorial-pular">Skip tutorial</button>
+        </div>
+        <ol class="tutorial__pontos" id="tutorial-pontos" aria-hidden="true"></ol>
+        <div aria-live="polite">
+          <h2 class="tutorial__titulo" id="tutorial-titulo"></h2>
+          <p class="tutorial__texto" id="tutorial-texto"></p>
+        </div>
+        <figure class="tutorial__figura" id="tutorial-figura" hidden>
+          <svg viewBox="0 0 280 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Back cover of a book: the ISBN is near the barcode"><rect x="8" y="4" width="264" height="152" rx="10" fill="#0f766e"/><rect x="22" y="18" width="150" height="9" rx="4" fill="#ccfbf1" opacity="0.9"/><rect x="22" y="36" width="190" height="6" rx="3" fill="#ccfbf1" opacity="0.5"/><rect x="22" y="48" width="168" height="6" rx="3" fill="#ccfbf1" opacity="0.5"/><rect x="22" y="60" width="182" height="6" rx="3" fill="#ccfbf1" opacity="0.5"/><rect x="152" y="96" width="108" height="50" rx="5" fill="#ffffff"/><rect x="160.0" y="100" width="2.1" height="30" fill="#12302f"/><rect x="164.9" y="100" width="3.2" height="30" fill="#12302f"/><rect x="170.9" y="100" width="2.1" height="30" fill="#12302f"/><rect x="176.9" y="100" width="1.1" height="30" fill="#12302f"/><rect x="180.8" y="100" width="3.2" height="30" fill="#12302f"/><rect x="187.9" y="100" width="1.1" height="30" fill="#12302f"/><rect x="192.8" y="100" width="1.1" height="30" fill="#12302f"/><rect x="198.8" y="100" width="1.1" height="30" fill="#12302f"/><rect x="202.7" y="100" width="2.1" height="30" fill="#12302f"/><rect x="208.7" y="100" width="1.1" height="30" fill="#12302f"/><rect x="214.7" y="100" width="2.1" height="30" fill="#12302f"/><rect x="219.7" y="100" width="1.1" height="30" fill="#12302f"/><rect x="224.6" y="100" width="3.2" height="30" fill="#12302f"/><rect x="230.6" y="100" width="2.1" height="30" fill="#12302f"/><rect x="235.6" y="100" width="2.1" height="30" fill="#12302f"/><rect x="241.6" y="100" width="1.1" height="30" fill="#12302f"/><rect x="247.6" y="100" width="1.1" height="30" fill="#12302f"/><text x="206" y="141" text-anchor="middle" font-size="7.5" fill="#12302f" font-family="Inter, Arial, sans-serif">9 788520 917671</text><text x="150" y="85" font-size="9" font-weight="700" fill="#ffffff" font-family="Inter, Arial, sans-serif">ISBN 978-85-2091-767-1</text><rect x="144" y="73" width="120" height="17" rx="4" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5 3"/><path d="M98 114 C 114 112, 126 98, 140 84" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><path d="M140 84 l-9 1 M140 84 l-3 9" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><text x="22" y="128" font-size="17" font-weight="700" fill="#fde047" font-family="Inter, Arial, sans-serif">It's here!</text></svg>
+        </figure>
+        <button class="btn-gradient btn-gradient--pequeno" type="button" id="tutorial-proximo" hidden></button>
+      </aside>
 
       <!-- Passo 1: o ISBN -->
       <form id="form-isbn" novalidate>
@@ -38,6 +56,7 @@
 
       <!-- Passo 2: conferir os dados e dizer como está o seu exemplar -->
       <form id="form-livro" novalidate hidden>
+        <div id="dados-do-livro">
         <p class="resultado" id="resultado" role="status" tabindex="-1"></p>
 
         <div class="livro-cabeca">
@@ -87,6 +106,9 @@
           </div>
         </div>
 
+        </div>
+
+        <div id="bloco-exemplar">
         <fieldset class="field" aria-describedby="estado-erro">
           <legend>What condition is your copy in?</legend>
           <div class="choices choices--2">
@@ -107,6 +129,8 @@
           </div>
           <p class="field__error" id="oferta-erro" role="alert"></p>
         </fieldset>
+
+        </div>
 
         <div class="field">
           <label for="observacao">Note (optional)</label>
@@ -137,6 +161,7 @@
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
   <script src="js/supabase-config.js"></script>
+  <script src="js/tutorial.js"></script>
   <script src="js/livros.js"></script>
   <script src="js/atalho-painel-devs.js"></script>
 </body>

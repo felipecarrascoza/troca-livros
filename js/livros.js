@@ -13,6 +13,10 @@
 
    Os dados que vêm de fora podem ter erros: por isso a pessoa SEMPRE
    confere antes de salvar, e tudo é mostrado como texto simples.
+
+   Com ?tutorial=1 no endereço (última etapa do cadastro), a tela abre
+   com o tutorial passo a passo (js/tutorial.js) sobre este mesmo
+   formulário: o primeiro livro é cadastrado de verdade.
    ========================================================== */
 (function () {
   "use strict";
@@ -153,6 +157,19 @@
       return;
     }
 
+    // Modo tutorial (último passo do cadastro): painel explicativo + marcações piscando
+    var tutorial = null;
+    if (new URLSearchParams(window.location.search).get("tutorial") === "1") {
+      var totalDeEtapas = conta.perfil.papel === "professor" ? 5 : 3;
+      var etapa = porId("etapa");
+      etapa.textContent = "Step " + totalDeEtapas + " of " + totalDeEtapas + " · Your first book";
+      etapa.hidden = false;
+      tutorial = window.TutorialLivro ? window.TutorialLivro.iniciar() : null;
+    }
+    function avisarTutorial(evento) {
+      if (tutorial) tutorial.evento(evento);
+    }
+
     // estado do livro que está na tela
     var atual = { isbn13: "", origem: "manual", fonte: "manual", capa: null };
 
@@ -190,6 +207,7 @@
       campoIsbn.value = "";
       mostrarErro(campoIsbn, "");
       campoIsbn.focus();
+      avisarTutorial("voltou-ao-isbn");
     }
 
     function mostrarLivro(dados, origem, fonte, mensagem) {
@@ -219,6 +237,7 @@
       porId("lead").hidden = true;
       formLivro.hidden = false;
       resultado.focus();
+      avisarTutorial("livro-mostrado");
     }
 
     /* ----- passo 1: procurar o livro ----- */
@@ -316,6 +335,7 @@
     formLivro.querySelectorAll("input[type=radio]").forEach(function (radio) {
       radio.addEventListener("change", function () {
         porId(radio.name + "-erro").textContent = "";
+        avisarTutorial("escolheu");
       });
     });
 
@@ -392,7 +412,17 @@
         ocupado(botaoSalvar, false);
       }
 
-      porId("sucesso-texto").textContent = "“" + titulo + "” is now on the site, available for swapping or donating.";
+      avisarTutorial("salvou");
+      if (tutorial) {
+        // fim do cadastro: a pessoa aprendeu o caminho e já tem o primeiro livro no site
+        porId("sucesso-titulo").textContent = "Sign-up complete!";
+        porId("sucesso-texto").textContent = "You've learned how to add a book, and “" + titulo +
+          "” is now on the site, available for swapping or donating. Just repeat whenever you like.";
+        porId("etapa").hidden = true;
+      } else {
+        porId("sucesso-titulo").textContent = "Book added!";
+        porId("sucesso-texto").textContent = "“" + titulo + "” is now on the site, available for swapping or donating.";
+      }
       formLivro.hidden = true;
       porId("titulo").hidden = true;
       porId("sucesso").hidden = false;

@@ -20,7 +20,7 @@
        Os dias vêm da etapa anterior; cada dia escolhido ganha uma linha "das … às …". -->
   <main class="auth">
     <section class="auth-card" aria-labelledby="titulo">
-      <p class="auth-step">Step 4 of 4 · Hours</p>
+      <p class="auth-step">Step 4 of 5 · Hours</p>
       <h1 id="titulo">Hours at school</h1>
       <p class="auth-lead">Enter the hours you are at school on each day.</p>
 
@@ -30,28 +30,11 @@
         <button class="link-button link-button--block" type="button" id="copiar">Use the same hours on every day</button>
         <p class="auth-status" id="status" role="status"></p>
 
-        <button class="btn-gradient" type="submit">Finish sign-up</button>
+        <button class="btn-gradient" type="submit">Continue</button>
       </form>
 
       <div class="auth-actions auth-actions--center" id="acoes-voltar">
         <a class="link-button" id="voltar" href="professor-dias.html">&larr; Back</a>
-      </div>
-
-      <!-- Tela de sucesso: aparece no lugar do formulário -->
-      <div id="sucesso" hidden>
-        <div class="envelope envelope--ok" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
-        </div>
-        <h2 class="auth-done" id="sucesso-titulo" tabindex="-1">Sign-up complete!</h2>
-        <p class="auth-lead" id="sucesso-texto"></p>
-        <ul class="resumo" id="resumo" aria-label="Your hours at school"></ul>
-        <div class="test-box" role="note">
-          <strong>Test mode.</strong> This data is now saved for real in the database (Supabase).
-        </div>
-        <a class="btn-gradient btn-gradient--link" href="cadastrar-livro.html">Add a book</a>
-        <div class="auth-actions auth-actions--center">
-          <a class="link-button" href="index.html">Go to home</a>
-        </div>
       </div>
     </section>
 

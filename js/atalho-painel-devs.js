@@ -9,7 +9,7 @@
    painel é o BANCO (dev_resumo() e dev_checagens() recusam quem não é dev).
    Quem não é dev não vê nada e nenhuma dica de que o painel existe.
 
-   Páginas que usam: index, login, informacoes e cadastrar-livro.
+   Páginas que usam: index, login, informacoes, primeiro-livro e cadastrar-livro.
    Sem login guardado neste navegador, não faz nenhuma chamada.
    ========================================================== */
 (function () {

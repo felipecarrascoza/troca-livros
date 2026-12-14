@@ -13,12 +13,12 @@
    foram guardadas na branch "guardado-confirmacao-e-senha" do GitHub.
    Para trazê-las de volta, veja docs/RESTAURAR-EMAIL-E-SENHA.md.
 
-   Caminhos:
+   Caminhos (a última etapa, "primeiro livro", ensina a cadastrar um livro):
    - Aluno (@alunos.g12.br):
-       cadastro -> informacoes                              (2 etapas)
-   - Professor (@santanna.g12.br):
-       cadastro -> informacoes
-                -> professor-dias -> professor-horarios     (4 etapas)
+       cadastro -> informacoes -> primeiro-livro            (3 etapas)
+   - Professor (@santanna.g12.br, hoje desligado):
+       cadastro -> informacoes -> professor-dias
+                -> professor-horarios -> primeiro-livro     (5 etapas)
    ========================================================== */
 (function () {
   "use strict";
@@ -295,7 +295,7 @@
     // professor tem mais etapas que aluno: o contador acompanha o e-mail digitado
     email.addEventListener("input", function () {
       var r = validarEmail(email.value);
-      definirEtapa("Step 1 of " + (r.ok && r.papel === "professor" && PROFESSORES_ATIVOS ? 4 : 2) + " · Sign up");
+      definirEtapa("Step 1 of " + (r.ok && r.papel === "professor" && PROFESSORES_ATIVOS ? 5 : 3) + " · Sign up");
     });
 
     // depois do primeiro erro, a mensagem some assim que a pessoa corrige
@@ -379,7 +379,7 @@
       document.querySelectorAll(".somente-aluno").forEach(function (bloco) {
         bloco.hidden = true;
       });
-      definirEtapa("Step 2 of 4 · Information");
+      definirEtapa("Step 2 of 5 · Information");
       form.querySelector("button[type=submit]").textContent = "Continue";
     }
     // se a pessoa já preencheu antes (ou voltou da etapa seguinte), os dados aparecem
@@ -462,18 +462,8 @@
         ocupado(form, false);
       }
 
-      if (!ehAluno) {
-        // professor segue para a etapa dos dias na escola
-        window.location.href = "professor-dias.html";
-        return;
-      }
-
-      porId("sucesso-texto").textContent = "Welcome, " + primeiroNome(nomeLimpo) + "!";
-      form.hidden = true;
-      porId("sucesso").hidden = false;
-      document.querySelector(".auth-lead").hidden = true;
-      porId("titulo").hidden = true;
-      porId("sucesso-titulo").focus();
+      // professor segue para os dias na escola; aluno, para o primeiro livro
+      window.location.href = ehAluno ? "primeiro-livro.html" : "professor-dias.html";
     });
   }
 
@@ -686,25 +676,7 @@
         ocupado(form, false);
       }
       guardarDias([]);
-
-      var resumo = porId("resumo");
-      resumo.textContent = "";
-      dias.forEach(function (d) {
-        var c = campos(d.id);
-        var item = document.createElement("li");
-        var nomeDia = document.createElement("strong");
-        nomeDia.textContent = d.nome;
-        item.appendChild(nomeDia);
-        item.appendChild(document.createTextNode(": from " + c.ini.value + " to " + c.fim.value));
-        resumo.appendChild(item);
-      });
-      porId("sucesso-texto").textContent = "Welcome, " + primeiroNome(ctx.perfil.nome) + "!";
-      form.hidden = true;
-      porId("acoes-voltar").hidden = true;
-      document.querySelector(".auth-lead").hidden = true;
-      porId("titulo").hidden = true;
-      porId("sucesso").hidden = false;
-      porId("sucesso-titulo").focus();
+      window.location.href = "primeiro-livro.html";
     });
   }
 

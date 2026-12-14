@@ -24,7 +24,7 @@ Para ver: no GitHub, abra o seletor de branches (onde está escrito `main`) e es
 | `js/auth.js` | cadastro entra direto (sem tela de e-mail); removidas as funções `iniciarConfirmacao`, `iniciarEsqueci`, `iniciarRedefinir`; mensagens de erro novas |
 | `confirme-email.html`, `esqueci-senha.html`, `redefinir-senha.html` | apagados |
 | `login.html` | sem o link "Esqueci minha senha" |
-| Contadores "Etapa X de Y" | aluno: 2 etapas; professor: 4 (antes 3 e 5) |
+| Contadores "Step X of Y" | sem a confirmação de e-mail: aluno 3 etapas (cadastro, informações, primeiro livro) e professor 5; com ela seriam 4 e 6 |
 | `js/config.js` | `MODO_DEV: false` |
 | Selo "Versão de demonstração" | no canto de cada página |
 
@@ -62,8 +62,8 @@ Escolha um dos jeitos:
   ```
   Depois traga de volta, da branch guardada, as partes de `js/auth.js` e `login.html`
   que tratam disso (use `git diff main guardado-confirmacao-e-senha -- js/auth.js login.html`
-  para ver exatamente o que foi retirado) e **desfaça os contadores de etapa**
-  (aluno 3 etapas, professor 5).
+  para ver exatamente o que foi retirado) e **ajuste os contadores de etapa**
+  (some 1 etapa para cada tipo de conta, por causa da tela "Confira seu e-mail").
 
 ### 4. Testar
 1. Cadastro com um e-mail de aluno real → chega o e-mail → confirma → informações.
