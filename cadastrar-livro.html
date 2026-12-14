@@ -91,6 +91,10 @@
             <h3>About this book</h3>
             <p class="livro-descricao__texto" id="confirma-descricao" aria-live="polite"></p>
             <button class="link-button" type="button" id="confirma-descricao-mais" hidden>Read more</button>
+            <p class="livro-descricao__traducao" id="confirma-descricao-traducao" hidden>
+              <span id="confirma-descricao-traducao-nota"></span>
+              <button class="link-button" type="button" id="confirma-descricao-alternar" hidden>Show original</button>
+            </p>
           </div>
           <p class="livro-confirma__fonte" id="confirma-fonte"></p>
           <div class="livro-confirma__botoes">
@@ -246,6 +250,7 @@
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/shell.js"></script>
+  <script src="js/fontes-dos-livros.js"></script>
   <script src="js/livros.js"></script>
 </body>
 </html>

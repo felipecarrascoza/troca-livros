@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sources | Book Swap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/livro.css">
+  <link rel="stylesheet" href="css/motion.css">
+</head>
+<body class="app-page" data-page="fontes">
+
+  <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
+  <p class="demo-selo" role="note">Demo version</p>
+
+  <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
+  <main class="app-main app-main--largo" id="conteudo">
+    <section class="livro-pagina fontes-pagina" aria-labelledby="titulo">
+
+      <header class="livro-cab">
+        <h1 id="titulo">Sources</h1>
+        <p class="livro-lead" id="fontes-lead">Where the details of this book came from.</p>
+      </header>
+
+      <div class="livro-painel" id="fontes-painel" hidden>
+        <p class="fontes-livro"><strong id="fontes-titulo"></strong> <span class="fontes-isbn">ISBN <span id="fontes-isbn"></span></span></p>
+        <ul class="fontes-lista" id="fontes-lista"></ul>
+        <p class="fontes-aviso">These sites can have mistakes. Always check the details before saving the book.</p>
+      </div>
+
+      <p class="resultado" id="fontes-vazio" role="status" hidden>There are no sources to show for this book.</p>
+
+      <p class="fontes-voltar"><a class="link-button" href="cadastrar-livro.html">&larr; Back to Add a book</a></p>
+
+    </section>
+  </main>
+
+  <script src="js/vendor/supabase-js-2.118.0.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/fontes-dos-livros.js"></script>
+  <script src="js/fontes.js"></script>
+</body>
+</html>

@@ -231,6 +231,7 @@
       void checkBusca.getBoundingClientRect();
       checkBusca.style.animation = "";
       textoBusca.textContent = "Book found!";
+      botaoBuscar.textContent = "Book found!"; // no mesmo instante do check, o "Searching..." do botão vira "Book found!"
       estadoBusca.hidden = false;
       return new Promise(function (resolve) { window.setTimeout(resolve, TEMPO_DO_CHECK_MS); });
     }
@@ -530,7 +531,104 @@
     var descricaoTexto = porId("confirma-descricao");
     var descricaoMais = porId("confirma-descricao-mais");
 
+    /* ---- Tradução automática da descrição ----
+       A descrição é traduzida para o idioma do navegador da pessoa, pela função de servidor "traduzir-descricao".
+       O texto que vai para o banco (atual.descricao) continua sendo SEMPRE o original: a tradução é só para ler. */
+    var IDIOMA_DA_PESSOA = (function () {
+      var l = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+      return String(l).slice(0, 2).toLowerCase();
+    })();
+    var NOMES_DE_IDIOMAS = { pt: "Portuguese", en: "English", es: "Spanish", fr: "French", it: "Italian", de: "German" };
+    var TAMANHO_MINIMO_TRADUCAO = 20;
+    var TAMANHO_MAXIMO_TRADUCAO = 2000;
+    var ESPERA_DA_TRADUCAO_MS = 15000;
+    var traducoesPorTexto = {};   // evita pedir de novo a mesma tradução na mesma visita
+    var versaoDaDescricao = 0;    // descarta respostas de uma descrição que já saiu da tela
+    var traducaoAtual = null;     // { original, traduzido, mostrando: "traduzido" | "original" }
+    var traducaoCaixa = porId("confirma-descricao-traducao");
+    var traducaoNota = porId("confirma-descricao-traducao-nota");
+    var traducaoAlternar = porId("confirma-descricao-alternar");
+
+    function medirLerMais() {
+      // "Read more" só aparece se o texto passa do tamanho curto (precisa da tela visível para medir)
+      window.requestAnimationFrame(function () {
+        descricaoMais.hidden = !(descricaoTexto.scrollHeight > descricaoTexto.clientHeight + 2);
+        descricaoMais.textContent = descricaoCaixa.classList.contains("is-aberta") ? "Show less" : "Read more";
+      });
+    }
+
+    function esconderAvisoDeTraducao() {
+      traducaoAtual = null;
+      traducaoCaixa.hidden = true;
+      traducaoAlternar.hidden = true;
+      traducaoNota.textContent = "";
+      descricaoTexto.removeAttribute("lang");
+    }
+
+    function mostrarTraducao(original, traduzido, de) {
+      traducaoAtual = { original: original, traduzido: traduzido, mostrando: "traduzido" };
+      descricaoTexto.textContent = traduzido;
+      descricaoTexto.lang = IDIOMA_DA_PESSOA;
+      var nome = NOMES_DE_IDIOMAS[de];
+      traducaoNota.textContent = "Translated automatically" + (nome ? " from " + nome : "") + ".";
+      traducaoAlternar.textContent = "Show original";
+      traducaoAlternar.hidden = false;
+      traducaoCaixa.hidden = false;
+      medirLerMais();
+    }
+
+    async function traduzirDescricao(texto, versao) {
+      if (texto.length < TAMANHO_MINIMO_TRADUCAO || texto.length > TAMANHO_MAXIMO_TRADUCAO) return;
+      var chave = IDIOMA_DA_PESSOA + "|" + texto;
+      var guardada = traducoesPorTexto[chave];
+      if (guardada === null) return; // já sabemos que não precisa ou não deu
+      if (guardada) { mostrarTraducao(texto, guardada.texto, guardada.de); return; }
+
+      // enquanto espera, o texto original já está na tela; só avisa que está traduzindo
+      traducaoNota.textContent = "Translating...";
+      traducaoAlternar.hidden = true;
+      traducaoCaixa.hidden = false;
+
+      var resposta = null;
+      try {
+        resposta = await comTempoMaximo(
+          obterCliente().functions.invoke("traduzir-descricao", { body: { texto: texto, para: IDIOMA_DA_PESSOA } }),
+          ESPERA_DA_TRADUCAO_MS
+        );
+      } catch (e) {
+        resposta = null;
+      }
+      if (versao !== versaoDaDescricao) return; // a pessoa já está vendo outra coisa
+      var d = resposta && resposta.data;
+      if (d && d.ok && d.traduzido && typeof d.texto === "string" && d.texto) {
+        traducoesPorTexto[chave] = { texto: d.texto, de: d.de || null };
+        mostrarTraducao(texto, d.texto, d.de || null);
+      } else {
+        // já estava no idioma da pessoa, ou a tradução falhou: fica só o original, sem aviso
+        if (d && d.ok && d.traduzido === false) traducoesPorTexto[chave] = null;
+        esconderAvisoDeTraducao();
+      }
+    }
+
+    traducaoAlternar.addEventListener("click", function () {
+      if (!traducaoAtual) return;
+      if (traducaoAtual.mostrando === "traduzido") {
+        traducaoAtual.mostrando = "original";
+        descricaoTexto.textContent = traducaoAtual.original;
+        descricaoTexto.removeAttribute("lang");
+        traducaoAlternar.textContent = "Show translation";
+      } else {
+        traducaoAtual.mostrando = "traduzido";
+        descricaoTexto.textContent = traducaoAtual.traduzido;
+        descricaoTexto.lang = IDIOMA_DA_PESSOA;
+        traducaoAlternar.textContent = "Show original";
+      }
+      medirLerMais();
+    });
+
     function mostrarDescricao(texto, carregando) {
+      versaoDaDescricao += 1;
+      esconderAvisoDeTraducao();
       descricaoCaixa.classList.remove("is-aberta");
       descricaoMais.hidden = true;
       descricaoTexto.classList.toggle("is-carregando", Boolean(carregando));
@@ -540,11 +638,8 @@
       } else if (texto) {
         descricaoTexto.textContent = texto;
         descricaoCaixa.hidden = false;
-        // "Read more" só aparece se o texto passa do tamanho curto (precisa da tela visível para medir)
-        window.requestAnimationFrame(function () {
-          descricaoMais.hidden = !(descricaoTexto.scrollHeight > descricaoTexto.clientHeight + 2);
-          descricaoMais.textContent = "Read more";
-        });
+        medirLerMais();
+        traduzirDescricao(texto, versaoDaDescricao);
       } else {
         descricaoTexto.textContent = "";
         descricaoCaixa.hidden = true;
@@ -588,6 +683,29 @@
       return nomes.join(", ");
     }
 
+    // Embaixo da descrição: o link "See sources". Com 1 fonte ele abre direto a página dela;
+    // com 2 ou mais abre fontes.html (em outra aba, para não perder o que a pessoa já fez aqui).
+    // Livro que já estava no catálogo: diz isso e, se sabemos de onde ele veio, mostra o link também.
+    function montarLinkDeFontes(origem, fonteDoCatalogo) {
+      var alvo = porId("confirma-fonte");
+      alvo.textContent = "";
+      var G = window.FONTES_DOS_LIVROS;
+      var lista = origem === "catalogo"
+        ? G.listarFontes(fonteDoCatalogo ? [fonteDoCatalogo] : [], {})
+        : G.listarFontes(atual.fontes, atual.origemCampos);
+      if (origem === "catalogo") alvo.appendChild(document.createTextNode("Already in the Book Swap catalog."));
+      var destino = G.enderecoDasFontes(atual.isbn13, lista, atual.dados && atual.dados.titulo);
+      if (!destino) return;
+      if (origem === "catalogo") alvo.appendChild(document.createTextNode(" "));
+      var link = document.createElement("a");
+      link.id = "confirma-fontes-link";
+      link.textContent = "See sources";
+      link.href = destino.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      alvo.appendChild(link);
+    }
+
     // Mostra o livro achado. Se há dados, primeiro vem "Is this your book?"; senão vai direto aos campos.
     function mostrarLivro(dados, origem, fonte, mensagem, extra) {
       limparFormularioDoLivro();
@@ -595,7 +713,7 @@
       extra = extra || {};
       atual = {
         isbn13: atual.isbn13, origem: origem, fonte: fonte, capa: null, vazios: {}, dados: dados || null,
-        faltando: extra.faltando || [], fontes: extra.fontes || [], autorTravado: false,
+        faltando: extra.faltando || [], fontes: extra.fontes || [], origemCampos: extra.origem || {}, autorTravado: false,
         descricao: dados && dados.descricao ? dados.descricao : null
       };
       if (dados) {
@@ -653,10 +771,7 @@
         if (dados.ano) detalhes.push(String(dados.ano));
         if (dados.paginas) detalhes.push(dados.paginas + " pages");
         porId("confirma-extra").textContent = detalhes.join(" · ");
-        var fonteTexto = origem === "catalogo"
-          ? "Already in the Book Swap catalog."
-          : "Found on " + atual.fontes.map(function (n) { return NOMES_DAS_FONTES[n] || n; }).join(" and ") + ".";
-        porId("confirma-fonte").textContent = fonteTexto;
+        montarLinkDeFontes(origem, fonte);
         mostrarPasso("confirmar");
         if (origem === "catalogo" && atual.vazios.descricao) {
           buscarDescricaoEmSegundoPlano(atual.isbn13);
@@ -799,7 +914,7 @@
           await mostrarAchouComCapa(d.dados);
           mostrarLivro(d.dados, "fora", fonte,
             "We found the book (" + nomes + ")! Check the details before saving: they may have errors.",
-            { faltando: d.faltando || [], fontes: d.fontes || [] });
+            { faltando: d.faltando || [], fontes: d.fontes || [], origem: d.origem || {} });
         } else {
           esconderBusca();
           mostrarLivro(null, "manual", "manual",

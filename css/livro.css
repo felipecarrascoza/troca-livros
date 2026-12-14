@@ -742,3 +742,83 @@
   color: var(--verde-azul-900);
   text-decoration: underline;
 }
+
+/* ---------- Link "See sources" e página fontes.html ---------- */
+.livro-confirma__fonte a {
+  font-weight: 600;
+  color: var(--verde-azul-700);
+  text-decoration: underline;
+}
+
+.livro-confirma__fonte a:hover {
+  color: var(--verde-azul-900);
+}
+
+.fontes-livro {
+  margin: 0 0 14px;
+}
+
+.fontes-isbn {
+  margin-left: 8px;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.fontes-lista {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.fontes-item {
+  padding: 14px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--branco);
+}
+
+.fontes-item__nome {
+  margin: 0 0 2px;
+  font-size: 1.05rem;
+}
+
+.fontes-item__nota,
+.fontes-item__deu {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.fontes-item__link {
+  font-weight: 600;
+  color: var(--verde-azul-700);
+  text-decoration: underline;
+}
+
+.fontes-aviso {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.fontes-voltar {
+  margin-top: 18px;
+}
+
+/* Aviso da tradução automática da descrição ("Translated automatically from English. Show original") */
+.livro-descricao__traducao {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--texto-suave, var(--texto));
+}
+
+.livro-descricao__traducao[hidden] {
+  display: none;
+}
+
+.livro-descricao__traducao .link-button {
+  margin-left: 0.25rem;
+  font-size: inherit;
+}

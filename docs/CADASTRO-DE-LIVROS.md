@@ -27,6 +27,8 @@ Quando o livro é achado (no catálogo do site ou nas fontes de fora), a rodinha
 "pula"** na tela com "Book found!". Ele fica uns **0,9 s** (`TEMPO_DO_CHECK_MS` em `js/livros.js`) antes de
 ir para o passo seguinte. Se o livro **não** for achado (ou der erro), a rodinha some **sem check** e a pessoa
 vai preencher à mão. Os elementos são `#busca-estado`, `#busca-roda` e `#busca-check` (estilos em `css/livro.css`).
+No mesmo instante em que o check aparece, o texto do **botão** muda de "Searching..." para **"Book found!"**
+(em `mostrarAchou()`); o texto do botão só volta ao normal quando a busca recomeça.
 
 **A capa chega junto com a tela do livro.** Enquanto o check aparece, o site já baixa a capa (a versão pequena).
 A tela "Is this your book?" só abre quando ela chegou, então a capa não "pula" depois do resto e entra sem
@@ -75,6 +77,35 @@ versão final, apague a `<section id="dev-busca">` do HTML e o bloco "quadro de 
 - Páginas de login e cadastro **pré-carregam** o fundo de livros (`img/bg-livros.svg`).
 - A tela já avisa o navegador (`preconnect`) para abrir a conexão com o site das capas antes de precisar.
 
+### "See sources" (de onde veio o livro)
+Embaixo da descrição, no lugar do antigo "Found on ...", aparece o link **See sources**.
+- **Uma fonte só:** o link abre **direto a página do livro nessa fonte** (BrasilAPI, Open Library ou Google Books), em outra aba.
+- **Duas ou mais fontes:** o link abre `fontes.html`, uma página que lista cada fonte, **o que ela forneceu**
+  (título, autor, editora, ano, páginas, capa, descrição) e um botão "Open on ..." para cada uma.
+- A reserva de capa da Open Library conta como **o mesmo site** da Open Library (não vira uma segunda fonte).
+- Livro que já estava no catálogo mostra "Already in the Book Swap catalog." e, se a fonte original é conhecida, o link.
+  Livro preenchido à mão não tem link.
+- **Segurança:** os endereços só são montados a partir de modelos fixos e de um ISBN-13 válido (`js/fontes-dos-livros.js`).
+  Nada que venha do endereço da página vira link, e o título é sempre mostrado como texto.
+- **Para acrescentar uma fonte nova:** coloque-a em `FONTES` (e no nome em `idDaFonte`, se o id da função for diferente)
+  em `js/fontes-dos-livros.js`. A página `fontes.html` (`js/fontes.js`) não precisa mudar.
+
+### Tradução da descrição
+A descrição é **traduzida sozinha para o idioma do navegador** de quem está vendo (o resto do site continua em inglês).
+- Enquanto traduz, o texto original já está na tela, com o aviso "Translating...". Depois ele é trocado pela tradução,
+  com o aviso **"Translated automatically from English."** e o botão **Show original** / **Show translation**.
+- Se o texto **já está no idioma** da pessoa, se o serviço de tradução falhar ou estiver sem cota, ou se a espera passar de
+  15 s, nada muda: fica só o original, **sem aviso**.
+- Só traduz descrições de 20 a 2000 caracteres. O que é **salvo no banco continua sendo sempre o texto original**.
+- Quem traduz é a função de servidor `traduzir-descricao` (`supabase/functions/traduzir-descricao/index.ts`), que só atende
+  quem está logado. Ela usa o **MyMemory** (grátis, sem chave). Limite do serviço: **cerca de 5000 caracteres por dia por
+  endereço**, por isso cada tradução é guardada na tabela `traducoes_descricao` (criada por
+  `supabase/migrations/20261214000000_cria_traducoes_descricao.sql`, com RLS ligada e **sem policy de propósito**: só a função,
+  com a chave de serviço, lê e grava). Cada texto é traduzido uma vez só por idioma.
+- A qualidade é a de um tradutor automático gratuito: boa para descrições simples, às vezes estranha. Se precisarem de
+  mais qualidade ou volume, dá para trocar o motor dentro dessa função, sem mexer no site.
+- **Aviso de uso:** qualquer pessoa logada consegue chamar a função. Se virar problema (muito uso), dá para limitar por pessoa.
+
 ### Livro sem autor
 Alguns livros não têm ou não mostram autor. A caixa **"This book has no author, or none is shown"** grava
 `sem_autor = true` (e o autor fica vazio). Para um livro **novo** no catálogo, a pessoa precisa escrever o autor
@@ -97,6 +128,9 @@ Salvar grava duas coisas: o **livro** no catálogo (se ainda não existia, ou os
 | Banco (tabelas `livros` e `exemplares`, regras de acesso) | `supabase/migrations/20261113000000_cria_livros_e_exemplares.sql` |
 | Banco ("sem autor" e `completar_livro()`) | `supabase/migrations/20261213000100_livros_sem_autor_e_completar.sql` |
 | Função que consulta as fontes | `supabase/functions/consultar-isbn/index.ts` (publicada no Supabase) |
+| Função que traduz a descrição | `supabase/functions/traduzir-descricao/index.ts` (publicada no Supabase) |
+| Banco (cache das traduções) | `supabase/migrations/20261214000000_cria_traducoes_descricao.sql` |
+| Página "See sources" | `fontes.html`, `js/fontes.js` e `js/fontes-dos-livros.js` |
 
 ## Regras de segurança (resumo)
 
@@ -114,6 +148,9 @@ Salvar grava duas coisas: o **livro** no catálogo (se ainda não existia, ou os
 
 No painel do Supabase (**Edge Functions → consultar-isbn**) ou pelo plugin do Supabase no Claude,
 publique o conteúdo de `supabase/functions/consultar-isbn/index.ts` com **"Verify JWT" ligado**.
+
+A função `traduzir-descricao` também precisa de **"Verify JWT" ligado**. Ela usa as chaves que o próprio Supabase já
+fornece à função (`SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`): **não precisa criar segredo nenhum**.
 
 ## Google Books (opcional)
 
