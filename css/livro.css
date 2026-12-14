@@ -822,3 +822,100 @@
   margin-left: 0.25rem;
   font-size: inherit;
 }
+
+/* ---------- Informações achadas pelas fontes (tela 3) ---------- */
+.livro-status {
+  margin: -6px 0 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.livro-status:empty {
+  display: none;
+}
+
+/* achado = verde claro; faltou = branco (sem classe) */
+.livro-pagina .field__control.is-achado {
+  padding: 0 10px;
+  border-radius: 8px 8px 0 0;
+  background: #e1f5e7;
+  border-bottom-color: #4aa36b;
+}
+
+.livro-pagina .field__control.is-achado:focus-within {
+  border-bottom-color: #2f8a52;
+}
+
+.livro-pagina .field .is-achado input,
+.livro-pagina .field .is-achado input[readonly] {
+  background: transparent;
+  color: var(--texto);
+}
+
+/* um pequeno check, para quem não distingue as cores */
+.livro-pagina .field__control.is-achado::after {
+  content: "\2713" / "";
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: #2f8a52;
+}
+
+.field__nota {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- Pop-up de confirmação ---------- */
+.dialogo {
+  width: min(92vw, 420px);
+  padding: 24px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--branco);
+  color: var(--texto);
+  box-shadow: 0 20px 50px rgba(11, 59, 63, 0.25);
+}
+
+.dialogo::backdrop {
+  background: rgba(11, 59, 63, 0.45);
+}
+
+.dialogo h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.dialogo p {
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.dialogo__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.dialogo__botoes button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dialogo__manter {
+  border: 0;
+  background: var(--verde-azul-700);
+  color: var(--branco);
+}
+
+.dialogo__alterar {
+  border: 1px solid var(--borda);
+  background: var(--branco);
+  color: var(--texto);
+}

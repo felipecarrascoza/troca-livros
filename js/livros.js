@@ -386,6 +386,164 @@
     };
 
     var NOMES_DOS_CAMPOS = { titulo: "title", autores: "author", editora: "publisher", ano: "year", paginas: "pages", capa: "cover", descricao: "description" };
+
+    /* ----- informações achadas pelas fontes: fundo verde, aviso ao tentar mudar e a frase de status -----
+       Campo ACHADO  = fundo verde claro. Campo que faltou = fundo branco, para a pessoa preencher.
+       - Livro achado nas fontes de fora: o campo verde pode ser editado, mas antes aparece um pop-up
+         ("essa informação já foi fornecida pela fonte, tem certeza?"). Se confirmar, o campo vira branco (agora é dela).
+       - Livro que já está no catálogo do site: o campo verde fica TRAVADO (o catálogo é compartilhado e a função de
+         servidor só preenche o que está vazio). Ao tentar editar, só um aviso curto. */
+    var CAMPOS_DAS_FONTES = ["titulo", "autores", "editora", "ano", "paginas"];
+    var STATUS_TUDO_ACHADO = "All information about the book was found.";
+    var STATUS_FALTOU_ALGO = "Some of the information was not found. Please fill in the missing information.";
+    var statusDados = porId("dados-status");
+    var dialogoEdicao = porId("aviso-edicao");
+    var dialogoTexto = porId("aviso-edicao-texto");
+    var notaTravado = null;        // aviso curto do campo travado (livros do catálogo)
+    var relogioDaNota = 0;
+    var edicaoPendente = null;     // { depois, foco }: o que fazer ao fechar o pop-up (e para onde devolver o foco)
+
+    function controleDe(campo) {
+      return campo.closest(".field__control");
+    }
+
+    function esconderNotaTravado() {
+      window.clearTimeout(relogioDaNota);
+      if (notaTravado && notaTravado.parentNode) notaTravado.parentNode.removeChild(notaTravado);
+    }
+
+    function mostrarNotaTravado(campo) {
+      if (!notaTravado) {
+        notaTravado = document.createElement("p");
+        notaTravado.className = "field__nota";
+        notaTravado.setAttribute("role", "status");
+        notaTravado.textContent = "This information is already in the catalog and can't be changed here.";
+      }
+      var caixa = campo.closest(".field");
+      if (!caixa) return;
+      caixa.appendChild(notaTravado);
+      window.clearTimeout(relogioDaNota);
+      relogioDaNota = window.setTimeout(esconderNotaTravado, 4000);
+    }
+
+    // O campo deixa de ser "da fonte": fica branco e livre
+    function liberarCampo(chave) {
+      if (atual.protegidos) delete atual.protegidos[chave];
+      controleDe(campos[chave]).classList.remove("is-achado");
+    }
+
+    // "foco" é o elemento que a pessoa estava usando: o foco volta para ele ao fechar o pop-up
+    function pedirConfirmacaoDeEdicao(chave, foco, depois) {
+      var info = atual.protegidos && atual.protegidos[chave];
+      if (!info || dialogoEdicao.open) return;
+      dialogoTexto.textContent = "This information was provided by " + info.fonte + ". Are you sure you want to change it?";
+      edicaoPendente = {
+        foco: foco,
+        confirmar: function () {
+          liberarCampo(chave);
+          if (depois) depois();
+        }
+      };
+      dialogoEdicao.returnValue = "";
+      if (typeof dialogoEdicao.showModal === "function") {
+        dialogoEdicao.showModal();
+      } else {
+        var sim = window.confirm(dialogoTexto.textContent); // navegador muito antigo, sem <dialog>
+        var pendente = edicaoPendente;
+        edicaoPendente = null;
+        if (sim) pendente.confirmar();
+        devolverOFoco(foco);
+      }
+    }
+
+    dialogoEdicao.addEventListener("close", function () {
+      var confirmou = dialogoEdicao.returnValue === "alterar";
+      var pendente = edicaoPendente;
+      edicaoPendente = null;
+      if (!pendente) return;
+      if (confirmou) pendente.confirmar(); // Esc ou "Keep it": nada muda
+      devolverOFoco(pendente.foco);
+    });
+
+    // Fechar clicando fora da caixa conta como "Keep it"
+    dialogoEdicao.addEventListener("click", function (e) {
+      if (e.target === dialogoEdicao) dialogoEdicao.close("");
+    });
+
+    // Depois de "Change it", a pessoa continua de onde parou: foco no campo e cursor no fim do texto
+    function devolverOFoco(campo) {
+      window.requestAnimationFrame(function () {
+        campo.focus();
+        var fim = campo.value.length;
+        try { campo.setSelectionRange(fim, fim); } catch (e) { /* campo sem seleção: tudo bem */ }
+      });
+    }
+
+    function teclaDeEdicao(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return false;
+      return (e.key && e.key.length === 1) || e.key === "Backspace" || e.key === "Delete";
+    }
+
+    CAMPOS_DAS_FONTES.forEach(function (chave) {
+      var campo = campos[chave];
+      // Livro de fora: o campo verde é editável, então o primeiro "digitar, colar ou apagar" é interceptado
+      campo.addEventListener("beforeinput", function (e) {
+        var info = atual.protegidos && atual.protegidos[chave];
+        if (!info || info.travado) return;
+        e.preventDefault();
+        pedirConfirmacaoDeEdicao(chave, campo, null);
+      });
+      // Livro do catálogo: o campo é travado; clicar ou tentar digitar mostra só um aviso curto
+      function avisarSeTravado() {
+        var info = atual.protegidos && atual.protegidos[chave];
+        if (info && info.travado) mostrarNotaTravado(campo);
+      }
+      campo.addEventListener("click", avisarSeTravado);
+      campo.addEventListener("keydown", function (e) { if (teclaDeEdicao(e)) avisarSeTravado(); });
+      campo.addEventListener("paste", avisarSeTravado);
+      campo.addEventListener("cut", avisarSeTravado);
+      campo.addEventListener("blur", esconderNotaTravado);
+    });
+
+    // "This book has no author" também muda o autor: mesma regra
+    chkSemAutor.addEventListener("click", function (e) {
+      var info = atual.protegidos && atual.protegidos.autores;
+      if (!info || info.travado) return;
+      e.preventDefault();
+      pedirConfirmacaoDeEdicao("autores", chkSemAutor, function () { chkSemAutor.click(); });
+    });
+
+    // Quais campos vieram preenchidos pela fonte (ou pelo catálogo)
+    function camposAchados(dados) {
+      dados = dados || {};
+      return {
+        titulo: Boolean(dados.titulo),
+        autores: Boolean(dados.autores) || Boolean(dados.sem_autor),
+        editora: Boolean(dados.editora),
+        ano: Boolean(dados.ano),
+        paginas: Boolean(dados.paginas)
+      };
+    }
+
+    function nomeDaFonteDoCampo(chave) {
+      var id = atual.origemCampos && atual.origemCampos[chave];
+      if (id && NOMES_DAS_FONTES[id]) return NOMES_DAS_FONTES[id];
+      if (id === "open-library-capa-isbn") return NOMES_DAS_FONTES["open-library"];
+      var primeira = atual.fontes && atual.fontes[0];
+      return (primeira && NOMES_DAS_FONTES[primeira]) || "the book database";
+    }
+
+    function aplicarCoresEStatus(origem) {
+      var achados = camposAchados(atual.dados);
+      atual.protegidos = {};
+      CAMPOS_DAS_FONTES.forEach(function (chave) {
+        if (!achados[chave]) return; // faltou: fica branco, livre para preencher
+        atual.protegidos[chave] = { fonte: nomeDaFonteDoCampo(chave), travado: origem === "catalogo" };
+        controleDe(campos[chave]).classList.add("is-achado");
+      });
+      var faltouAlgo = CAMPOS_DAS_FONTES.some(function (chave) { return !achados[chave]; });
+      statusDados.textContent = faltouAlgo ? STATUS_FALTOU_ALGO : STATUS_TUDO_ACHADO;
+    }
     var NOMES_DA_OFERTA = { troca: "Swap", doacao: "Donate", ambos: "Either" };
 
     /* ----- qual passo aparece ----- */
@@ -521,6 +679,10 @@
       porId("oferta-erro").textContent = "";
       var erro = formLivro.querySelector(".form-erro");
       if (erro) erro.textContent = "";
+      CAMPOS_DAS_FONTES.forEach(function (chave) { controleDe(campos[chave]).classList.remove("is-achado"); });
+      statusDados.textContent = "";
+      atual.protegidos = {};
+      esconderNotaTravado();
       definirCapa(null);
       atualizarResumo();
     }
@@ -685,13 +847,6 @@
       }
     }
 
-    function listaDeFaltas(faltando) {
-      // a descrição é um extra: não pedimos para a pessoa escrevê-la, então não entra na lista de faltas
-      var nomes = (faltando || []).filter(function (k) { return k !== "titulo" && k !== "descricao"; })
-        .map(function (k) { return NOMES_DOS_CAMPOS[k]; });
-      return nomes.join(", ");
-    }
-
     // Embaixo da descrição: o link "See sources". Com 1 fonte ele abre direto a página dela;
     // com 2 ou mais abre fontes.html (em outra aba, para não perder o que a pessoa já fez aqui).
     // Livro que já estava no catálogo: diz isso e, se sabemos de onde ele veio, mostra o link também.
@@ -748,14 +903,8 @@
         ["autores", "editora", "ano", "paginas"].forEach(function (k) { campos[k].readOnly = !atual.vazios[k]; });
         atual.autorTravado = !atual.vazios.autores;
         chkSemAutor.disabled = !atual.vazios.autores;
-        var faltas = ["autores", "editora", "ano", "paginas"].filter(function (k) { return atual.vazios[k]; });
-        if (faltas.length) {
-          mensagem += " Some details are missing (" + listaDeFaltas(faltas) + "): you can add them below.";
-        }
-      } else if (atual.faltando.length) {
-        var f = listaDeFaltas(atual.faltando);
-        if (f) mensagem += " Missing from the databases: " + f + ". Add it below if you know it.";
       }
+      aplicarCoresEStatus(origem);
       definirCapa(atual.capa);
       aplicarSemAutor();
       atualizarCapaDeReserva();

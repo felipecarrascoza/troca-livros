@@ -79,6 +79,25 @@ versão final, apague a `<section id="dev-busca">` do HTML e o bloco "quadro de 
 - Páginas de login e cadastro **pré-carregam** o fundo de livros (`img/bg-livros.svg`).
 - A tela já avisa o navegador (`preconnect`) para abrir a conexão com o site das capas antes de precisar.
 
+### Tela 3: o que foi achado (verde) e o que falta (branco)
+Na tela dos dados do livro, logo abaixo de "We found the book (...)!", aparece uma frase de status:
+- **Tudo achado:** "All information about the book was found."
+- **Faltou algo:** "Some of the information was not found. Please fill in the missing information."
+
+Contam cinco informações: **título, autor, editora, ano e páginas** (capa e descrição não têm campo nessa tela).
+"Sem autor" marcado pela fonte conta como achado. O texto antigo "Some details are missing (...)" saiu.
+- **Campo achado:** fundo **verde claro** (e um pequeno check, para quem não distingue cores). **Campo que faltou:** fundo branco.
+- **Livro achado nas fontes de fora (Open Library, Google Books, BrasilAPI):** o campo verde continua editável, mas ao
+  tentar **digitar, colar ou apagar** nele (ou marcar "This book has no author" quando o autor veio da fonte) abre um pop-up:
+  "This information was provided by [fonte]. Are you sure you want to change it?", com **Keep it** (nada muda) e
+  **Change it**. Com "Change it", o campo fica **branco** (agora é da pessoa) e dá para escrever. Esc ou clicar fora
+  contam como "Keep it". A fonte citada é a **daquele campo** (vem do `origem` que a função devolve).
+- **Livro que já está no catálogo do site:** os campos verdes ficam **travados** (o catálogo é compartilhado e a função
+  `completar_livro` só preenche o que está vazio). Ao clicar ou tentar digitar neles aparece só um aviso curto:
+  "This information is already in the catalog and can't be changed here." Os campos que faltaram ficam brancos e livres.
+- O pop-up é um `<dialog>` nativo (`#aviso-edicao`): o foco fica preso nele e volta ao campo ao fechar.
+  A lógica está em `js/livros.js` (`aplicarCoresEStatus`, `pedirConfirmacaoDeEdicao`) e os estilos em `css/livro.css`.
+
 ### "See sources" (de onde veio o livro)
 Embaixo da descrição, no lugar do antigo "Found on ...", aparece o link **See sources**.
 - **Uma fonte só:** o link abre **direto a página do livro nessa fonte** (BrasilAPI, Open Library ou Google Books), em outra aba.

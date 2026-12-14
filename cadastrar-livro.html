@@ -120,6 +120,7 @@
       <div id="passo-dados" hidden>
         <button class="voltar-passo" type="button" id="voltar-dos-dados">&larr; Go back one step</button>
         <p class="resultado" id="resultado" role="status" tabindex="-1"></p>
+        <p class="livro-status" id="dados-status" role="status"></p>
 
         <div class="livro-grade">
           <form id="form-livro" class="livro-painel" novalidate>
@@ -249,6 +250,18 @@
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
   <script src="js/supabase-config.js"></script>
+  <!-- Aviso ao tentar mudar uma informação que a fonte já forneceu (aberto por js/livros.js) -->
+  <dialog class="dialogo" id="aviso-edicao" aria-labelledby="aviso-edicao-titulo" aria-describedby="aviso-edicao-texto">
+    <form method="dialog">
+      <h2 id="aviso-edicao-titulo">Change this information?</h2>
+      <p id="aviso-edicao-texto"></p>
+      <div class="dialogo__botoes">
+        <button type="submit" class="dialogo__manter" value="manter" autofocus>Keep it</button>
+        <button type="submit" class="dialogo__alterar" value="alterar">Change it</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="js/shell.js"></script>
   <script src="js/fontes-dos-livros.js"></script>
   <script src="js/livros.js"></script>
