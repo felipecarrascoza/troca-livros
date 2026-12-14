@@ -18,9 +18,9 @@ Depois de entrar, a pessoa vê uma **moldura** com 3 partes. Ela vale para `home
 ## Como cada parte funciona
 - **Barra de cima:** logo (hoje é um espaço "LOGO"), botão **Options** (menu) e **Log out**.
   Em **Options** aparece o item **Dev panel** só para devs, e "Take the tour" (ainda "Soon").
-- **Aba lateral:** com **mouse**, abre ao passar por cima e fecha ao sair. Um clique no pedacinho
-  **fixa** aberta. No **celular** (sem mouse), toca-se no pedacinho; o resto da tela escurece e tocar
-  fora fecha. Com **teclado**, o Tab chega nela cedo (logo depois dos botões de cima) e ela abre; **Esc** fecha.
+- **Aba lateral:** com **mouse**, ela só desliza para a direita **enquanto o cursor está em cima**, e volta
+  **na hora** quando o cursor sai (sem espera). Clicar no pedacinho **não prende** a aba aberta. No **celular**
+  (sem mouse), toca-se no pedacinho; o resto da tela escurece e tocar fora fecha. Com **teclado**, o Tab chega nela cedo (logo depois dos botões de cima) e ela abre; **Esc** fecha.
 - **Área principal:** o conteúdo de cada página.
 
 ## Entrar e sair

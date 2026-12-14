@@ -3,7 +3,7 @@
 
    Monta, em volta do <main class="app-main"> de cada página:
      - a barra de cima (logo, botão Options, botão Log out);
-     - a aba lateral que fica com um pedacinho para fora e desliza ao passar o mouse;
+     - a aba lateral que fica com um pedacinho para fora e só desliza enquanto o cursor está em cima dela;
      - o fundo escuro (só em telas de toque ou pequenas).
    Também:
      - exige login (sem login vai para login.html) e perfil pronto (senão vai para informacoes.html);
@@ -182,42 +182,38 @@
     topo.parentNode.insertBefore(fundo, trilho.nextSibling);
 
     var comMouse = window.matchMedia("(hover: hover) and (pointer: fine)");
-    var fixo = false;      // aberta por clique/toque (fica aberta até fechar)
-    var relogio = null;
+    var fixo = false;      // só em tela de toque ou pequena: aberta por toque, fica aberta até fechar
 
     function telaPequena() {
       return !comMouse.matches || window.matchMedia("(max-width: 700px)").matches;
     }
     function abrir() {
-      window.clearTimeout(relogio);
       trilho.classList.add("is-aberto");
       puxador.setAttribute("aria-expanded", "true");
       if (telaPequena()) fundo.classList.add("is-visivel");
     }
     function fechar() {
-      window.clearTimeout(relogio);
       fixo = false;
       trilho.classList.remove("is-aberto");
       puxador.setAttribute("aria-expanded", "false");
       fundo.classList.remove("is-visivel");
     }
 
-    // mouse: abre ao passar por cima, fecha ao sair (a não ser que tenha sido fixada com um clique)
+    // Mouse (computador): a aba só fica aberta enquanto o cursor está em cima dela.
+    // Sai o cursor, ela volta na hora (sem espera). Clicar não prende a aba aberta.
     trilho.addEventListener("mouseenter", function () {
-      if (comMouse.matches) abrir();
+      if (!telaPequena()) abrir();
     });
     trilho.addEventListener("mouseleave", function () {
-      if (comMouse.matches && !fixo) {
-        relogio = window.setTimeout(fechar, 250);
-      }
+      if (!telaPequena()) fechar();
     });
 
-    // clique/toque no pedacinho: fixa aberta ou fecha
+    // Toque ou tela pequena: tocar no pedacinho abre ou fecha. No computador o clique não faz nada
+    // (quem abre é o cursor), para a aba não ficar presa aberta.
     puxador.addEventListener("click", function () {
-      if (trilho.classList.contains("is-aberto") && fixo) {
+      if (!telaPequena()) return;
+      if (trilho.classList.contains("is-aberto")) {
         fechar();
-      } else if (trilho.classList.contains("is-aberto") && !telaPequena()) {
-        fixo = true; // estava aberta pelo mouse: o clique fixa
       } else {
         fixo = true;
         abrir();
@@ -225,17 +221,24 @@
     });
     fundo.addEventListener("click", fechar);
 
-    // teclado: entrar na aba com Tab abre; Esc fecha
-    trilho.addEventListener("focusin", abrir);
+    // Teclado: chegar na aba com Tab abre; sair dela ou apertar Esc fecha.
+    // Foco que veio de um clique do mouse (não é "focus-visible") NÃO abre nem segura a aba.
+    function foco_do_teclado(alvo) {
+      try { return alvo.matches(":focus-visible"); } catch (erro) { return true; }
+    }
+    var voltandoDoEsc = false; // o foco que o Esc devolve à seta não deve reabrir a aba
+    trilho.addEventListener("focusin", function (e) {
+      if (!voltandoDoEsc && foco_do_teclado(e.target)) abrir();
+    });
     trilho.addEventListener("focusout", function (e) {
-      if (!fixo && !trilho.contains(e.relatedTarget)) {
-        relogio = window.setTimeout(fechar, 100);
-      }
+      if (!fixo && !trilho.contains(e.relatedTarget) && !trilho.matches(":hover")) fechar();
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && trilho.classList.contains("is-aberto")) {
         fechar();
+        voltandoDoEsc = true;
         puxador.focus();
+        voltandoDoEsc = false;
       }
     });
   }

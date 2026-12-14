@@ -162,7 +162,7 @@ button.app-menu__item:hover:not(:disabled) {
   box-shadow: 3px 0 14px rgba(11, 59, 63, 0.1);
   /* fechada: só o pedacinho com a seta aparece na esquerda */
   transform: translateX(calc(var(--pedaco-trilho) - 100%));
-  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s;
 }
 
 .trilho.is-aberto {
@@ -193,7 +193,7 @@ button.app-menu__item:hover:not(:disabled) {
   width: 24px;
   height: 24px;
   stroke-width: 2.6;
-  transition: transform 0.28s;
+  transition: transform 0.2s;
 }
 
 .trilho.is-aberto .trilho__puxador svg {
