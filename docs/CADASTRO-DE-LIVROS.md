@@ -21,6 +21,39 @@ lateral) e tem **3 passos** (sem indicador de passos na tela):
    Ela **não escolhe mais** New/Good/Fair/Worn: o exemplar é guardado com o estado `bom`, que é o que a
    caixa declara. Os outros valores (`novo`, `regular`, `desgastado`) continuam permitidos no banco, mas não são usados.
 
+### Rodinha de espera e check de "livro achado"
+Ao clicar em **Search book**, aparece embaixo do botão uma **rodinha** com "Looking for your book...".
+Quando o livro é achado (no catálogo do site ou nas fontes de fora), a rodinha **some** e um **check verde
+"pula"** na tela com "Book found!". Ele fica uns **0,9 s** (`TEMPO_DO_CHECK_MS` em `js/livros.js`) antes de
+ir para o passo seguinte. Se o livro **não** for achado (ou der erro), a rodinha some **sem check** e a pessoa
+vai preencher à mão. Os elementos são `#busca-estado`, `#busca-roda` e `#busca-check` (estilos em `css/livro.css`).
+
+**A capa chega junto com a tela do livro.** Enquanto o check aparece, o site já baixa a capa (a versão pequena).
+A tela "Is this your book?" só abre quando ela chegou, então a capa não "pula" depois do resto e entra sem
+fade. Se a capa demorar mais de **5 s** (`LIMITE_DA_CAPA_MS`) ou der erro, a tela abre do mesmo jeito, com a
+capa de reserva ("No cover available"). Durante uma espera longa o texto vira "Book found! Loading the cover...".
+
+### "Go back one step"
+Os passos **"Is this your book?"** e **dos dados** têm o botão **"← Go back one step"** (no topo):
+- dos dados volta para "Is this your book?" (ou para o ISBN, se o livro foi preenchido à mão);
+- de "Is this your book?" volta para o ISBN, que **continua escrito** para a pessoa só corrigir.
+O que a pessoa já editou nos campos **não se perde** ao voltar um passo e avançar de novo. A tela de sucesso
+(livro já salvo) não tem esse botão.
+
+### Quadro de testes: etapas da busca (só para devs)
+Para quem é **dev** (a mesma checagem `sou_dev` do painel de devs), aparece no fim da tela o quadro
+**"Search details (Test)"** (`#dev-busca`). Ele mostra:
+- **as etapas, na ordem:** catálogo do site, BrasilAPI, Open Library, Google Books e a reserva de capa por
+  ISBN, cada uma com o resultado (found / found, but nothing new / no result / skipped), o **tempo em ms** e
+  quais informações ela forneceu;
+- **uma tabela "de onde veio cada informação"** (título, autor, editora, ano, páginas, capa, descrição),
+  ou "not found";
+- se o livro já estava no catálogo, de onde ele foi salvo originalmente, e que as fontes de fora foram puladas.
+
+Quem não é dev **não vê nada** (o quadro fica escondido). É só aparência: a função de servidor devolve
+`etapas` e `origem` para qualquer pessoa logada, mas isso são só nomes fixos de fontes e tempos. Para tirar na
+versão final, apague a `<section id="dev-busca">` do HTML e o bloco "quadro de testes" em `js/livros.js`.
+
 ### Onde o site procura o livro
 1. No **catálogo do próprio site** (tabela `livros`).
 2. Na função de servidor **`consultar-isbn`**, que pergunta **uma fonte de cada vez**, nesta ordem:

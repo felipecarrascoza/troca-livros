@@ -739,13 +739,73 @@
     });
     ativarBotoesSenha();
 
-    // Se a pessoa já está logada, não precisa ver o login: vai para a página principal.
+    // Se a pessoa já está logada, NÃO mandamos para a página principal sozinhos (isso confundia: o login
+    // aparecia e, 2 segundos depois, sumia). Mostramos o login já preenchido com a conta encontrada, com
+    // fundo amarelo claro, e a pessoa escolhe: continuar nessa conta ou usar outra.
+    // A senha de verdade nunca fica no navegador, então o campo mostra só bolinhas (de enfeite) e a
+    // sessão que já existe é a que vale.
+    var contaEncontrada = null;
+    var botaoLogin = porId("botao-login");
+    var botaoOutra = porId("outra-conta");
+    var avisoConta = porId("aviso-conta");
+    var leadLogin = porId("login-lead");
+    var toggleSenha = document.querySelector(".toggle-senha[data-alvo='senha']");
+    var BOLINHAS = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022";
+
+    function marcarContaEncontrada(ligado) {
+      [email, senha].forEach(function (campo) {
+        var caixa = campo.closest(".field__control");
+        if (caixa) caixa.classList.toggle("is-reconhecida", ligado);
+        campo.readOnly = ligado;
+      });
+    }
+
+    function mostrarContaEncontrada(conta) {
+      contaEncontrada = conta;
+      var nome = conta.perfil.nome ? primeiroNome(conta.perfil.nome) : "";
+      email.value = conta.usuario.email || conta.perfil.email || "";
+      senha.type = "password";
+      senha.value = BOLINHAS;
+      mostrarErro(email, "");
+      mostrarErro(senha, "");
+      marcarContaEncontrada(true);
+      if (toggleSenha) toggleSenha.hidden = true;
+      leadLogin.hidden = true;
+      avisoConta.textContent = "We found your account" + (nome ? ", " + nome : "") +
+        ". Continue with it, or use another account.";
+      avisoConta.hidden = false;
+      botaoLogin.textContent = "Continue" + (nome ? " as " + nome : "");
+      botaoOutra.hidden = false;
+      botaoLogin.focus();
+    }
+
+    function usarOutraConta() {
+      contaEncontrada = null;
+      marcarContaEncontrada(false);
+      email.value = "";
+      senha.value = "";
+      if (toggleSenha) toggleSenha.hidden = false;
+      avisoConta.hidden = true;
+      avisoConta.textContent = "";
+      leadLogin.hidden = false;
+      botaoLogin.textContent = "Log In";
+      botaoOutra.hidden = true;
+      avisoDoFormulario(form).textContent = "";
+      email.focus();
+    }
+    botaoOutra.addEventListener("click", usarOutraConta);
+
     carregarConta().then(function (conta) {
-      if (conta) window.location.replace(conta.perfil.nome ? "home.html" : "informacoes.html");
+      if (conta) mostrarContaEncontrada(conta);
     });
 
     form.addEventListener("submit", async function (evento) {
       evento.preventDefault();
+      // conta que já estava aberta e a pessoa quis continuar: não pede a senha de novo
+      if (contaEncontrada) {
+        window.location.href = contaEncontrada.perfil.nome ? "home.html" : "informacoes.html";
+        return;
+      }
       var okEmail = checarEmail();
       var okSenha = checarSenha();
       if (!okEmail) return email.focus();

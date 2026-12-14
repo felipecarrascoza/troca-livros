@@ -591,3 +591,154 @@
     animation: none;
   }
 }
+
+/* ---------- Quadro de testes da busca (só aparece para devs) ---------- */
+.dev-busca {
+  margin-top: 28px;
+  padding: 16px 18px;
+  border: 2px dashed #e6b800;
+  border-radius: 14px;
+  background: #fffbe6;
+  font-size: 0.88rem;
+}
+
+.dev-busca[hidden] {
+  display: none;
+}
+
+.dev-busca__titulo {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.dev-busca__bloco + .dev-busca__bloco {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #f0dd8a;
+}
+
+.dev-busca__bloco h3 {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+}
+
+.dev-busca__nota {
+  margin: 0 0 8px;
+  color: var(--texto-suave);
+}
+
+.dev-busca__etapas {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+
+.dev-busca__etapa--pulada {
+  color: var(--texto-suave);
+}
+
+.dev-busca__etapa--sem-resultado {
+  color: #9a3412;
+}
+
+.dev-busca__etapa--achou strong {
+  color: var(--verde-azul-700);
+}
+
+.dev-busca__tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dev-busca__tabela th,
+.dev-busca__tabela td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #f0dd8a;
+  text-align: left;
+}
+
+.dev-busca__tabela th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dev-busca__falta {
+  color: #9a3412;
+  font-style: italic;
+}
+
+/* ---------- Busca do livro: rodinha e check ---------- */
+.busca-estado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 16px;
+  font-weight: 600;
+  color: var(--verde-azul-700);
+}
+
+.busca-estado[hidden],
+.busca-roda[hidden],
+.busca-check[hidden] {
+  display: none;
+}
+
+.busca-roda {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 4px solid var(--verde-azul-100);
+  border-top-color: var(--verde-azul-600);
+  border-radius: 50%;
+  animation: busca-gira 0.8s linear infinite;
+}
+
+.busca-check {
+  flex: none;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--verde-azul-600);
+  color: var(--branco);
+  animation: busca-pop 0.5s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+
+@keyframes busca-gira {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes busca-pop {
+  0% { transform: scale(0.2); opacity: 0; }
+  60% { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busca-roda { animation-duration: 2s; }
+  .busca-check { animation: none; }
+}
+
+/* ---------- "Go back one step" ---------- */
+.voltar-passo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--verde-azul-700);
+  cursor: pointer;
+}
+
+.voltar-passo:hover {
+  color: var(--verde-azul-900);
+  text-decoration: underline;
+}

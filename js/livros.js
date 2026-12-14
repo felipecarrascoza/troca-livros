@@ -26,6 +26,22 @@
   };
   var ESPERA_MAXIMA_MS = 15000;
 
+  // Nomes que o quadro de testes (só para devs) mostra para cada etapa/fonte
+  var NOMES_NO_QUADRO_DEV = {
+    "catalogo": "Site catalog",
+    "externas": "External sources",
+    "brasilapi": "BrasilAPI",
+    "open-library": "Open Library",
+    "google-books": "Google Books",
+    "open-library-capa-isbn": "Open Library (cover by ISBN)"
+  };
+  var RESULTADOS_NO_QUADRO_DEV = {
+    "achou": "found",
+    "sem-novidade": "found, but nothing new",
+    "sem-resultado": "no result",
+    "pulada": "skipped"
+  };
+
   /* ---------- Funções de apoio ---------- */
 
   function porId(id) {
@@ -193,6 +209,163 @@
     // livro que está na tela
     var atual = { isbn13: "", origem: "manual", fonte: "manual", capa: null, vazios: {}, dados: null, faltando: [], fontes: [], descricao: null };
 
+    /* ----- rodinha de espera e check de "livro achado" ----- */
+    var estadoBusca = porId("busca-estado");
+    var rodaBusca = porId("busca-roda");
+    var checkBusca = porId("busca-check");
+    var textoBusca = porId("busca-texto");
+    var TEMPO_DO_CHECK_MS = 900; // quanto o check fica na tela antes de ir para o próximo passo
+
+    function mostrarBuscando() {
+      checkBusca.setAttribute("hidden", ""); // SVG não tem a propriedade .hidden, só o atributo
+      rodaBusca.hidden = false;
+      textoBusca.textContent = "Looking for your book...";
+      estadoBusca.hidden = false;
+    }
+    // O livro foi achado: a rodinha some, o check aparece (com animação) e espera um instante para a pessoa ver
+    function mostrarAchou() {
+      rodaBusca.hidden = true;
+      checkBusca.removeAttribute("hidden");
+      // reinicia a animação caso o check já tenha aparecido antes
+      checkBusca.style.animation = "none";
+      void checkBusca.getBoundingClientRect();
+      checkBusca.style.animation = "";
+      textoBusca.textContent = "Book found!";
+      estadoBusca.hidden = false;
+      return new Promise(function (resolve) { window.setTimeout(resolve, TEMPO_DO_CHECK_MS); });
+    }
+    function esconderBusca() {
+      estadoBusca.hidden = true;
+      rodaBusca.hidden = false;
+      checkBusca.setAttribute("hidden", ""); // SVG não tem a propriedade .hidden, só o atributo
+      textoBusca.textContent = "";
+    }
+
+    // A capa carrega ENQUANTO o check aparece, e a tela do livro só abre quando ela já chegou.
+    // Assim a capa não "pula" na tela depois do resto. Se a capa demorar demais ou falhar, a tela abre
+    // do mesmo jeito (com a capa de reserva), sem prender a pessoa.
+    var LIMITE_DA_CAPA_MS = 5000;
+    var capaJaBaixada = ""; // endereço da capa que já chegou ao navegador (a tela mostra sem esperar nem "surgir")
+
+    function urlDaCapaDe(dados) {
+      var url = dados && (dados.capa || dados.capa_url);
+      return typeof url === "string" && url.indexOf("https://") === 0 ? url : null;
+    }
+
+    // Baixa a versão pequena (a mesma que a tela vai mostrar primeiro) para ela já estar no navegador.
+    function precarregarCapa(url) {
+      return new Promise(function (resolve) {
+        var img = new Image();
+        var acabou = false;
+        function fim() {
+          if (acabou) return;
+          acabou = true;
+          window.clearTimeout(relogio);
+          resolve();
+        }
+        var relogio = window.setTimeout(fim, LIMITE_DA_CAPA_MS);
+        img.referrerPolicy = "no-referrer";
+        img.decoding = "async";
+        img.onload = function () { capaJaBaixada = url; fim(); };
+        img.onerror = fim;
+        img.src = versaoPequenaDaCapa(url);
+      });
+    }
+
+    async function mostrarAchouComCapa(dados) {
+      var url = urlDaCapaDe(dados);
+      var carregou = !url;
+      var capa = url ? precarregarCapa(url).then(function () { carregou = true; }) : Promise.resolve();
+      await mostrarAchou();
+      if (!carregou) textoBusca.textContent = "Book found! Loading the cover...";
+      await capa;
+    }
+
+    /* ----- quadro de testes (só para devs): etapas da busca e origem de cada informação ----- */
+    var quadroDev = porId("dev-busca");
+    var quadroDevCorpo = porId("dev-busca-corpo");
+    var blocosDev = [];
+    var ordemDosCampos = ["titulo", "autores", "editora", "ano", "paginas", "capa", "descricao"];
+
+    function nomeNoQuadro(id) {
+      return NOMES_NO_QUADRO_DEV[id] || "Unknown source";
+    }
+
+    function desenharQuadroDev() {
+      if (!quadroDev || !quadroDevCorpo) return;
+      quadroDevCorpo.textContent = "";
+      blocosDev.forEach(function (bloco) {
+        var caixa = document.createElement("div");
+        caixa.className = "dev-busca__bloco";
+        var t = document.createElement("h3");
+        t.textContent = bloco.titulo;
+        caixa.appendChild(t);
+        if (bloco.nota) {
+          var nota = document.createElement("p");
+          nota.className = "dev-busca__nota";
+          nota.textContent = bloco.nota;
+          caixa.appendChild(nota);
+        }
+
+        var lista = document.createElement("ol");
+        lista.className = "dev-busca__etapas";
+        (bloco.etapas || []).forEach(function (e) {
+          var li = document.createElement("li");
+          li.className = "dev-busca__etapa dev-busca__etapa--" + (RESULTADOS_NO_QUADRO_DEV[e.resultado] ? e.resultado : "sem-resultado");
+          var quando = e.ms === null || e.ms === undefined ? "" : " (" + Math.round(e.ms) + " ms)";
+          var campos = e.campos && e.campos.length
+            ? " \u2192 " + e.campos.map(function (k) { return NOMES_DOS_CAMPOS[k] || k; }).join(", ")
+            : "";
+          var motivo = e.motivo ? " (" + e.motivo + ")" : "";
+          var forte = document.createElement("strong");
+          forte.textContent = nomeNoQuadro(e.fonte);
+          li.appendChild(forte);
+          li.appendChild(document.createTextNode(": " + (RESULTADOS_NO_QUADRO_DEV[e.resultado] || "no result") + quando + campos + motivo));
+          lista.appendChild(li);
+        });
+        caixa.appendChild(lista);
+
+        if (bloco.origem) {
+          var tabela = document.createElement("table");
+          tabela.className = "dev-busca__tabela";
+          var cab = document.createElement("tr");
+          ["Information", "Where it came from"].forEach(function (nome) {
+            var th = document.createElement("th");
+            th.scope = "col";
+            th.textContent = nome;
+            cab.appendChild(th);
+          });
+          tabela.appendChild(cab);
+          ordemDosCampos.forEach(function (k) {
+            var tr = document.createElement("tr");
+            var td1 = document.createElement("td");
+            td1.textContent = NOMES_DOS_CAMPOS[k] || k;
+            var td2 = document.createElement("td");
+            var fonte = bloco.origem[k];
+            td2.textContent = fonte ? nomeNoQuadro(fonte) : "not found";
+            if (!fonte) td2.className = "dev-busca__falta";
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            tabela.appendChild(tr);
+          });
+          caixa.appendChild(tabela);
+        }
+        quadroDevCorpo.appendChild(caixa);
+      });
+      quadroDev.hidden = blocosDev.length === 0;
+    }
+
+    // Guarda um bloco e redesenha. Só aparece para devs; para os outros não faz nada.
+    function registrarBuscaDev(bloco) {
+      if (!conta.ehDev) return;
+      blocosDev.push(bloco);
+      desenharQuadroDev();
+    }
+    function recomecarQuadroDev() {
+      blocosDev = [];
+      if (quadroDev) quadroDev.hidden = true;
+    }
+
     var campos = {
       titulo: porId("titulo-livro"),
       autores: porId("autores"),
@@ -251,6 +424,7 @@
         }
         // enquanto a imagem carrega (ou se falhar), fica a capa de reserva: nunca um quadrado vazio
         var pequena = versaoPequenaDaCapa(url);
+        var semFade = url === capaJaBaixada; // já veio junto com o check: aparece na hora, sem "surgir" depois
         img.hidden = true;
         vazia.hidden = false;
         textoDaCapaDeReserva(vazia, "Loading cover…", true);
@@ -265,10 +439,12 @@
           img.onload = null;
           img.hidden = false;
           vazia.hidden = true;
-          // entrada suave (reinicia a animação se a capa trocar)
+          // entrada suave (reinicia a animação se a capa trocar); sem ela quando a capa já estava pronta
           img.classList.remove("capa-surge");
-          void img.offsetWidth;
-          img.classList.add("capa-surge");
+          if (!semFade) {
+            void img.offsetWidth;
+            img.classList.add("capa-surge");
+          }
           if (pequena !== url) {
             // baixa a versão nítida em segundo plano e troca quando chegar
             var grande = new Image();
@@ -281,6 +457,8 @@
           }
         };
         img.src = pequena;
+        // imagem que já está no navegador: mostra agora, no mesmo instante da tela (sem esperar o evento)
+        if (semFade && img.complete && img.naturalWidth > 0 && img.onload) img.onload();
       });
     }
 
@@ -338,6 +516,7 @@
     }
 
     function voltarParaOIsbn() {
+      esconderBusca();
       limparFormularioDoLivro();
       atual.dados = null;
       mostrarPasso("isbn");
@@ -393,6 +572,13 @@
       var texto = d && d.dados && typeof d.dados.descricao === "string" ? d.dados.descricao : "";
       atual.descricao = texto || null;
       mostrarDescricao(texto, false);
+      if (d && d.etapas) {
+        registrarBuscaDev({
+          titulo: "Background lookup for the description",
+          nota: "The book was already in the catalog without a description, so the external sources were asked again.",
+          etapas: d.etapas, origem: d.origem || {}
+        });
+      }
     }
 
     function listaDeFaltas(faltando) {
@@ -542,14 +728,36 @@
       var aviso = avisoDoFormulario(formIsbn);
       aviso.textContent = "";
       atual.isbn13 = r.isbn13;
+      recomecarQuadroDev();
       ocupado(botaoBuscar, true, "Searching...");
+      mostrarBuscando();
       try {
         // 1) já está no catálogo do site?
+        var tCatalogo = Date.now();
         var noCatalogo = await c.from("livros")
           .select("isbn13,titulo,autores,sem_autor,editora,ano,paginas,capa_url,fonte,descricao")
           .eq("isbn13", r.isbn13)
           .maybeSingle();
+        var msCatalogo = Date.now() - tCatalogo;
+        var tituloDev = "Search for ISBN " + formatarIsbn13(r.isbn13);
         if (noCatalogo.data) {
+          var daCasa = noCatalogo.data;
+          var origemCasa = {};
+          var camposCasa = [];
+          [["titulo", daCasa.titulo], ["autores", daCasa.autores], ["editora", daCasa.editora], ["ano", daCasa.ano],
+           ["paginas", daCasa.paginas], ["capa", daCasa.capa_url], ["descricao", daCasa.descricao]].forEach(function (par) {
+            if (par[1] !== null && par[1] !== undefined && par[1] !== "") { origemCasa[par[0]] = "catalogo"; camposCasa.push(par[0]); }
+          });
+          registrarBuscaDev({
+            titulo: tituloDev,
+            nota: "Originally saved from: " + (NOMES_NO_QUADRO_DEV[daCasa.fonte] || (daCasa.fonte === "manual" ? "typed by hand" : "unknown")) + ".",
+            etapas: [
+              { fonte: "catalogo", resultado: "achou", ms: msCatalogo, campos: camposCasa },
+              { fonte: "externas", resultado: "pulada", ms: null, campos: [], motivo: "the book is already in the site catalog" }
+            ],
+            origem: origemCasa
+          });
+          await mostrarAchouComCapa(noCatalogo.data);
           mostrarLivro(noCatalogo.data, "catalogo", noCatalogo.data.fonte,
             "This book is already in the site catalog. You just need to choose what to do with your copy.");
           return;
@@ -562,33 +770,65 @@
         } catch (e) {
           resposta = { error: e };
         }
+        var etapaCatalogo = { fonte: "catalogo", resultado: "sem-resultado", ms: msCatalogo, campos: [] };
         if (resposta.error) {
           var status = resposta.error.context && resposta.error.context.status;
           if (status === 401) {
             window.location.replace("login.html");
             return;
           }
+          esconderBusca();
+          registrarBuscaDev({
+            titulo: tituloDev,
+            nota: "The search function failed (" + (status ? "status " + status : "no answer in time") + "), so nothing was looked up outside the site.",
+            etapas: [etapaCatalogo]
+          });
           mostrarLivro(null, "manual", "manual",
             "Couldn't search the book databases right now. You can fill in the details by hand.");
           return;
         }
         var d = resposta.data;
+        registrarBuscaDev({
+          titulo: tituloDev,
+          etapas: [etapaCatalogo].concat(d && d.etapas ? d.etapas : []),
+          origem: d && d.origem ? d.origem : {}
+        });
         if (d && d.encontrado && d.dados) {
           var fonte = d.fontes && d.fontes.length ? d.fontes[0] : "manual";
           var nomes = (d.fontes || []).map(function (f) { return NOMES_DAS_FONTES[f] || f; }).join(", ");
+          await mostrarAchouComCapa(d.dados);
           mostrarLivro(d.dados, "fora", fonte,
             "We found the book (" + nomes + ")! Check the details before saving: they may have errors.",
             { faltando: d.faltando || [], fontes: d.fontes || [] });
         } else {
+          esconderBusca();
           mostrarLivro(null, "manual", "manual",
             "We didn't find this book in the databases. Fill in the details by hand.");
         }
       } catch (erro) {
+        esconderBusca();
         aviso.textContent = "Something went wrong. Check your internet and try again.";
       } finally {
         ocupado(botaoBuscar, false);
       }
     });
+
+    // "Go back one step": para a pessoa corrigir o que fez errado, SEM perder o que já escreveu.
+    //   - dos dados: volta para "Is this your book?" (se o livro tinha passado por ela) ou para o ISBN
+    //   - da confirmação: volta para o ISBN, que continua escrito para ela só corrigir
+    function voltarUmPasso(de) {
+      esconderBusca();
+      if (de === "dados" && atual.dados) {
+        mostrarPasso("confirmar");
+        porId("confirma-pergunta").focus();
+        return;
+      }
+      mostrarPasso("isbn");
+      mostrarErro(campoIsbn, "");
+      campoIsbn.focus();
+    }
+    porId("voltar-do-confirmar").addEventListener("click", function () { voltarUmPasso("confirmar"); });
+    porId("voltar-dos-dados").addEventListener("click", function () { voltarUmPasso("dados"); });
 
     porId("trocar-isbn").addEventListener("click", voltarParaOIsbn);
     porId("outro-livro").addEventListener("click", voltarParaOIsbn);

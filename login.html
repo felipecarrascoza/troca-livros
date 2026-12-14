@@ -21,7 +21,8 @@
   <main class="auth">
     <section class="auth-card" aria-labelledby="titulo">
       <h1 id="titulo">Log In</h1>
-      <p class="auth-lead">Sign in with your school email and your password.</p>
+      <p class="auth-lead" id="login-lead">Sign in with your school email and your password.</p>
+      <p class="aviso-conta" id="aviso-conta" role="status" hidden></p>
 
       <form id="form-login" novalidate>
 
@@ -48,7 +49,8 @@
           <p class="field__error" id="senha-erro" role="alert"></p>
         </div>
 
-        <button class="btn-gradient" type="submit">Log In</button>
+        <button class="btn-gradient" type="submit" id="botao-login">Log In</button>
+        <button class="link-button link-button--block" type="button" id="outra-conta" hidden>Use another account</button>
       </form>
 
       <p class="auth-switch">Don't have an account? <a href="cadastro.html">Sign up</a></p>

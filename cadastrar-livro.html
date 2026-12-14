@@ -46,6 +46,13 @@
 
           <button class="btn-gradient" type="submit" id="botao-buscar">Search book</button>
 
+          <!-- Enquanto procura: rodinha. Quando acha o livro: a rodinha vira um check que "pula" na tela -->
+          <div class="busca-estado" id="busca-estado" role="status" aria-live="polite" hidden>
+            <span class="busca-roda" id="busca-roda" aria-hidden="true"></span>
+            <svg class="busca-check" id="busca-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            <span class="busca-texto" id="busca-texto"></span>
+          </div>
+
         </form>
 
         <aside class="livro-lateral" aria-labelledby="onde-isbn">
@@ -73,6 +80,7 @@
       <!-- Passo 2: "Is this your book?" (aparece quando o site acha o livro) -->
       <div class="livro-grade" id="passo-confirmar" hidden>
         <div class="livro-painel livro-confirma">
+          <button class="voltar-passo" type="button" id="voltar-do-confirmar">&larr; Go back one step</button>
           <h2 class="livro-pergunta" id="confirma-pergunta" tabindex="-1">Is this your book?</h2>
           <p class="livro-confirma__livro">
             <strong id="confirma-titulo"></strong>
@@ -106,6 +114,7 @@
 
       <!-- Passo 3: conferir os dados e dizer como está o seu exemplar -->
       <div id="passo-dados" hidden>
+        <button class="voltar-passo" type="button" id="voltar-dos-dados">&larr; Go back one step</button>
         <p class="resultado" id="resultado" role="status" tabindex="-1"></p>
 
         <div class="livro-grade">
@@ -224,6 +233,12 @@
           <a class="link-button" href="home.html">Back to the main page</a>
         </div>
       </div>
+
+      <!-- TESTE (só para devs): etapas da busca do livro e de onde veio cada informação. Escondido para os outros. -->
+      <section class="dev-busca" id="dev-busca" aria-labelledby="dev-busca-titulo" hidden>
+        <h2 class="dev-busca__titulo" id="dev-busca-titulo">Search details <span class="etiqueta-breve">Test</span></h2>
+        <div id="dev-busca-corpo"></div>
+      </section>
 
     </section>
   </main>

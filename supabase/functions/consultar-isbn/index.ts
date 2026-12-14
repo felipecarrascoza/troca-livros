@@ -11,6 +11,8 @@
 //   Um livro sem autor nunca fica "completo", então nesse caso as 3 fontes são consultadas.
 // - Reserva para a CAPA: se nenhuma fonte trouxe capa, a função pergunta direto ao serviço de capas da
 //   Open Library, pelo ISBN (covers.openlibrary.org). Só devolve o endereço se a imagem existe de verdade.
+// - Para testes, a resposta traz também `etapas` (cada fonte consultada, o resultado e o tempo em ms) e
+//   `origem` (qual fonte forneceu cada campo). O site só mostra isso para devs.
 // - Chave do Google (opcional): guardar em segredo no Supabase com o nome GOOGLE_BOOKS_API_KEY.
 //   Sem ela o Google Books ainda tenta, mas pode recusar por excesso de consultas.
 
@@ -32,6 +34,15 @@ type Dados = {
   paginas: number | null;
   capa: string | null;
   descricao: string | null;
+};
+
+// Uma etapa da busca, para o quadro de testes dos devs
+type Etapa = {
+  fonte: string; // brasilapi | open-library | google-books | open-library-capa-isbn
+  resultado: "achou" | "sem-novidade" | "sem-resultado" | "pulada";
+  ms: number | null; // quanto tempo a consulta levou (null = não foi feita)
+  campos: string[]; // campos que ESTA etapa forneceu
+  motivo?: string; // só nas puladas
 };
 
 function responder(corpo: unknown, status = 200): Response {
@@ -286,30 +297,54 @@ Deno.serve(async (req: Request) => {
   const juntos: Dados = { titulo: null, autores: null, editora: null, ano: null, paginas: null, capa: null, descricao: null };
   const fontesQueAchou: string[] = [];
   const fontesConsultadas: string[] = [];
+  const etapas: Etapa[] = [];
+  const origem: Record<string, string> = {}; // campo -> fonte que o forneceu
   for (const fonte of FONTES) {
-    if (completo(juntos)) break; // tudo preenchido: não precisa perguntar aos outros sites
+    if (completo(juntos)) { // tudo preenchido: não precisa perguntar aos outros sites
+      etapas.push({ fonte: fonte.nome, resultado: "pulada", ms: null, campos: [], motivo: "all details were already filled" });
+      continue;
+    }
     fontesConsultadas.push(fonte.nome);
+    const t0 = Date.now();
     const d = await fonte.consultar(isbn13).catch(() => null);
-    if (!d || !d.titulo) continue; // sem título não consideramos que a fonte achou o livro
-    let ajudou = false;
+    const ms = Date.now() - t0;
+    if (!d || !d.titulo) { // sem título não consideramos que a fonte achou o livro
+      etapas.push({ fonte: fonte.nome, resultado: "sem-resultado", ms, campos: [] });
+      continue;
+    }
+    const deles: string[] = [];
     for (const campo of CAMPOS) {
       if (juntos[campo] === null && d[campo] !== null) {
         (juntos[campo] as unknown) = d[campo];
-        ajudou = true;
+        origem[campo] = fonte.nome;
+        deles.push(campo);
       }
     }
-    if (ajudou) fontesQueAchou.push(fonte.nome);
+    if (deles.length) fontesQueAchou.push(fonte.nome);
+    etapas.push({ fonte: fonte.nome, resultado: deles.length ? "achou" : "sem-novidade", ms, campos: deles });
   }
 
   // Reserva da capa: só se o livro foi achado, nenhuma fonte trouxe capa e ainda sobra tempo
   // (o site espera até 15 s pela resposta inteira)
-  if (juntos.titulo !== null && juntos.capa === null && Date.now() - inicio < 9000) {
-    juntos.capa = await capaDaOpenLibrary(isbn13);
+  if (juntos.titulo !== null) {
+    if (juntos.capa !== null) {
+      etapas.push({ fonte: "open-library-capa-isbn", resultado: "pulada", ms: null, campos: [], motivo: "a source already had a cover" });
+    } else if (Date.now() - inicio >= 9000) {
+      etapas.push({ fonte: "open-library-capa-isbn", resultado: "pulada", ms: null, campos: [], motivo: "not enough time left" });
+    } else {
+      const t0 = Date.now();
+      const capa = await capaDaOpenLibrary(isbn13);
+      if (capa) {
+        juntos.capa = capa;
+        origem.capa = "open-library-capa-isbn";
+      }
+      etapas.push({ fonte: "open-library-capa-isbn", resultado: capa ? "achou" : "sem-resultado", ms: Date.now() - t0, campos: capa ? ["capa"] : [] });
+    }
   }
   const faltando = CAMPOS.filter((campo) => juntos[campo] === null);
 
   if (!fontesQueAchou.length) {
-    return responder({ ok: true, isbn13, encontrado: false, dados: null, fontes: [], consultadas: fontesConsultadas });
+    return responder({ ok: true, isbn13, encontrado: false, dados: null, fontes: [], consultadas: fontesConsultadas, etapas, origem });
   }
   return responder({
     ok: true,
@@ -320,5 +355,7 @@ Deno.serve(async (req: Request) => {
     consultadas: fontesConsultadas,
     completo: faltando.length === 0,
     faltando,
+    etapas,
+    origem,
   });
 });

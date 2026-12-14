@@ -516,3 +516,34 @@ main.auth {
   color: var(--texto);
   word-break: break-all;
 }
+
+/* ---------- Login: conta já encontrada (campos preenchidos, fundo amarelo claro) ---------- */
+.aviso-conta {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #f5d76e;
+  border-radius: 10px;
+  background: #fffbe6;
+  color: var(--texto);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.aviso-conta[hidden] {
+  display: none;
+}
+
+.field__control.is-reconhecida {
+  padding: 0 10px;
+  border-radius: 8px 8px 0 0;
+  background: #fff7c2;
+  border-bottom-color: #e6b800;
+}
+
+.field__control.is-reconhecida input {
+  cursor: default;
+}
+
+.field__control.is-reconhecida:focus-within {
+  border-bottom-color: #e6b800;
+}

@@ -26,6 +26,13 @@ Depois de entrar, a pessoa vê uma **moldura** com 3 partes. Ela vale para `home
 ## Entrar e sair
 - Sem login, `home.html` e `cadastrar-livro.html` mandam para `login.html`.
   Perfil incompleto manda para `informacoes.html`.
+- **Login já aberto:** se a pessoa abre `login.html` e já existe uma conta logada, o site **não manda mais para a
+  página principal sozinho**. Ele mostra o login com o **e-mail preenchido**, a **senha como bolinhas** (de
+  enfeite: a senha de verdade nunca fica no navegador) e as duas caixas com **fundo amarelo claro**, mais o aviso
+  "We found your account". O botão vira **"Continue as Nome"** (entra com a sessão que já existe, sem pedir a
+  senha) e **"Use another account"** limpa os campos para entrar com outra conta digitando a senha. Esse
+  segundo botão **não encerra** a sessão antiga: ela só é trocada quando a pessoa entra com a outra conta.
+  O código está em `iniciarLogin()` (`js/auth.js`); os estilos, em `css/auth.css` (`.is-reconhecida`).
 - **Login** leva para `home.html`. **Fim do cadastro:** o "check" animado e o botão **Let's go** levam a `home.html`.
 - **Log out** volta para `index.html`.
 
