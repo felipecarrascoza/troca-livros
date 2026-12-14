@@ -6,6 +6,9 @@
   <title>Add a book | Book Swap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- as capas vêm destes endereços: abrir a conexão antes ganha tempo -->
+  <link rel="preconnect" href="https://covers.openlibrary.org">
+  <link rel="dns-prefetch" href="https://books.google.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/auth.css">
@@ -35,9 +38,9 @@
             <div class="field__control">
               <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/></svg>
               <input id="isbn" name="isbn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
-                     maxlength="24" placeholder="978-0-14-032872-1" aria-describedby="isbn-dica isbn-erro" required>
+                     maxlength="24" placeholder="978-01-4032-872-1" aria-describedby="isbn-dica isbn-erro" required>
             </div>
-            <p class="field__hint" id="isbn-dica">It is on the back cover, near the barcode. It has 10 or 13 digits and may have hyphens.</p>
+            <p class="field__hint" id="isbn-dica">It is on the back cover, near the barcode. It has 10 or 13 digits. Type only the numbers: the hyphens appear on their own.</p>
             <p class="field__error" id="isbn-erro" role="alert"></p>
           </div>
 
@@ -62,7 +65,7 @@
           <ul class="livro-dicas">
             <li>Look at the <strong>back cover</strong>, next to the barcode.</li>
             <li>It can also be on the <strong>copyright page</strong>, inside the first pages.</li>
-            <li>No hyphens needed: <strong>9780140328721</strong> works too.</li>
+            <li>Just type the <strong>numbers</strong>: the hyphens appear on their own, and they may sit in different places than on your book. That is fine.</li>
           </ul>
         </aside>
       </div>
@@ -90,7 +93,7 @@
 
         <aside class="livro-lateral livro-lateral--capa" aria-label="Book cover">
           <div class="capa-grande">
-            <img id="confirma-capa" alt="Book cover" referrerpolicy="no-referrer" hidden>
+            <img id="confirma-capa" alt="Book cover" referrerpolicy="no-referrer" decoding="async" fetchpriority="high" hidden>
             <div class="capa-vazia" id="confirma-capa-vazia">
               <span class="capa-vazia__titulo"></span>
               <span class="capa-vazia__autor"></span>
@@ -190,7 +193,7 @@
 
           <aside class="livro-lateral livro-lateral--capa" aria-label="Book cover and summary">
             <div class="capa-grande">
-              <img id="capa" alt="Book cover" referrerpolicy="no-referrer" hidden>
+              <img id="capa" alt="Book cover" referrerpolicy="no-referrer" decoding="async" hidden>
               <div class="capa-vazia" id="capa-vazia">
                 <span class="capa-vazia__titulo"></span>
                 <span class="capa-vazia__autor"></span>

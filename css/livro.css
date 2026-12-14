@@ -565,3 +565,29 @@
   color: var(--texto-suave);
   font-style: italic;
 }
+
+/* ---------- Capa: carregando e entrada suave ---------- */
+.capa-vazia--carregando .capa-vazia__aviso {
+  animation: capa-respira 1.2s ease-in-out infinite;
+}
+
+.capa-grande img.capa-surge {
+  animation: capa-surge 0.35s ease both;
+}
+
+@keyframes capa-respira {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes capa-surge {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capa-vazia--carregando .capa-vazia__aviso,
+  .capa-grande img.capa-surge {
+    animation: none;
+  }
+}

@@ -7,8 +7,12 @@ Como funciona a tela **Cadastrar livro** (`cadastrar-livro.html`) e onde mexer e
 A tela **Add a book** (`cadastrar-livro.html`) fica dentro da moldura do site (barra de cima + aba
 lateral) e tem **3 passos** (sem indicador de passos na tela):
 
-1. **Find the book:** a pessoa digita o **ISBN** (10 ou 13 números, com ou sem hífens). O site confere o
-   dígito verificador sozinho e converte o de 10 para 13. A direita mostra onde achar o ISBN.
+1. **Find the book:** a pessoa digita o **ISBN**. O campo **só aceita números**: letras e hífens digitados são
+   descartados, os **hífens aparecem sozinhos** enquanto ela digita (`978-85-2091-767-1`) e **não dá para passar
+   do máximo** de dígitos (13, ou 10 se não começar com 978/979). O **X** só é aceito como último caractere de um
+   ISBN-10. Colar um ISBN com hífens ou espaços também funciona (o texto é limpo). A posição dos hífens é um
+   **padrão fixo** (3-2-4-3-1 e 2-3-4-1), só para facilitar a leitura: pode não ser o agrupamento oficial do livro.
+   O site confere o dígito verificador sozinho e converte o de 10 para 13. A direita mostra onde achar o ISBN.
 2. **Confirm it:** quando o site acha o livro, aparece **"Is this your book?"** com **"Título by Autor"** ao
    lado da **capa grande**. A pessoa escolhe **"Yes, this is my book"** ou **"No, search another ISBN"**.
    Se ninguém achar o livro, o site pula este passo e vai direto aos campos (para preencher à mão).
@@ -24,7 +28,19 @@ lateral) e tem **3 passos** (sem indicador de passos na tela):
    (título, autor, editora, ano, páginas e capa). Se estiver, **para**; se faltar algo, pergunta à próxima fonte
    e usa dela só o que falta. Cada fonte tem até 4 segundos. Um livro sem autor nunca fica "completo", então
    nesse caso as 3 fontes são consultadas. A resposta também diz quais fontes foram consultadas e o que faltou.
-3. Se ninguém achar, a pessoa preenche à mão.
+3. **Reserva para a capa:** se o livro foi achado mas **nenhuma fonte trouxe capa**, a função pergunta direto ao
+   serviço de capas da Open Library, pelo **ISBN-13** e depois pelo **ISBN-10** (`covers.openlibrary.org`). O
+   endereço só é devolvido se a imagem existe de verdade (`?default=false` dá erro 404 em vez de imagem em
+   branco). Isso só acontece se ainda sobrar tempo (a resposta toda tem até 15 s) e usa só o endereço, sem
+   baixar nem guardar a imagem. Pelo ISBN, a Open Library limita a **100 pedidos por IP a cada 5 minutos**.
+4. Se ninguém achar, a pessoa preenche à mão.
+
+### Como a capa aparece (e por que ficou mais rápida)
+- O site pede primeiro a versão **pequena** (`-M`) da capa da Open Library, que chega rápido, e só troca pela
+  grande (`-L`) quando ela termina de carregar. Enquanto espera, o espaço mostra **"Loading cover…"**.
+- A capa entra com um **fade** curto; sem capa, aparece **"No cover available"** e a capa genérica.
+- Páginas de login e cadastro **pré-carregam** o fundo de livros (`img/bg-livros.svg`).
+- A tela já avisa o navegador (`preconnect`) para abrir a conexão com o site das capas antes de precisar.
 
 ### Livro sem autor
 Alguns livros não têm ou não mostram autor. A caixa **"This book has no author, or none is shown"** grava

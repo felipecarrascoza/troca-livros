@@ -95,7 +95,7 @@
     var s = String(valor || "").replace(/[\s-]/g, "").toUpperCase();
     if (!s) return { ok: false, mensagem: "Enter the book's ISBN." };
     if (!/^(\d{13}|\d{9}[\dX])$/.test(s)) {
-      return { ok: false, mensagem: "An ISBN has 10 or 13 digits (hyphens are allowed)." };
+      return { ok: false, mensagem: "An ISBN has 10 or 13 digits." };
     }
     var invalido = { ok: false, mensagem: "This ISBN isn't valid. Check the digits: the last one is a check digit." };
     if (s.length === 13) {
@@ -113,6 +113,43 @@
 
   function formatarIsbn13(s) {
     return s.slice(0, 3) + "-" + s.slice(3, 5) + "-" + s.slice(5, 9) + "-" + s.slice(9, 12) + "-" + s.slice(12);
+  }
+
+  /* ---------- Máscara do campo de ISBN ----------
+     O campo só aceita números, põe os hífens sozinho e não deixa passar do tamanho máximo:
+     - ISBN-13 (começa com 978 ou 979): até 13 números, no jeito 978-85-2091-767-1
+     - ISBN-10 (qualquer outro começo): até 10 números, no jeito 85-209-1767-4
+     O "X" (que é uma letra) só vale como último caractere de um ISBN-10.
+     Os hífens seguem um padrão fixo; podem não ficar nos mesmos lugares que no livro, e tudo bem. */
+
+  // Devolve só os caracteres que valem, já cortados no tamanho máximo (sem hífens)
+  function limparIsbn(valor) {
+    var bruto = String(valor || "").toUpperCase().replace(/[^0-9X]/g, "");
+    var digitos = "";
+    for (var i = 0; i < bruto.length; i++) {
+      var ehIsbn13 = /^97[89]/.test(digitos) || digitos.length < 3;
+      var maximo = ehIsbn13 ? 13 : 10;
+      if (digitos.length >= maximo) break;
+      var c = bruto.charAt(i);
+      if (c === "X") {
+        // só como o 10º caractere de um ISBN-10
+        if (digitos.length === 9 && !/^97[89]/.test(digitos)) digitos += "X";
+        continue;
+      }
+      digitos += c;
+    }
+    return digitos;
+  }
+
+  // Põe os hífens no lugar, mas só quando já existe o número que vem depois deles
+  function colocarHifensNoIsbn(digitos) {
+    var cortes = /^97[89]/.test(digitos) ? [3, 5, 9, 12] : [2, 5, 9];
+    var saida = "";
+    for (var i = 0; i < digitos.length; i++) {
+      if (i > 0 && cortes.indexOf(i) !== -1) saida += "-";
+      saida += digitos.charAt(i);
+    }
+    return saida;
   }
 
   /* ---------- Conta ---------- */
@@ -179,22 +216,71 @@
     }
 
     /* ----- capa (imagem ou capa de reserva com o título) ----- */
+
+    // As capas da Open Library existem em vários tamanhos (-S, -M, -L). A -M é pequena e chega rápido;
+    // a -L é nítida, mas demora mais (e passa por um redirecionamento). Mostramos a -M primeiro e
+    // trocamos pela -L quando ela terminar de chegar, para a capa não demorar a aparecer.
+    function versaoPequenaDaCapa(url) {
+      return /^https:\/\/covers\.openlibrary\.org\/b\/(id|isbn)\/[^?#\s]+-L\.jpg(\?[^#\s]*)?$/.test(url)
+        ? url.replace("-L.jpg", "-M.jpg")
+        : url;
+    }
+
+    var cargaDaCapa = 0; // número da carga atual: o que chega de uma carga antiga é ignorado
+
+    // Texto da capa de reserva: "Loading cover…" enquanto espera, "No cover available" só se não houver
+    function textoDaCapaDeReserva(vazia, texto, carregando) {
+      vazia.classList.toggle("capa-vazia--carregando", carregando);
+      var aviso = vazia.querySelector(".capa-vazia__aviso");
+      if (aviso) aviso.textContent = texto;
+    }
+
     function definirCapa(url) {
+      var carga = ++cargaDaCapa;
       [["capa", "capa-vazia"], ["confirma-capa", "confirma-capa-vazia"]].forEach(function (par) {
         var img = porId(par[0]);
         var vazia = porId(par[1]);
-        img.onerror = function () { img.hidden = true; vazia.hidden = false; };
-        img.onload = function () { img.hidden = false; vazia.hidden = true; };
-        if (url) {
-          // enquanto a imagem carrega (ou se falhar), fica a capa de reserva: nunca um quadrado vazio
-          img.hidden = true;
-          vazia.hidden = false;
-          img.src = url;
-        } else {
+        img.onload = null;
+        img.onerror = null;
+        if (!url) {
           img.hidden = true;
           img.removeAttribute("src");
           vazia.hidden = false;
+          textoDaCapaDeReserva(vazia, "No cover available", false);
+          return;
         }
+        // enquanto a imagem carrega (ou se falhar), fica a capa de reserva: nunca um quadrado vazio
+        var pequena = versaoPequenaDaCapa(url);
+        img.hidden = true;
+        vazia.hidden = false;
+        textoDaCapaDeReserva(vazia, "Loading cover…", true);
+        img.onerror = function () {
+          if (carga !== cargaDaCapa) return;
+          img.hidden = true;
+          vazia.hidden = false;
+          textoDaCapaDeReserva(vazia, "No cover available", false);
+        };
+        img.onload = function () {
+          if (carga !== cargaDaCapa) return;
+          img.onload = null;
+          img.hidden = false;
+          vazia.hidden = true;
+          // entrada suave (reinicia a animação se a capa trocar)
+          img.classList.remove("capa-surge");
+          void img.offsetWidth;
+          img.classList.add("capa-surge");
+          if (pequena !== url) {
+            // baixa a versão nítida em segundo plano e troca quando chegar
+            var grande = new Image();
+            grande.referrerPolicy = "no-referrer";
+            grande.decoding = "async";
+            grande.onload = function () {
+              if (carga === cargaDaCapa) img.src = url;
+            };
+            grande.src = url;
+          }
+        };
+        img.src = pequena;
       });
     }
 
@@ -406,10 +492,43 @@
 
     /* ----- passo 1: procurar o livro ----- */
 
-    campoIsbn.addEventListener("input", function () {
+    // Reescreve o campo já com a máscara e deixa o cursor depois do mesmo número de caracteres
+    function aplicarMascara(bruto, validosAntesDoCursor) {
+      var limpo = limparIsbn(bruto);
+      var novo = colocarHifensNoIsbn(limpo);
+      campoIsbn.value = novo;
+      var quantos = Math.min(validosAntesDoCursor, limpo.length);
+      var posicao = 0;
+      var contados = 0;
+      while (contados < quantos && posicao < novo.length) {
+        if (novo.charAt(posicao) !== "-") contados++;
+        posicao++;
+      }
+      if (campoIsbn.setSelectionRange) campoIsbn.setSelectionRange(posicao, posicao);
+      // depois do primeiro erro, a mensagem some assim que o número fica certo
       if (campoIsbn.getAttribute("aria-invalid") === "true") {
-        var r = interpretarIsbn(campoIsbn.value);
+        var r = interpretarIsbn(novo);
         mostrarErro(campoIsbn, r.ok ? "" : r.mensagem);
+      }
+    }
+
+    campoIsbn.addEventListener("input", function () {
+      var cursor = campoIsbn.selectionStart == null ? campoIsbn.value.length : campoIsbn.selectionStart;
+      aplicarMascara(campoIsbn.value, limparIsbn(campoIsbn.value.slice(0, cursor)).length);
+    });
+
+    // Apagar ao lado de um hífen apaga o número vizinho (sem o hífen "travar" o cursor)
+    campoIsbn.addEventListener("keydown", function (e) {
+      if (e.key !== "Backspace" && e.key !== "Delete") return;
+      var ini = campoIsbn.selectionStart;
+      if (ini == null || ini !== campoIsbn.selectionEnd) return; // com texto selecionado, o navegador apaga normal
+      var v = campoIsbn.value;
+      if (e.key === "Backspace" && ini > 1 && v.charAt(ini - 1) === "-") {
+        e.preventDefault();
+        aplicarMascara(v.slice(0, ini - 2) + v.slice(ini), limparIsbn(v.slice(0, ini - 2)).length);
+      } else if (e.key === "Delete" && v.charAt(ini) === "-") {
+        e.preventDefault();
+        aplicarMascara(v.slice(0, ini) + v.slice(ini + 2), limparIsbn(v.slice(0, ini)).length);
       }
     });
 

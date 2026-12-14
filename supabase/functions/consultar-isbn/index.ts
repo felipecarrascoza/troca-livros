@@ -9,6 +9,8 @@
 //   editora, ano, páginas, capa e descrição). Se estiverem, para e devolve. Se faltar algum, pergunta à próxima
 //   fonte e usa dela só o que ainda falta (o que já veio de uma fonte anterior não é trocado).
 //   Um livro sem autor nunca fica "completo", então nesse caso as 3 fontes são consultadas.
+// - Reserva para a CAPA: se nenhuma fonte trouxe capa, a função pergunta direto ao serviço de capas da
+//   Open Library, pelo ISBN (covers.openlibrary.org). Só devolve o endereço se a imagem existe de verdade.
 // - Chave do Google (opcional): guardar em segredo no Supabase com o nome GOOGLE_BOOKS_API_KEY.
 //   Sem ela o Google Books ainda tenta, mas pode recusar por excesso de consultas.
 
@@ -149,6 +151,42 @@ function capaHttps(valor: unknown): string | null {
   return /^https:\/\/[^\s]+$/.test(https) ? https : null;
 }
 
+/* ---------- Capa direto pelo ISBN (reserva) ---------- */
+
+// ISBN-10 que corresponde a um ISBN-13 que começa com 978 (os de 979 não têm versão de 10 dígitos)
+function isbn10De13(isbn13: string): string | null {
+  if (!isbn13.startsWith("978")) return null;
+  const nove = isbn13.slice(3, 12);
+  let soma = 0;
+  for (let i = 0; i < 9; i++) soma += Number(nove[i]) * (10 - i);
+  const resto = (11 - (soma % 11)) % 11;
+  return nove + (resto === 10 ? "X" : String(resto));
+}
+
+// Pergunta ao serviço de capas da Open Library, pelo ISBN-13 e depois pelo ISBN-10. Com
+// "?default=false", capa que não existe dá erro 404 (em vez de uma imagem em branco), então
+// só devolvemos o endereço se a imagem existe. O endereço guardado também leva "?default=false":
+// se a capa sumir um dia, a tela esconde a imagem e mostra a capa genérica.
+async function capaDaOpenLibrary(isbn13: string): Promise<string | null> {
+  for (const isbn of [isbn13, isbn10De13(isbn13)]) {
+    if (!isbn) continue;
+    const url = `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
+    const controle = new AbortController();
+    const relogio = setTimeout(() => controle.abort(), 2500);
+    try {
+      const r = await fetch(url, { signal: controle.signal, headers: { "User-Agent": USER_AGENT } });
+      const tipo = r.headers.get("content-type") ?? "";
+      r.body?.cancel(); // só queremos saber se a imagem existe, não baixá-la
+      if (r.ok && tipo.startsWith("image/")) return url;
+    } catch {
+      // sem resposta: tenta o próximo
+    } finally {
+      clearTimeout(relogio);
+    }
+  }
+  return null;
+}
+
 /* ---------- Fontes ---------- */
 
 async function buscarJson(url: string): Promise<any | null> {
@@ -240,6 +278,7 @@ Deno.serve(async (req: Request) => {
   const isbn13 = paraIsbn13(corpo?.isbn);
   if (!isbn13) return responder({ ok: false, erro: "isbn_invalido" }, 400);
 
+  const inicio = Date.now();
   // Uma fonte de cada vez: só pergunta à próxima se ainda faltar alguma informação
   const CAMPOS: (keyof Dados)[] = ["titulo", "autores", "editora", "ano", "paginas", "capa", "descricao"];
   const completo = (d: Dados) => CAMPOS.every((campo) => d[campo] !== null);
@@ -260,6 +299,12 @@ Deno.serve(async (req: Request) => {
       }
     }
     if (ajudou) fontesQueAchou.push(fonte.nome);
+  }
+
+  // Reserva da capa: só se o livro foi achado, nenhuma fonte trouxe capa e ainda sobra tempo
+  // (o site espera até 15 s pela resposta inteira)
+  if (juntos.titulo !== null && juntos.capa === null && Date.now() - inicio < 9000) {
+    juntos.capa = await capaDaOpenLibrary(isbn13);
   }
   const faltando = CAMPOS.filter((campo) => juntos[campo] === null);
 
