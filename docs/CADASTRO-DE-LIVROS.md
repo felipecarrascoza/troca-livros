@@ -86,7 +86,7 @@ Na tela dos dados do livro, logo abaixo de "We found the book (...)!", aparece u
 
 Contam cinco informações: **título, autor, editora, ano e páginas** (capa e descrição não têm campo nessa tela).
 "Sem autor" marcado pela fonte conta como achado. O texto antigo "Some details are missing (...)" saiu.
-- **Campo achado:** fundo **verde claro** (e um pequeno check, para quem não distingue cores). **Campo que faltou:** fundo branco.
+- **Campo achado:** fundo **verde claro**, só isso (sem ícone ao lado). **Campo que faltou:** fundo branco.
 - **Livro achado nas fontes de fora (Open Library, Google Books, BrasilAPI):** o campo verde continua editável, mas ao
   tentar **digitar, colar ou apagar** nele (ou marcar "This book has no author" quando o autor veio da fonte) abre um pop-up:
   "This information was provided by [fonte]. Are you sure you want to change it?", com **Keep it** (nada muda) e

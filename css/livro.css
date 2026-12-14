@@ -853,14 +853,6 @@
   color: var(--texto);
 }
 
-/* um pequeno check, para quem não distingue as cores */
-.livro-pagina .field__control.is-achado::after {
-  content: "\2713" / "";
-  flex: 0 0 auto;
-  font-weight: 700;
-  color: #2f8a52;
-}
-
 .field__nota {
   margin: 6px 0 0;
   font-size: 0.85rem;
