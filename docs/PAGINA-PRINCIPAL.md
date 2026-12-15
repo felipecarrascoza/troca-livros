@@ -60,7 +60,20 @@ têm "view transitions"; nos outros vale só a entrada suave), tela de sucesso q
 tremem de leve. Quem ligou **"reduzir movimento"** no aparelho **não vê nenhuma animação** (o check aparece
 pronto).
 
+## My books (`meus-livros.html`)
+Lista os exemplares da pessoa logada, do mais novo para o mais antigo, com capa, título, autor, o tipo de
+oferta (Swap, Donate ou Either), a observação e "Not available" se o exemplar estiver marcado como indisponível.
+- **Link:** cartão "My books" da home e item "My books" da aba lateral.
+- **Sem livros:** mensagem "You haven't added any books yet" e botão **Add a book**.
+- **Erro de rede:** mensagem e botão **Try again**.
+- **Capa:** a do catálogo; sem capa (ou se a imagem falhar) aparece a capa de reserva com título e autor.
+- **Filtro:** a consulta filtra por `dono_id`. O banco deixa quem está logado *ver* todos os exemplares (para a busca
+  que virá), então o filtro da tela é o que mostra só os da própria pessoa.
+- **Segurança:** título, autor e observação vêm do banco e são mostrados como texto simples (`textContent`), nunca como HTML.
+- **Arquivos:** `meus-livros.html`, `js/meus-livros.js`, `css/meus-livros.css` (reaproveita `css/livro.css`).
+
 ## Limites
-- "Search books" e "My books" são só avisos "Soon": **ainda não existem** (nem a busca nem a lista dos seus livros).
+- "Search books" ainda é só um aviso "Soon": **a busca não existe**.
+- "My books" já existe (veja abaixo), mas só **mostra** os livros: ainda não dá para editar nem remover um exemplar por ela.
 - O logo é um espaço reservado.
 - A transição entre páginas não existe no Firefox (usa só a entrada suave).

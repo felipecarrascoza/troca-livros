@@ -37,7 +37,7 @@
     { id: "home", texto: "Home", href: "home.html", icone: "home" },
     { id: "cadastrar-livro", texto: "Add a book", href: "cadastrar-livro.html", icone: "adicionar" },
     { id: "busca", texto: "Search books", breve: true, icone: "buscar" },
-    { id: "meus-livros", texto: "My books", breve: true, icone: "livros" }
+    { id: "meus-livros", texto: "My books", href: "meus-livros.html", icone: "livros" }
   ];
 
   function el(tag, classe, texto) {

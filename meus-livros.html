@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My books | Book Swap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/livro.css">
+  <link rel="stylesheet" href="css/meus-livros.css">
+  <link rel="stylesheet" href="css/motion.css">
+</head>
+<body class="app-page" data-page="meus-livros">
+
+  <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
+  <p class="demo-selo" role="note">Demo version</p>
+
+  <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
+  <main class="app-main app-main--largo" id="conteudo">
+    <section class="livro-pagina" aria-labelledby="titulo">
+
+      <header class="meus-cab">
+        <div>
+          <h1 id="titulo">My books</h1>
+          <p class="livro-lead" id="lead">The books you have added to Book Swap.</p>
+        </div>
+        <a class="btn-gradient meus-cab__botao" href="cadastrar-livro.html" id="botao-adicionar" hidden>Add a book</a>
+      </header>
+
+      <!-- Carregando -->
+      <p class="meus-carregando" id="carregando" role="status">Loading your books…</p>
+
+      <!-- Erro ao carregar -->
+      <div class="meus-vazio" id="erro" hidden>
+        <p id="erro-texto" role="alert"></p>
+        <button type="button" class="btn-gradient" id="tentar-de-novo">Try again</button>
+      </div>
+
+      <!-- Nenhum livro ainda -->
+      <div class="meus-vazio" id="vazio" hidden>
+        <h2>You haven't added any books yet</h2>
+        <p>Add the first one: type the ISBN and we fill in the details for you.</p>
+        <a class="btn-gradient" href="cadastrar-livro.html">Add a book</a>
+      </div>
+
+      <!-- Lista (os cartões são montados por js/meus-livros.js) -->
+      <ul class="meus-lista" id="lista" aria-label="Your books" hidden></ul>
+    </section>
+  </main>
+
+  <script src="js/vendor/supabase-js-2.118.0.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/meus-livros.js"></script>
+</body>
+</html>
