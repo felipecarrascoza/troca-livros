@@ -194,6 +194,39 @@
   cursor: wait;
 }
 
+/* O quadrado de contas tem um botão "View accounts" ao lado do número */
+.dev__numero--acao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 8px;
+  align-items: center;
+}
+
+.dev__numero--acao .dev__botao {
+  justify-self: start;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 560px) {
+  .dev__numero--acao {
+    grid-column: span 2;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
+  .dev__numero--acao strong,
+  .dev__numero--acao span {
+    grid-column: 1;
+  }
+
+  .dev__numero--acao .dev__botao {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+  }
+}
+
 /* Quando um número muda sozinho (atualização a cada 30 segundos), a linha pisca de leve */
 @keyframes dev-mudou {
   from { background-color: var(--verde-azul-100); }

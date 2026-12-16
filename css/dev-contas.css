@@ -1,0 +1,257 @@
+/* ==========================================================
+   Tela das contas dos devs (dev-contas.html): planilha, filtro, telinha de livros.
+   Usa as cores e botões de css/style.css e css/dev.css.
+   ========================================================== */
+.dev--largo {
+  width: min(1000px, 100%);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Barra de cima: filtro e resumo ---------- */
+.planilha__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.planilha__filtro {
+  position: relative;
+}
+
+.planilha__resumo {
+  margin: 0;
+}
+
+.planilha__menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(280px, calc(100vw - 32px));
+  padding: 16px;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  box-shadow: 0 14px 30px rgba(11, 59, 63, 0.18);
+}
+
+.planilha__menu[hidden] { display: none; }
+
+.planilha__campo {
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.planilha__menu select {
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--branco);
+  font: inherit;
+}
+
+.planilha__ordem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.planilha__ordem label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+/* ---------- A planilha ---------- */
+.planilha__rolagem {
+  max-height: 70vh;
+  overflow: auto;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+}
+
+.planilha__rolagem--dialogo {
+  max-height: 55vh;
+}
+
+.planilha {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.planilha th,
+.planilha td {
+  padding: 9px 14px;
+  border-right: 1px solid var(--borda);
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.planilha th:last-child,
+.planilha td:last-child {
+  border-right: 0;
+}
+
+.planilha tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.planilha thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--verde-azul-100);
+  color: var(--verde-azul-900);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.planilha .num {
+  text-align: right;
+}
+
+.planilha tbody tr:nth-child(even) {
+  background: var(--verde-azul-50);
+}
+
+.planilha tbody tr:hover {
+  background: var(--verde-azul-100);
+}
+
+.planilha td.dev__mudou {
+  animation: dev-mudou 1.6s ease-out;
+}
+
+.planilha__vazio {
+  color: var(--texto-suave);
+}
+
+/* o número de livros é um botão (para teclado e celular), mas parece um número */
+.planilha__livros {
+  min-width: 2.2em;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--verde-azul-700);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.planilha__livros:hover,
+.planilha__livros:focus-visible,
+.planilha__livros[aria-expanded="true"] {
+  border-color: var(--verde-azul-700);
+  background: var(--branco);
+}
+
+/* ---------- Telinha de livros (sobe acima do número) ---------- */
+.balao {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 220px;
+  padding: 14px;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  box-shadow: 0 14px 30px rgba(11, 59, 63, 0.22);
+  animation: balao-entra 0.16s ease-out;
+}
+
+.balao[hidden] { display: none; }
+
+.balao__texto {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.balao .dev__botao {
+  width: 100%;
+  text-align: center;
+}
+
+@keyframes balao-entra {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Janela com os livros de uma pessoa ---------- */
+.planilha__dialogo {
+  width: min(760px, calc(100vw - 24px));
+  max-height: 85vh;
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--branco);
+  color: var(--texto);
+  box-shadow: 0 24px 60px rgba(11, 59, 63, 0.35);
+}
+
+.planilha__dialogo::backdrop {
+  background: rgba(11, 59, 63, 0.45);
+}
+
+.planilha__dialogo[open] {
+  animation: balao-entra 0.2s ease-out;
+}
+
+.planilha__dialogo-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.planilha__dialogo-cab h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .planilha__rolagem { max-height: 60vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balao,
+  .planilha__dialogo[open],
+  .planilha td.dev__mudou {
+    animation: none;
+  }
+}

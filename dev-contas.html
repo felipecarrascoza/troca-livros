@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Accounts | Dev panel | Book Swap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=202612161721">
+  <link rel="stylesheet" href="css/dev.css?v=202612161721">
+  <link rel="stylesheet" href="css/dev-contas.css?v=202612161721">
+</head>
+<body class="dev-page" data-page="dev-contas">
+
+  <!-- Esta página NÃO tem link em nenhuma outra página além do painel dos devs. Isso não é segurança:
+       quem protege os dados é o banco (as funções dev_contas() e dev_livros_da_conta() só respondem a devs). -->
+  <main class="dev dev--largo">
+    <header class="dev__topo">
+      <h1>Accounts</h1>
+      <p class="dev__lead">First names, grades and counts, only for devs. No emails, last names, passwords or schedules.</p>
+      <p class="dev__trocar"><a href="dev.html#contas">&larr; Back to the dev panel</a></p>
+    </header>
+
+    <!-- Estados da página: só um aparece por vez -->
+    <p class="dev__aviso" id="carregando" role="status">Loading...</p>
+
+    <section class="dev__aviso" id="precisa-login" hidden>
+      <p>To see this page, sign in with your dev account.</p>
+      <a class="dev__botao" href="login.html">Go to Log In</a>
+      <p class="dev__dica">After signing in, come back to this page.</p>
+    </section>
+
+    <section class="dev__aviso" id="sem-acesso" hidden>
+      <p><strong>Restricted access.</strong> This account is not a dev account.</p>
+    </section>
+
+    <section class="dev__aviso dev__aviso--erro" id="erro-geral" role="alert" hidden></section>
+
+    <div id="painel" hidden>
+
+      <div class="planilha__barra">
+        <div class="planilha__filtro">
+          <button class="dev__botao dev__botao--leve" type="button" id="filtro-botao" aria-expanded="false" aria-controls="filtro-menu">Filter</button>
+          <div class="planilha__menu" id="filtro-menu" role="group" aria-label="Filter and sort" hidden>
+            <label class="planilha__campo" for="filtro-grade">Grade</label>
+            <select id="filtro-grade">
+              <option value="">All grades</option>
+            </select>
+            <fieldset class="planilha__ordem">
+              <legend class="planilha__campo">Sort by</legend>
+              <label><input type="radio" name="ordem" value="nome" checked> A–Z (first name)</label>
+              <label><input type="radio" name="ordem" value="doacoes-cresc"> Donations: low to high</label>
+              <label><input type="radio" name="ordem" value="doacoes-desc"> Donations: high to low</label>
+            </fieldset>
+            <button class="dev__botao dev__botao--leve" type="button" id="filtro-limpar">Reset</button>
+          </div>
+        </div>
+        <p class="dev__dica planilha__resumo" id="resumo" role="status"></p>
+      </div>
+
+      <div class="planilha__rolagem" tabindex="0" role="region" aria-label="Accounts spreadsheet">
+        <table class="planilha">
+          <caption class="sr-only">Accounts: first name, grade, books registered, swaps made and donations made</caption>
+          <thead>
+            <tr>
+              <th scope="col">First name</th>
+              <th scope="col">Grade</th>
+              <th scope="col" class="num">Books</th>
+              <th scope="col" class="num">Swaps</th>
+              <th scope="col" class="num">Donations</th>
+            </tr>
+          </thead>
+          <tbody id="corpo"></tbody>
+        </table>
+      </div>
+      <p class="dev__dica" id="vazio" hidden>No accounts match this filter.</p>
+      <p class="dev__dica">Swaps and donations show 0 for now: the site doesn't record them yet.</p>
+      <!-- sem aria-live de propósito: mudaria a cada 30 segundos e o leitor de tela ficaria repetindo -->
+      <p class="dev__dica" id="verificado-em"></p>
+    </div>
+  </main>
+
+  <!-- Telinha que sobe ao deixar o mouse 1 segundo sobre o número de livros -->
+  <div class="balao" id="balao" role="dialog" aria-label="Books of this account" hidden>
+    <p class="balao__texto" id="balao-texto"></p>
+    <button class="dev__botao" type="button" id="balao-ver">View books</button>
+  </div>
+
+  <!-- Lista dos livros de uma pessoa -->
+  <dialog class="planilha__dialogo" id="dialogo-livros" aria-labelledby="dialogo-titulo">
+    <div class="planilha__dialogo-cab">
+      <h2 id="dialogo-titulo">Books</h2>
+      <button class="dev__botao dev__botao--leve" type="button" id="dialogo-fechar">Close</button>
+    </div>
+    <p class="dev__dica" id="dialogo-estado" role="status"></p>
+    <div class="planilha__rolagem planilha__rolagem--dialogo" id="dialogo-tabela" hidden>
+      <table class="planilha">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Author</th>
+            <th scope="col">Offer</th>
+            <th scope="col">Available</th>
+            <th scope="col">Added</th>
+          </tr>
+        </thead>
+        <tbody id="dialogo-corpo"></tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <script src="js/vendor/supabase-js-2.118.0.js"></script>
+  <script src="js/supabase-config.js?v=202612161721"></script>
+  <script src="js/dev-contas.js?v=202612161721"></script>
+</body>
+</html>

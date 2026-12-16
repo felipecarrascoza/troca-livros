@@ -1,7 +1,7 @@
 # Aba de devs (Fase 1)
 
-A página **`dev.html`** (o painel está em **inglês**, o resto deste documento em português) é o painel dos desenvolvedores: mostra **só números e resultados de
-checagens**, para testar e acompanhar o site sem olhar dados das pessoas.
+A página **`dev.html`** (o painel está em **inglês**, o resto deste documento em português) é o painel dos desenvolvedores: mostra **números e resultados de
+checagens**, para testar e acompanhar o site. **Exceção:** a tela de contas (`dev-contas.html`, abaixo) mostra o **primeiro nome e a grade** de cada aluno, só para devs.
 
 Ela **não tem link** em nenhuma outra página (é só abrir `.../dev.html`). Isso não é segurança:
 quem protege é o banco.
@@ -11,6 +11,34 @@ O painel tem **4 abas no topo** (Servidor, Checagens, Contas, Livros). A aba abe
 (por exemplo `dev.html#contas`), então atualizar a página ou mandar o link mantém a aba. As checagens
 rodam sozinhas quando o painel abre, e uma **bolinha vermelha com "!"** aparece na aba Checagens se
 alguma falhar. Dá para trocar de aba com as setas do teclado.
+
+### Tela das contas (`dev-contas.html`)
+Na aba **Accounts**, o quadrado "student accounts" tem um botão **View accounts** ao lado do número. Ele abre uma
+**planilha** com uma linha por conta de aluno (devs ficam de fora, como nas contagens):
+
+| Coluna | O que é |
+|---|---|
+| First name | só o primeiro nome (sem sobrenome); "—" se a pessoa não terminou o cadastro |
+| Grade | o ano escolar do perfil (Sixth grade ... Graduated) |
+| Books | quantos exemplares a pessoa cadastrou |
+| Swaps / Donations | **sempre 0 por enquanto**: o site ainda não registra trocas nem doações |
+
+- **Filter** (botão no topo): escolher uma **grade** (ou "All grades") e a ordem: **A–Z** (padrão, sem ligar para
+  maiúsculas), **doações crescente** ou **decrescente** (empate desempata A–Z). **Reset** volta ao padrão. Tudo é feito
+  no navegador, com os dados que já chegaram; mudar filtro ou ordem não faz nada piscar.
+- **Número de livros:** a planilha mostra só o número. Com o **mouse parado em cima por 1 segundo**, sobe uma
+  telinha acima do número com o total e o botão **View books**; ela some ao tirar o mouse (com 0,25 s de folga para
+  ir até ela). **No celular e no teclado** não existe "mouse em cima": tocar ou apertar Enter no número abre a telinha
+  na hora (e o foco vai para "View books"); Esc fecha. Quem tem 0 livros mostra só o "0", sem telinha.
+- **View books** abre uma janela com os livros que **aquela pessoa** cadastrou: título, autor, oferta (Swap, Donate,
+  Either), se está disponível e a data, do mais novo para o mais antigo. Se a pessoa cadastrar mais um livro com a
+  janela aberta, a lista se atualiza sozinha.
+- **A planilha também se atualiza a cada 30 s**, do mesmo jeito do painel (só troca o que mudou, no mesmo lugar, com
+  pisca suave; a telinha e a janela abertas continuam abertas).
+- **No banco:** `dev_contas()` (a lista) e `dev_livros_da_conta(uuid)` (os livros de uma pessoa), em
+  `supabase/migrations/20261216000000_dev_contas.sql`. As duas recusam (erro 42501) quem não é dev e **não devolvem
+  e-mail nem sobrenome**. Cada linha leva um **código interno da conta** (não aparece na tela), só para pedir os livros dela.
+- **Para ligar trocas e doações** quando existir a tabela de trocas: trocar os dois `0` marcados com `TODO` em `dev_contas()`.
 
 ### Atualização automática dos números
 Não há mais botão "Refresh numbers". Com o painel aberto, **a cada 30 segundos** o site pergunta ao banco os
@@ -49,10 +77,10 @@ Os devs usam **contas de aluno normais** (`nome.sobrenome@alunos.g12.br`), para 
   cadastros por dia, ano, programa e período). Os livros dos devs contam normalmente.
 
 ## Regras de privacidade (não mudar sem conversar)
-1. **Nada de dados pessoais:** nem nome, e-mail, senha, token, IP ou horário de ninguém.
+1. **Poucos dados pessoais:** nada de e-mail, sobrenome, senha, token, IP ou horário de ninguém. **Única exceção:** a tela de contas mostra o **primeiro nome, a grade e os títulos dos livros** de cada aluno, só para devs (combinar com a escola).
 2. **Grupos com menos de 5 alunos** aparecem como "poucos", sem o número (numa escola pequena, um
    número pequeno identifica a pessoa). Isso é feito no banco, na função `dev_resumo()`.
-3. **Quem pode ver é decidido no servidor.** As funções `dev_resumo()` e `dev_checagens()`
+3. **Quem pode ver é decidido no servidor.** As funções `dev_resumo()`, `dev_checagens()`, `dev_contas()` e `dev_livros_da_conta()`
    recusam (erro 42501) quem não está na tabela `devs`. Quem não fez login nem chega a chamá-las.
 4. A tabela `devs` **não é legível nem alterável pela API**. Só o painel do Supabase (SQL).
 5. Sem rastreadores de terceiros (Google Analytics etc.).
@@ -83,6 +111,8 @@ where user_id = (select id from auth.users where email = 'nome.sobrenome@alunos.
 | O quê | Onde |
 |---|---|
 | Página, estilo e código | `dev.html`, `css/dev.css`, `js/dev.js` |
+| Tela de contas (planilha) | `dev-contas.html`, `css/dev-contas.css`, `js/dev-contas.js` |
+| Banco (`dev_contas()`, `dev_livros_da_conta()`) | `supabase/migrations/20261216000000_dev_contas.sql` |
 | Banco (tabela `devs`, funções, checagens) | `supabase/migrations/20261212000100_aba_de_devs_fase1.sql` |
 | Banco (`sou_dev()`, contas de dev fora das contagens) | `supabase/migrations/20261212000200_dev_atalho_e_contagem.sql` |
 | Botão no site normal | `js/atalho-painel-devs.js` e o bloco `.atalho-painel-devs` em `css/style.css` |

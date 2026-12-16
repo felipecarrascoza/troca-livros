@@ -127,7 +127,8 @@
     });
   }
 
-  // O mesmo para os quadradinhos de números grandes
+  // O mesmo para os quadradinhos de números grandes.
+  // item.acao = { texto, href }: um botão-link ao lado do número (criado uma vez, nunca refeito)
   function atualizarNumeros(caixa, itens) {
     var existentes = {};
     ficar(caixa).forEach(function (d) { existentes[d.dataset.chave] = d; });
@@ -145,6 +146,14 @@
         p.textContent = it.rotulo;
         d.appendChild(s);
         d.appendChild(p);
+        if (it.acao) {
+          var botao = document.createElement("a");
+          botao.className = "dev__botao dev__botao--leve";
+          botao.href = it.acao.href;
+          botao.textContent = it.acao.texto;
+          d.classList.add("dev__numero--acao");
+          d.appendChild(botao);
+        }
         if (jaDesenhou) piscar(d);
       } else {
         var forte = d.firstChild;
@@ -181,7 +190,7 @@
 
   function desenhar(r) {
     atualizarNumeros(porId("numeros-contas"), [
-      { chave: "contas", valor: r.contas, rotulo: "student accounts (devs excluded)" },
+      { chave: "contas", valor: r.contas, rotulo: "student accounts (devs excluded)", acao: { texto: "View accounts", href: "dev-contas.html" } },
       { chave: "completos", valor: r.perfis_completos, rotulo: "with a complete profile" },
       { chave: "so-conta", valor: r.contas - r.perfis_completos, rotulo: "only created the account" }
     ]);
