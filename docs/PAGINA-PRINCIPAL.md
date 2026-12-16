@@ -70,10 +70,22 @@ oferta (Swap, Donate ou Either), a observação e "Not available" se o exemplar 
 - **Filtro:** a consulta filtra por `dono_id`. O banco deixa quem está logado *ver* todos os exemplares (para a busca
   que virá), então o filtro da tela é o que mostra só os da própria pessoa.
 - **Segurança:** título, autor e observação vêm do banco e são mostrados como texto simples (`textContent`), nunca como HTML.
-- **Arquivos:** `meus-livros.html`, `js/meus-livros.js`, `css/meus-livros.css` (reaproveita `css/livro.css`).
+- **Edit (cada cartão):** abre uma janela com a **oferta** (Swap, Donate, Either), a caixa **Available** (desmarcada =
+  "Not available" no cartão, e ninguém deveria poder pedir o livro) e a **observação** (até 200 caracteres, com contador;
+  só espaços vira vazio). Se nada mudou, só fecha, sem chamar o banco. Título, autor e capa **não** são editados aqui:
+  são do catálogo, compartilhado por todos.
+- **Remove (cada cartão):** pergunta "Remove this book?" (o foco começa em **Keep it**). Só o **exemplar** da pessoa é
+  apagado; o livro continua no catálogo. O cartão sai com uma animação curta, o título mostra o novo total e, se não
+  sobrar nenhum, aparece a tela "You haven't added any books yet".
+- **Salvar e remover filtram pelo dono** e pedem a linha de volta (`.select`): no Supabase, um `update`/`delete` que não
+  acha a linha **não dá erro**, então "0 linhas" é tratado como falha e a janela mostra "We couldn't save/remove...".
+  O banco (RLS) já só deixava o dono mexer no próprio exemplar; testamos que outra conta recebe 0 linhas.
+- **Teclado e animação:** Esc e clique no fundo fecham (não enquanto grava); o foco fica preso na janela e volta ao botão
+  de origem (ou ao próximo cartão, depois de remover). Quem ligou "reduzir movimento" não vê animação.
+- **Arquivos:** `meus-livros.html`, `js/meus-livros.js`, `css/meus-livros.css` (reaproveita `css/livro.css`, inclusive o `.dialogo`).
 
 ## Limites
 - "Search books" ainda é só um aviso "Soon": **a busca não existe**.
-- "My books" já existe (veja abaixo), mas só **mostra** os livros: ainda não dá para editar nem remover um exemplar por ela.
+- Em "My books" dá para **editar a oferta, a observação e a disponibilidade** e **remover** um exemplar, mas ainda não dá para trocar o livro (título, autor, ISBN): para isso, remova e cadastre de novo.
 - O logo é um espaço reservado.
 - A transição entre páginas não existe no Firefox (usa só a entrada suave).

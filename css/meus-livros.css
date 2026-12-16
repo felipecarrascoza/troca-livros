@@ -131,6 +131,115 @@
   overflow-wrap: anywhere;
 }
 
+/* ---------- Editar e remover ---------- */
+.meu-livro__acoes {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.meu-livro__botao {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--branco);
+  color: var(--verde-azul-700);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.meu-livro__botao:hover {
+  border-color: var(--verde-azul-600);
+  background: var(--verde-azul-50);
+}
+
+.meu-livro__botao--remover {
+  color: var(--erro);
+}
+
+.meu-livro__botao--remover:hover {
+  border-color: var(--erro);
+  background: #fdf0ee;
+}
+
+/* o cartão salvo brilha um instante; o removido encolhe e some */
+.meu-livro.is-salvo {
+  animation: meu-livro-salvo 1.4s ease;
+}
+
+.meu-livro.is-removendo {
+  animation: meu-livro-sai 0.25s ease-in both;
+  pointer-events: none;
+}
+
+@keyframes meu-livro-salvo {
+  0%, 35% { box-shadow: 0 0 0 3px var(--verde-azul-600); background: var(--verde-azul-50); }
+  100% { box-shadow: none; background: var(--branco); }
+}
+
+@keyframes meu-livro-sai {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.94); }
+}
+
+/* janela de editar */
+.dialogo--editar {
+  width: min(94vw, 480px);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.dialogo__livro {
+  margin: -2px 0 14px;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.dialogo--editar .field { margin-bottom: 14px; }
+.dialogo--editar fieldset.field { border: 0; padding: 0; margin-left: 0; margin-right: 0; min-width: 0; }
+.dialogo--editar .dialogo__disponivel { margin-bottom: 14px; }
+
+.dialogo--editar textarea {
+  width: 100%;
+  font: inherit;
+  resize: vertical;
+}
+
+.dialogo__contagem {
+  margin: 4px 0 0;
+  text-align: right;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.dialogo--editar .field__error:empty,
+#remover-erro:empty { display: none; }
+
+.dialogo--editar .dialogo__botoes { margin-top: 6px; }
+
+.dialogo__remover {
+  border: 0;
+  background: var(--erro);
+  color: var(--branco);
+}
+
+.dialogo__botoes button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meu-livro.is-salvo,
+  .meu-livro.is-removendo { animation: none; }
+}
+
 @media (max-width: 700px) {
   .meus-cab { align-items: stretch; }
   .meus-cab__botao { width: 100%; }

@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612161721">
-  <link rel="stylesheet" href="css/auth.css?v=202612161721">
-  <link rel="stylesheet" href="css/shell.css?v=202612161721">
-  <link rel="stylesheet" href="css/livro.css?v=202612161721">
-  <link rel="stylesheet" href="css/meus-livros.css?v=202612161721">
-  <link rel="stylesheet" href="css/motion.css?v=202612161721">
+  <link rel="stylesheet" href="css/style.css?v=202612162221">
+  <link rel="stylesheet" href="css/auth.css?v=202612162221">
+  <link rel="stylesheet" href="css/shell.css?v=202612162221">
+  <link rel="stylesheet" href="css/livro.css?v=202612162221">
+  <link rel="stylesheet" href="css/meus-livros.css?v=202612162221">
+  <link rel="stylesheet" href="css/motion.css?v=202612162221">
 </head>
 <body class="app-page" data-page="meus-livros">
 
@@ -52,9 +52,58 @@
     </section>
   </main>
 
+  <!-- Editar a oferta, a observação e a disponibilidade de um exemplar (aberto por js/meus-livros.js) -->
+  <dialog class="dialogo dialogo--editar" id="dialogo-editar" aria-labelledby="editar-titulo">
+    <form id="form-editar" novalidate>
+      <h2 id="editar-titulo">Edit your book</h2>
+      <p class="dialogo__livro" id="editar-livro"></p>
+
+      <fieldset class="field">
+        <legend>What do you want to do with it?</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="oferta" value="troca"><span>Swap</span></label>
+          <label class="choice"><input type="radio" name="oferta" value="doacao"><span>Donate</span></label>
+          <label class="choice"><input type="radio" name="oferta" value="ambos"><span>Either</span></label>
+        </div>
+      </fieldset>
+
+      <label class="compromisso dialogo__disponivel" for="editar-disponivel">
+        <input type="checkbox" id="editar-disponivel">
+        <span><strong>Available.</strong> Other students can ask for this book. Untick it while you can't give it away.</span>
+      </label>
+
+      <div class="field">
+        <label for="editar-obs">Note (optional)</label>
+        <textarea id="editar-obs" maxlength="200" rows="3" aria-describedby="editar-contagem editar-erro"
+                  placeholder="E.g.: some pencil underlining on the last pages"></textarea>
+        <p class="dialogo__contagem" id="editar-contagem" aria-live="off">0 / 200</p>
+      </div>
+
+      <p class="field__error" id="editar-erro" role="alert"></p>
+
+      <div class="dialogo__botoes">
+        <button type="button" class="dialogo__alterar" id="editar-cancelar">Cancel</button>
+        <button type="submit" class="dialogo__manter" id="editar-salvar">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirmação antes de remover um exemplar (aberto por js/meus-livros.js) -->
+  <dialog class="dialogo" id="dialogo-remover" aria-labelledby="remover-titulo" aria-describedby="remover-texto">
+    <form id="form-remover" novalidate>
+      <h2 id="remover-titulo">Remove this book?</h2>
+      <p id="remover-texto"></p>
+      <p class="field__error" id="remover-erro" role="alert"></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="dialogo__manter" id="remover-manter" autofocus>Keep it</button>
+        <button type="submit" class="dialogo__remover" id="remover-confirmar">Remove</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612161721"></script>
-  <script src="js/shell.js?v=202612161721"></script>
-  <script src="js/meus-livros.js?v=202612161721"></script>
+  <script src="js/supabase-config.js?v=202612162221"></script>
+  <script src="js/shell.js?v=202612162221"></script>
+  <script src="js/meus-livros.js?v=202612162221"></script>
 </body>
 </html>
