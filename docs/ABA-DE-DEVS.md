@@ -12,6 +12,22 @@ O painel tem **4 abas no topo** (Servidor, Checagens, Contas, Livros). A aba abe
 rodam sozinhas quando o painel abre, e uma **bolinha vermelha com "!"** aparece na aba Checagens se
 alguma falhar. Dá para trocar de aba com as setas do teclado.
 
+### Atualização automática dos números
+Não há mais botão "Refresh numbers". Com o painel aberto, **a cada 30 segundos** o site pergunta ao banco os
+números de novo (`dev_resumo()`), e a tela é tratada assim:
+- **Nada mudou:** a tela **não é tocada**. Só a linha pequena "Last check: hora" no fim avança.
+- **Algo mudou:** só o número que mudou é trocado, **no mesmo lugar** (sem apagar e redesenhar, sem voltar para
+  "Loading..."), e a linha ou o quadrado **pisca de leve** em verde-claro por ~1,6 s. Grupos novos entram, os que sumiram saem.
+- **Tempos do servidor** (aba Servidor) mudam um pouco a cada medida, então trocam **em silêncio**, sem piscar;
+  só um problema de verdade (login fora do ar, biblioteca sem carregar) pisca.
+- **Falha de rede:** o painel continua com os números antigos e a linha de baixo diz "Couldn't update just now. Still showing
+  the numbers from ..." e tenta de novo em 30 s. Não aparece erro grande.
+- **Aba do navegador escondida:** não consulta (não gasta chamadas); ao voltar, atualiza na hora se já passou 30 s.
+- **Perdeu o acesso de dev:** mostra "Restricted access" e para de consultar.
+- **Quem usa "reduzir movimento"** no aparelho não vê o pisca (os números trocam igual).
+- **As checagens automáticas (aba Checagens) não rodam a cada 30 s:** rodam ao abrir o painel e pelo botão "Run checks again".
+- O intervalo (`INTERVALO_MS`) e a lógica ficam no início de `js/dev.js`; o pisca (`.dev__mudou`) em `css/dev.css`.
+
 - **Servidor:** se o login responde e quanto o banco demora. Links para os logs e alertas do Supabase.
 - **Checagens automáticas (9):** o servidor testa as próprias regras (RLS ligada, ninguém sem login
   acessa tabela, e-mail de aluno aceito, e-mail de professor/gmail/sem sobrenome recusados,

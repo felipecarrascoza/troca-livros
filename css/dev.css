@@ -194,6 +194,37 @@
   cursor: wait;
 }
 
+/* Quando um número muda sozinho (atualização a cada 30 segundos), a linha pisca de leve */
+@keyframes dev-mudou {
+  from { background-color: var(--verde-azul-100); }
+  to { background-color: transparent; }
+}
+
+.dev__lista li.dev__mudou,
+.dev__numero.dev__mudou {
+  animation: dev-mudou 1.6s ease-out;
+}
+
+.dev__lista li.dev__mudou {
+  border-radius: 6px;
+}
+
+.dev__numero.dev__mudou {
+  animation-name: dev-mudou-numero;
+}
+
+@keyframes dev-mudou-numero {
+  from { background-color: var(--verde-azul-100); }
+  to { background-color: var(--verde-azul-50); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dev__lista li.dev__mudou,
+  .dev__numero.dev__mudou {
+    animation: none;
+  }
+}
+
 .dev__botao--leve {
   background: var(--branco);
   color: var(--verde-azul-700);

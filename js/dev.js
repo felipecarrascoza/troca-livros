@@ -70,27 +70,95 @@
 
   function limpar(el) { while (el.firstChild) el.removeChild(el.firstChild); }
 
-  function linha(lista, rotulo, valor) {
-    var li = document.createElement("li");
-    var a = document.createElement("span");
-    var b = document.createElement("strong");
-    a.textContent = rotulo;
-    b.textContent = valor;
-    li.appendChild(a);
-    li.appendChild(b);
-    lista.appendChild(li);
+  /* ---------- Atualização automática (a cada 30 segundos) ----------
+     Os números NÃO são apagados e redesenhados: cada linha é reaproveitada e
+     só o texto que mudou é trocado, com um pisca suave. Se nada mudou, a
+     tela não é tocada (só a linha "Last check" avisa que o site conferiu). */
+  var INTERVALO_MS = 30000;
+  var jaDesenhou = false;      // depois do primeiro desenho, o que mudar pisca
+  var ultimaAssinatura = "";   // os números da última vez (sem a hora), para ver se mudou algo
+  var emAndamento = false;     // evita duas consultas ao mesmo tempo
+  var temporizador = null;
+  var ultimaChecagem = 0;
+  var ultimaHoraOk = "";
+
+  function piscar(el) {
+    el.classList.remove("dev__mudou");
+    void el.offsetWidth; // reinicia a animação se já estava piscando
+    el.classList.add("dev__mudou");
   }
 
-  function numero(caixa, valor, rotulo) {
-    var d = document.createElement("div");
-    d.className = "dev__numero";
-    var s = document.createElement("strong");
-    var p = document.createElement("span");
-    s.textContent = String(valor);
-    p.textContent = rotulo;
-    d.appendChild(s);
-    d.appendChild(p);
-    caixa.appendChild(d);
+  function ficar(lista) { return Array.prototype.slice.call(lista.children); }
+
+  // Deixa a lista igual a "itens" mexendo o mínimo: reaproveita as linhas que já existem
+  // (pela chave), troca só o texto que mudou, acrescenta as novas e tira as que sumiram.
+  // item: { chave, rotulo, valor, silencioso }  (silencioso = muda sem piscar)
+  function atualizarLinhas(ul, itens) {
+    var existentes = {};
+    ficar(ul).forEach(function (li) { existentes[li.dataset.chave] = li; });
+    var mantidas = {};
+    itens.forEach(function (it, i) {
+      var valor = String(it.valor);
+      var li = existentes[it.chave];
+      if (!li) {
+        li = document.createElement("li");
+        li.dataset.chave = it.chave;
+        var a = document.createElement("span");
+        var b = document.createElement("strong");
+        a.textContent = it.rotulo;
+        b.textContent = valor;
+        li.appendChild(a);
+        li.appendChild(b);
+        if (jaDesenhou && !it.silencioso) piscar(li);
+      } else {
+        var rotulo = li.firstChild;
+        var forte = li.lastChild;
+        if (rotulo.textContent !== it.rotulo) rotulo.textContent = it.rotulo;
+        if (forte.textContent !== valor) {
+          forte.textContent = valor;
+          if (!it.silencioso) piscar(li);
+        }
+      }
+      mantidas[it.chave] = true;
+      if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
+    });
+    ficar(ul).forEach(function (li) {
+      if (!mantidas[li.dataset.chave]) ul.removeChild(li);
+    });
+  }
+
+  // O mesmo para os quadradinhos de números grandes
+  function atualizarNumeros(caixa, itens) {
+    var existentes = {};
+    ficar(caixa).forEach(function (d) { existentes[d.dataset.chave] = d; });
+    var mantidas = {};
+    itens.forEach(function (it, i) {
+      var valor = String(it.valor);
+      var d = existentes[it.chave];
+      if (!d) {
+        d = document.createElement("div");
+        d.className = "dev__numero";
+        d.dataset.chave = it.chave;
+        var s = document.createElement("strong");
+        var p = document.createElement("span");
+        s.textContent = valor;
+        p.textContent = it.rotulo;
+        d.appendChild(s);
+        d.appendChild(p);
+        if (jaDesenhou) piscar(d);
+      } else {
+        var forte = d.firstChild;
+        if (forte.textContent !== valor) {
+          forte.textContent = valor;
+          piscar(d);
+        }
+      }
+      mantidas[it.chave] = true;
+      if (caixa.children[i] !== d) caixa.insertBefore(d, caixa.children[i] || null);
+    });
+    ficar(caixa).forEach(function (d) {
+      if (!mantidas[d.dataset.chave]) caixa.removeChild(d);
+    });
   }
 
   function dataCurta(iso) {
@@ -100,34 +168,35 @@
 
   // Grupo com menos de 5 pessoas vem sem número ("poucos")
   function grupos(idLista, itens, vazio) {
-    var ul = porId(idLista);
-    limpar(ul);
+    var lista = [];
     if (!itens || !itens.length) {
-      linha(ul, vazio || "No data yet", "—");
-      return;
+      lista.push({ chave: "__vazio", rotulo: vazio || "No data yet", valor: "—" });
+    } else {
+      itens.forEach(function (g) {
+        lista.push({ chave: g.grupo, rotulo: g.grupo, valor: g.poucos ? "few (fewer than 5)" : g.total });
+      });
     }
-    itens.forEach(function (g) {
-      linha(ul, g.grupo, g.poucos ? "few (fewer than 5)" : g.total);
-    });
+    atualizarLinhas(porId(idLista), lista);
   }
 
   function desenhar(r) {
-    var contas = porId("numeros-contas");
-    limpar(contas);
-    numero(contas, r.contas, "student accounts (devs excluded)");
-    numero(contas, r.perfis_completos, "with a complete profile");
-    numero(contas, r.contas - r.perfis_completos, "only created the account");
+    atualizarNumeros(porId("numeros-contas"), [
+      { chave: "contas", valor: r.contas, rotulo: "student accounts (devs excluded)" },
+      { chave: "completos", valor: r.perfis_completos, rotulo: "with a complete profile" },
+      { chave: "so-conta", valor: r.contas - r.perfis_completos, rotulo: "only created the account" }
+    ]);
 
-    var dias = porId("lista-dias");
-    limpar(dias);
+    var dias = [];
     if (r.cadastros_por_dia && r.cadastros_por_dia.length) {
       r.cadastros_por_dia.forEach(function (d) {
-        linha(dias, new Date(d.dia + "T12:00:00").toLocaleDateString("en-US"), d.total);
+        var dia = new Date(d.dia + "T12:00:00").toLocaleDateString("en-US");
+        dias.push({ chave: "dia-" + d.dia, rotulo: dia, valor: d.total });
       });
     } else {
-      linha(dias, "No sign-ups in the last 14 days", "—");
+      dias.push({ chave: "__vazio", rotulo: "No sign-ups in the last 14 days", valor: "—" });
     }
-    if (r.ultimo_cadastro_em) linha(dias, "Last sign-up", dataCurta(r.ultimo_cadastro_em));
+    if (r.ultimo_cadastro_em) dias.push({ chave: "__ultimo", rotulo: "Last sign-up", valor: dataCurta(r.ultimo_cadastro_em) });
+    atualizarLinhas(porId("lista-dias"), dias);
 
     grupos("lista-ano", r.por_ano);
     // os valores guardados no banco continuam em português; aqui só o texto da tela muda
@@ -139,11 +208,11 @@
     grupos("lista-programa", renomear(r.por_programa, { Internacional: "International", Brasileiro: "Brazilian" }));
     grupos("lista-periodo", renomear(r.por_periodo, { Diurno: "Daytime", Integral: "Full-time" }));
 
-    var livros = porId("numeros-livros");
-    limpar(livros);
-    numero(livros, r.livros, "books in the catalog");
-    numero(livros, r.exemplares, "copies");
-    numero(livros, r.exemplares_disponiveis, "available");
+    atualizarNumeros(porId("numeros-livros"), [
+      { chave: "livros", valor: r.livros, rotulo: "books in the catalog" },
+      { chave: "exemplares", valor: r.exemplares, rotulo: "copies" },
+      { chave: "disponiveis", valor: r.exemplares_disponiveis, rotulo: "available" }
+    ]);
     grupos("lista-fonte", r.livros_por_fonte, "No books yet");
     var nomesOferta = { troca: "Swap", doacao: "Donate", ambos: "Either" };
     grupos("lista-oferta", (r.exemplares_por_oferta || []).map(function (g) {
@@ -153,33 +222,99 @@
     porId("gerado-em").textContent = "Numbers generated at " + dataCurta(r.gerado_em) + ".";
   }
 
-  // Mede se o servidor de login responde e quanto demora
+  // Mede se o servidor de login responde e quanto demora.
+  // Os tempos mudam um pouco a cada medida, então trocam em silêncio (sem piscar);
+  // só um problema de verdade pisca.
   async function medirServidor(msResumo) {
-    var ul = porId("lista-servidor");
-    limpar(ul);
     var inicio = performance.now();
+    var auth;
+    var problema = false;
     try {
       var resp = await fetch(cfg.url + "/auth/v1/health", { headers: { apikey: cfg.chavePublica } });
-      linha(ul, "Login (Auth)", resp.ok ? "responding, " + Math.round(performance.now() - inicio) + " ms" : "PROBLEM (code " + resp.status + ")");
+      problema = !resp.ok;
+      auth = resp.ok ? "responding, " + Math.round(performance.now() - inicio) + " ms" : "PROBLEM (code " + resp.status + ")";
     } catch (e) {
-      linha(ul, "Login (Auth)", "NOT RESPONDING");
+      problema = true;
+      auth = "NOT RESPONDING";
     }
-    linha(ul, "Database (summary)", msResumo + " ms");
-    linha(ul, "Supabase library", window.supabase && window.supabase.createClient ? "loaded" : "DID NOT LOAD");
+    var biblioteca = window.supabase && window.supabase.createClient;
+    atualizarLinhas(porId("lista-servidor"), [
+      { chave: "auth", rotulo: "Login (Auth)", valor: auth, silencioso: !problema },
+      { chave: "banco", rotulo: "Database (summary)", valor: msResumo + " ms", silencioso: true },
+      { chave: "biblioteca", rotulo: "Supabase library", valor: biblioteca ? "loaded" : "DID NOT LOAD", silencioso: !!biblioteca }
+    ]);
   }
 
-  async function carregar() {
-    var inicio = performance.now();
-    var resposta = await cliente.rpc("dev_resumo");
-    var ms = Math.round(performance.now() - inicio);
-    if (resposta.error) {
-      if (resposta.error.code === "42501") return mostrarSo("sem-acesso");
-      return erroGeral("Couldn't load the numbers (" + (resposta.error.code || "error") + "). If the project sat idle for days, it may be paused on Supabase.");
+  function dizerVerificacao(deuCerto) {
+    var el = porId("verificado-em");
+    var agora = new Date().toLocaleTimeString("en-US");
+    if (deuCerto) {
+      ultimaHoraOk = agora;
+      el.textContent = "Updates by itself every 30 seconds. Last check: " + agora + ".";
+    } else {
+      el.textContent = "Couldn't update just now. Still showing the numbers from " + ultimaHoraOk + ". Trying again in 30 seconds.";
     }
-    desenhar(resposta.data);
-    mostrarSo("painel");
-    medirServidor(ms);
-    rodarChecagens(); // roda sozinha, para a bolinha vermelha avisar se algo falhar
+  }
+
+  // primeira = true: a abertura do painel (mostra "Loading...", erros grandes e roda as checagens).
+  // primeira = false: a atualização automática (nunca esconde o painel nem apaga os números).
+  async function carregar(primeira) {
+    if (emAndamento) return;
+    emAndamento = true;
+    ultimaChecagem = Date.now();
+    try {
+      var inicio = performance.now();
+      var resposta = await cliente.rpc("dev_resumo");
+      var ms = Math.round(performance.now() - inicio);
+      if (resposta.error) {
+        if (resposta.error.code === "42501") {
+          pararTemporizador();
+          return mostrarSo("sem-acesso");
+        }
+        if (primeira) {
+          return erroGeral("Couldn't load the numbers (" + (resposta.error.code || "error") + "). If the project sat idle for days, it may be paused on Supabase.");
+        }
+        dizerVerificacao(false);
+        return;
+      }
+      // só mexe na tela se algum número mudou (a hora de geração não conta)
+      var assinatura = JSON.stringify(Object.assign({}, resposta.data, { gerado_em: null }));
+      if (assinatura !== ultimaAssinatura) {
+        desenhar(resposta.data);
+        ultimaAssinatura = assinatura;
+      }
+      var abrindo = !jaDesenhou;
+      jaDesenhou = true;
+      if (abrindo) mostrarSo("painel");
+      dizerVerificacao(true);
+      medirServidor(ms);
+      if (primeira) {
+        rodarChecagens(); // roda sozinha, para a bolinha vermelha avisar se algo falhar
+        iniciarTemporizador();
+      }
+    } catch (e) {
+      if (primeira) throw e;
+      dizerVerificacao(false);
+    } finally {
+      emAndamento = false;
+    }
+  }
+
+  function pararTemporizador() {
+    if (temporizador) clearInterval(temporizador);
+    temporizador = null;
+  }
+
+  // A cada 30 segundos, só com a página à vista (aba escondida não gasta consulta).
+  // Ao voltar para a aba, atualiza na hora se já passou o tempo.
+  function iniciarTemporizador() {
+    if (temporizador) return;
+    temporizador = setInterval(function () {
+      if (!document.hidden) carregar(false);
+    }, INTERVALO_MS);
+    document.addEventListener("visibilitychange", function () {
+      if (temporizador && !document.hidden && Date.now() - ultimaChecagem >= INTERVALO_MS) carregar(false);
+    });
   }
 
   async function rodarChecagens() {
@@ -226,15 +361,11 @@
     if (!cliente) return erroGeral("Couldn't load the server library. Reload the page.");
     var sessao = (await cliente.auth.getSession()).data.session;
     if (!sessao) return mostrarSo("precisa-login");
-    await carregar();
+    await carregar(true);
   }
 
   iniciarAbas();
   porId("rodar-checagens").addEventListener("click", rodarChecagens);
-  porId("atualizar").addEventListener("click", function () {
-    mostrarSo("carregando");
-    carregar();
-  });
 
   iniciar().catch(function () {
     erroGeral("Something went wrong while loading. Please try again in a moment.");
