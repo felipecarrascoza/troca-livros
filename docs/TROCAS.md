@@ -2,7 +2,7 @@
 
 ## Como funciona
 
-1. Uma pessoa (o **solicitante**) pede um livro e marca quais livros dela aceita oferecer em troca (`pedir_troca`).
+1. Uma pessoa (o **solicitante**) pede um livro. **Todos** os livros dela que estão disponíveis para troca são oferecidos automaticamente (`pedir_troca`), sem escolher.
 2. Todos os donos disponíveis desse livro (com oferta "troca" ou "ambos") recebem um **convite** e um aviso. Um convite por dono.
 3. Cada dono vê o solicitante (só o **primeiro nome**) e os livros que ele oferece (`meus_convites`). Pode **recusar** ou **aceitar escolhendo um dos livros** (`responder_convite`).
 4. O **primeiro a aceitar** fecha o pedido: os outros convites viram "encerrado", nasce a **troca** e os dois exemplares ficam indisponíveis.
@@ -22,7 +22,7 @@
 | Função | O que faz |
 |---|---|
 | `donos_do_livro(isbn)` | quantas pessoas (além de mim) têm o livro para troca |
-| `pedir_troca(isbn, exemplares[])` | cria o pedido e os convites; se já existe um pedido aberto, devolve o mesmo |
+| `pedir_troca(isbn)` | cria o pedido e os convites e **monta sozinha a lista de livros oferecidos**: todos os exemplares do solicitante que estão disponíveis e com oferta "Swap" ou "Either" (doação pura, indisponíveis e o próprio livro pedido ficam de fora; sem limite de quantidade). Sem nenhum: erro `sem-livros-para-oferecer`. Se já existe um pedido aberto, devolve o mesmo |
 | `responder_convite(convite, aceitar, exemplar_escolhido)` | recusa, ou aceita e abre a troca |
 | `cancelar_pedido(pedido)` | o solicitante cancela; convites pendentes se encerram |
 | `enviar_mensagem(troca, texto)` / `mensagens_da_troca(troca)` | chat (500 caracteres, 30 por minuto) |
@@ -53,7 +53,7 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
 
 ## Telas da fase 2 (pedir e responder)
 
-- **Pedir:** na home, ao abrir os detalhes de um livro, o botão **Request a swap** abre uma janela com os seus livros disponíveis para troca (oferta "Swap" ou "Either"). Você marca de 1 a 10 e envia (`pedir_troca`). Se você não tem nenhum livro assim, a janela diz para cadastrar um antes. Pedir o mesmo livro de novo reaproveita o pedido aberto. Erros conhecidos (sem donos, limite de 5 pedidos abertos, oferta inválida) viram mensagens em inglês.
+- **Pedir:** na home, ao abrir os detalhes de um livro, o botão **Request a swap** abre uma janela que **mostra** (sem caixas de marcar) todos os seus livros disponíveis para troca (oferta "Swap" ou "Either"): "These 12 books will be offered in exchange". É só clicar em **Send request** (`pedir_troca`). Se você não tem nenhum livro assim, a janela diz para cadastrar um antes. A lista é a do **momento do pedido**: livros cadastrados depois não entram nesse pedido, e um livro que ficar indisponível some da lista de quem recebe. Pedir o mesmo livro de novo reaproveita o pedido aberto. Erros conhecidos (sem donos, limite de 5 pedidos abertos, oferta inválida) viram mensagens em inglês.
 - **Aba Requests** (`pedidos.html`, `js/pedidos.js`, `css/pedidos.css`), na aba lateral:
   - **Received:** convites para você (`meus_convites`). Você vê o primeiro nome de quem pediu e só os livros que a pessoa marcou. Escolha um e clique **Accept**, ou **Decline**. Convites já respondidos ou encerrados aparecem sem botões.
   - **Sent:** seus pedidos (`meus_pedidos`), com quantas pessoas receberam, quantas ainda não responderam e quantas recusaram. **Cancel request** encerra todos os convites pendentes. Quando alguém aceita, o pedido aparece como **Accepted**.

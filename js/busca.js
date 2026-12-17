@@ -455,7 +455,7 @@
   var MENSAGENS_DE_ERRO = {
     "sem-donos": "No one has this book available for a swap right now.",
     "limite-de-pedidos": "You already have 5 open requests. Cancel one or wait for an answer first.",
-    "oferta-invalida": "One of the books you picked can't be offered. Pick again.",
+    "sem-livros-para-oferecer": "You need at least one available book marked for swap before you can ask for one. Add a book first.",
     "perfil-incompleto": "Finish your profile before asking for a swap.",
     "livro-nao-encontrado": "This book is no longer in the catalog.",
     "sem-login": "Please log in again."
@@ -494,9 +494,10 @@
   dialogoPedir.addEventListener("click", function (e) { if (e.target === dialogoPedir && !enviando) fecharPedir(); });
   porId("pedir-cancelar").addEventListener("click", function () { if (!enviando) fecharPedir(); });
 
+  // quantos livros serão oferecidos (a prévia da janela); o botão só ativa com pelo menos 1
+  var totalOferecido = 0;
   function atualizarBotaoEnviar() {
-    var marcados = listaPedir.querySelectorAll("input:checked").length;
-    botaoEnviar.disabled = enviando || marcados === 0;
+    botaoEnviar.disabled = enviando || totalOferecido === 0;
   }
 
   async function abrirPedir() {
@@ -504,25 +505,26 @@
     var item = itemAberto;
     erroPedir.textContent = "";
     listaPedir.hidden = true;
-    var antigos = listaPedir.querySelectorAll(".pedir__opcao");
+    var antigos = listaPedir.querySelectorAll(".pedir__item");
     for (var i = 0; i < antigos.length; i++) antigos[i].remove();
+    totalOferecido = 0;
     var vazio = porId("pedir-vazio");
     vazio.hidden = true;
     botaoEnviar.disabled = true;
     porId("pedir-carregando").hidden = false;
-    porId("pedir-texto").textContent = "You are asking for \u201c" + (item.titulo || "this book") + "\u201d. Everyone who has it will see the books you pick and can accept one of them.";
+    porId("pedir-texto").textContent = "You are asking for \u201c" + (item.titulo || "this book") + "\u201d. Everyone who has it will see all your books that are available for swap and can accept one of them.";
     dialogoPedir.showModal();
     porId("pedir-cancelar").focus();
 
     try {
       var conta = await window.TROCA_PRONTO;
       var r = await window.TROCA_CLIENTE.from("exemplares")
-        .select("id, estado, oferta, livros(titulo, autores)")
+        .select("id, isbn13, estado, oferta, livros(titulo, autores)")
         .eq("dono_id", conta.usuario.id)
         .eq("disponivel", true)
         .in("oferta", ["troca", "ambos"])
-        .order("criado_em", { ascending: false })
-        .limit(50);
+        .neq("isbn13", item.isbn13)
+        .order("criado_em", { ascending: false });
       if (r.error) throw r.error;
       porId("pedir-carregando").hidden = true;
       if (!dialogoPedir.open) return;
@@ -532,21 +534,17 @@
         vazio.textContent = "You need at least one available book marked for swap before you can ask for one. Add a book first.";
         return;
       }
+      totalOferecido = meus.length;
+      porId("pedir-legenda").textContent = meus.length === 1
+        ? "This book will be offered in exchange"
+        : "These " + meus.length + " books will be offered in exchange";
       meus.forEach(function (ex) {
-        var rotulo = el("label", "pedir__opcao");
-        var caixa = document.createElement("input");
-        caixa.type = "checkbox";
-        caixa.value = ex.id;
-        caixa.addEventListener("change", function () {
-          if (listaPedir.querySelectorAll("input:checked").length > 10) caixa.checked = false;
-          atualizarBotaoEnviar();
-        });
+        var item = el("div", "pedir__item");
         var texto = el("span", "pedir__texto");
         texto.appendChild(el("strong", "", (ex.livros && ex.livros.titulo) || "Untitled"));
         if (ex.livros && ex.livros.autores) texto.appendChild(el("small", "", ex.livros.autores));
-        rotulo.appendChild(caixa);
-        rotulo.appendChild(texto);
-        listaPedir.appendChild(rotulo);
+        item.appendChild(texto);
+        listaPedir.appendChild(item);
       });
       listaPedir.hidden = false;
       atualizarBotaoEnviar();
@@ -560,14 +558,13 @@
   formPedir.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (enviando || !itemAberto) return;
-    var ids = Array.prototype.map.call(listaPedir.querySelectorAll("input:checked"), function (c) { return c.value; });
-    if (!ids.length) return;
+    if (!totalOferecido) return;
     enviando = true;
     botaoEnviar.disabled = true;
     botaoEnviar.textContent = "Sending…";
     erroPedir.textContent = "";
     try {
-      var r = await window.TROCA_CLIENTE.rpc("pedir_troca", { p_isbn: itemAberto.isbn13, p_oferecidos: ids });
+      var r = await window.TROCA_CLIENTE.rpc("pedir_troca", { p_isbn: itemAberto.isbn13 });
       if (r.error) throw r.error;
       var res = r.data || {};
       enviando = false;

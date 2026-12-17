@@ -468,21 +468,15 @@
   font-size: 0.92rem;
 }
 
-.pedir__opcao {
+.pedir__item {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid var(--borda);
+  border: 1px solid var(--verde-azul-600);
   border-radius: 12px;
-  background: var(--branco);
-  cursor: pointer;
+  background: var(--verde-azul-50);
 }
-
-.pedir__opcao:hover { border-color: var(--verde-azul-600); }
-.pedir__opcao:has(input:checked) { background: var(--verde-azul-50); border-color: var(--verde-azul-600); }
-.pedir__opcao:has(input:focus-visible) { outline: 3px solid var(--azul-600); outline-offset: 2px; }
-.pedir__opcao input { width: 20px; height: 20px; accent-color: var(--verde-azul-700); flex: none; }
 .pedir__texto { display: flex; flex-direction: column; min-width: 0; }
 .pedir__texto strong { overflow-wrap: anywhere; }
 .pedir__texto small { color: var(--texto-suave); overflow-wrap: anywhere; }
