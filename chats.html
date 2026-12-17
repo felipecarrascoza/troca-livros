@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chats | Book Swap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=202612171720">
+  <link rel="stylesheet" href="css/auth.css?v=202612171720">
+  <link rel="stylesheet" href="css/shell.css?v=202612171720">
+  <link rel="stylesheet" href="css/livro.css?v=202612171720">
+  <link rel="stylesheet" href="css/pedidos.css?v=202612171720">
+  <link rel="stylesheet" href="css/motion.css?v=202612171720">
+</head>
+<body class="app-page" data-page="chats">
+
+  <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
+  <p class="demo-selo" role="note">Demo version</p>
+
+  <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
+  <main class="app-main app-main--largo" id="conteudo">
+    <section class="livro-pagina" aria-labelledby="titulo">
+
+      <header class="pedidos-cab">
+        <h1 id="titulo">Chats</h1>
+        <p class="livro-lead">Your swaps. Open a chat to plan the swap with the other person.</p>
+      </header>
+
+      <p class="pedidos-carregando" id="carregando" role="status">Loading your chats…</p>
+
+      <div class="pedidos-vazio" id="erro" hidden>
+        <p id="erro-texto" role="alert"></p>
+        <button type="button" class="btn-gradient" id="tentar-de-novo">Try again</button>
+      </div>
+
+      <div id="blocos" hidden>
+        <section class="pedidos-bloco" aria-labelledby="titulo-andamento">
+          <h2 id="titulo-andamento">Ongoing <span class="pedidos-conta" id="conta-andamento"></span></h2>
+          <p class="pedidos-vazio-texto" id="vazio-andamento" hidden>No ongoing swaps. When someone accepts your request, or you accept one in <a href="pedidos.html">Requests</a>, the chat shows up here.</p>
+          <ul class="pedidos-lista" id="lista-andamento"></ul>
+        </section>
+
+        <section class="pedidos-bloco" id="bloco-terminadas" aria-labelledby="titulo-terminadas" hidden>
+          <h2 id="titulo-terminadas">Finished</h2>
+          <ul class="pedidos-lista" id="lista-terminadas"></ul>
+        </section>
+      </div>
+
+    </section>
+  </main>
+
+  <script src="js/vendor/supabase-js-2.118.0.js"></script>
+  <script src="js/supabase-config.js?v=202612171720"></script>
+  <script src="js/shell.js?v=202612171720"></script>
+  <script src="js/trocas-comum.js?v=202612171720"></script>
+  <script src="js/chats.js?v=202612171720"></script>
+</body>
+</html>

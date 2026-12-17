@@ -54,7 +54,7 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
 ## Telas da fase 2 (pedir e responder)
 
 - **Pedir:** na home, ao abrir os detalhes de um livro, o botão **Request a swap** abre uma janela que **mostra** (sem caixas de marcar) todos os seus livros disponíveis para troca (oferta "Swap" ou "Either"): "These 12 books will be offered in exchange". É só clicar em **Send request** (`pedir_troca`). Se você não tem nenhum livro assim, a janela diz para cadastrar um antes. A lista é a do **momento do pedido**: livros cadastrados depois não entram nesse pedido, e um livro que ficar indisponível some da lista de quem recebe. Pedir o mesmo livro de novo reaproveita o pedido aberto. Erros conhecidos (sem donos, limite de 5 pedidos abertos, oferta inválida) viram mensagens em inglês.
-- **Aba Requests** (`pedidos.html`, `js/pedidos.js`, `css/pedidos.css`), na aba lateral:
+- **Aba Requests** (`pedidos.html`, `js/pedidos.js`, `css/pedidos.css`), na aba lateral (**mudou:** agora só mostra o que espera ação; veja "Abas Requests e Chats" no fim):
   - **Received:** convites para você (`meus_convites`). Você vê o primeiro nome de quem pediu e só os livros que a pessoa marcou. Escolha um e clique **Accept**, ou **Decline**. Convites já respondidos ou encerrados aparecem sem botões.
   - **Sent:** seus pedidos (`meus_pedidos`), com quantas pessoas receberam, quantas ainda não responderam e quantas recusaram. **Cancel request** encerra todos os convites pendentes. Quando alguém aceita, o pedido aparece como **Accepted**.
 - **Avisos na home e em My books:** pedido recebido, pedido aceito, troca concluída e troca cancelada aparecem com o link **See requests**.
@@ -63,7 +63,7 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
 
 ## Telas da fase 3 (chat e conclusão)
 
-- **Bloco Swaps** na página Requests: lista as suas trocas (em andamento primeiro), com o nome de quem está do outro lado, o que você dá e o que recebe, e o botão **Open chat** (ou **See chat**, se já terminou). Os cartões de convite aceito e de pedido aceito também levam ao chat.
+- **Bloco Swaps** na página Requests (**mudou:** agora é a aba **Chats**, veja "Abas Requests e Chats" no fim): lista as suas trocas (em andamento primeiro), com o nome de quem está do outro lado, o que você dá e o que recebe, e o botão **Open chat** (ou **See chat**, se já terminou). Os cartões de convite aceito e de pedido aceito também levam ao chat.
 - **Chat** (`troca.html?id=...`, `js/troca.js`, `css/troca.css`): só os dois lados da troca entram. Quem não é parte vê "This swap isn't available", e o banco recusa mensagem de estranho.
   - Mensagens só de texto (até 500 caracteres), mostradas como texto simples, nunca como HTML. Enter envia, Shift+Enter quebra a linha.
   - As mensagens novas chegam por consulta a cada 4 segundos enquanto a aba está visível. Não há conexão em tempo real, de propósito, para ficar simples. O estado (concluída ou cancelada pelo outro lado) é conferido a cada 12 segundos.
@@ -91,3 +91,22 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
 - **Testado** no navegador, com 4 contas de teste no banco real (41 de 41): denunciar, Esc, contagens, reabrir depois de recarregar, estranho barrado, motivo e tamanho inválidos, aluno comum recusado nas 4 funções de dev e nas 2 tabelas, página dos devs, leitura da conversa (HTML como texto, quem é o denunciante), resolver e celular de 390 px.
 - **Privacidade:** os devs só leem conversas denunciadas. Vale combinar com a escola quem pode ser dev e o que fazer com uma denúncia.
 - **Ainda não existe:** bloquear uma pessoa, e avisar quem foi denunciado.
+
+
+## Abas Requests e Chats (separadas)
+
+A antiga página Requests tinha tudo junto. Agora são **duas abas** na aba lateral, uma depois da outra:
+
+- **Requests** (`pedidos.html`, `js/pedidos.js`): só o que **espera uma ação**.
+  - **Received:** convites pendentes (escolher um livro e **Accept**, ou **Decline**).
+  - **Sent:** pedidos abertos (**Cancel request**).
+  - **Past requests:** seção **fechada** no fim (abre ao clicar), com o histórico: convites aceitos, recusados ou encerrados e pedidos aceitos ou cancelados, do mais novo para o mais antigo. Some quando está vazia. Os aceitos têm o botão **Go to Chats**.
+  - Ao aceitar um convite, o cartão sai de Received e vai para Past requests; a troca aparece em Chats.
+- **Chats** (`chats.html`, `js/chats.js`): as trocas (`minhas_trocas`).
+  - **Ongoing:** trocas em andamento, com "waiting for … to confirm" e **Open chat**. Sem nenhuma, aparece um texto explicando.
+  - **Finished:** concluídas e canceladas, com **See chat**. Some quando está vazia.
+- **Chat da troca** (`troca.html`): o link de cima virou **"← Back to Chats"** e a aba acesa na lateral é Chats.
+- **Avisos** (`js/avisos.js`): pedido recebido continua com **See requests**; troca aceita, concluída e cancelada agora têm **See chats**; o pedido de confirmação continua com **Open chat**.
+- Peças comuns das duas telas (capa, data, link do chat, ordem) ficam em `js/trocas-comum.js`. Os estilos continuam em `css/pedidos.css`.
+- Nada mudou no banco.
+- **Testado:** só com dados simulados (sem login, fora do navegador de verdade): separação entre pendentes e "Past requests", contadores, telas vazias, links para Chats e títulos com HTML mostrados como texto. **Não testado** ainda no site com contas de verdade: pedir, aceitar e ver a troca aparecer em Chats, e a aparência no celular.

@@ -1,4 +1,4 @@
-/* Tela "Requests" (pedidos.html). Reaproveita .livro-pagina, .capa-grande, .capa-vazia e os botões de livro.css. */
+/* Telas "Requests" (pedidos.html), "Chats" (chats.html) e o chat (troca.html). Reaproveita .livro-pagina, .capa-grande, .capa-vazia e os botões de livro.css. */
 
 .pedidos-cab { margin-bottom: 22px; }
 .pedidos-cab h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; }
@@ -94,7 +94,29 @@
 }
 .pedido__link:hover { background: var(--verde-azul-900); }
 .pedido__link:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 2px; }
-#bloco-trocas[hidden] { display: none; }
+#bloco-terminadas[hidden],
+#bloco-antigos[hidden] { display: none; }
+
+/* "Past requests": seção fechada no fim da tela Requests */
+.pedidos-antigos > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  margin-bottom: 12px;
+}
+.pedidos-antigos > summary::-webkit-details-marker { display: none; }
+.pedidos-antigos > summary::before {
+  content: "\25B8";
+  font-size: 0.95rem;
+  color: var(--texto-suave);
+  transition: transform 0.15s ease;
+}
+.pedidos-antigos[open] > summary::before { transform: rotate(90deg); }
+.pedidos-antigos > summary h2 { margin: 0; color: var(--texto-suave); }
+.pedidos-antigos > summary:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 4px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .pedidos-antigos > summary::before { transition: none; } }
 
 .pedido__botoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 .pedido__botoes button { width: auto; min-width: 120px; }
