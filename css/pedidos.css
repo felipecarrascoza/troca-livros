@@ -105,3 +105,59 @@
   .pedido__botoes { justify-content: stretch; width: 100%; }
   .pedido__botoes button { flex: 1 1 0; }
 }
+
+/* ---------- Sub-abas da página Requests (New · Ongoing · Past requests) ---------- */
+.subabas {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 22px;
+  border-bottom: 2px solid var(--borda);
+  overflow-x: auto;
+}
+.subaba {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  margin: 0 0 -2px;
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  color: var(--texto-suave);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.subaba:hover { color: var(--verde-azul-700); background: var(--verde-azul-50); }
+.subaba[aria-selected="true"] { color: var(--verde-azul-700); border-bottom-color: var(--verde-azul-700); }
+.subaba:focus-visible { outline: 3px solid var(--azul-600); outline-offset: -3px; }
+.subaba__conta {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--verde-azul-700);
+  color: var(--branco);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.subaba__conta:empty,
+.subaba__conta[hidden] { display: none; }
+
+.subaba-painel[hidden] { display: none; }
+.subaba-painel:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 6px; border-radius: 8px; }
+.pedidos-nota { margin-top: 14px; font-size: 0.88rem; color: var(--texto-suave); }
+.pedidos-nota[hidden] { display: none; }
+
+/* Ongoing: o chat abre dentro do cartão, ocupando a largura toda */
+.pedido__chat { grid-column: 1 / -1; min-width: 0; }
+.pedido__chat:empty { display: none; }
+.pedido--aberto { border-color: var(--verde-azul-600); }
+.troca--embutida { max-width: none; margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--borda); }
+.troca--embutida .troca__cab { justify-content: flex-end; }
+.troca--embutida[hidden],
+#chat-guarda[hidden] { display: none; }
+.pedido__botoes .troca__denunciar { width: auto; }

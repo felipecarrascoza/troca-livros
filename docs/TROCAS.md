@@ -91,3 +91,27 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
 - **Testado** no navegador, com 4 contas de teste no banco real (41 de 41): denunciar, Esc, contagens, reabrir depois de recarregar, estranho barrado, motivo e tamanho inválidos, aluno comum recusado nas 4 funções de dev e nas 2 tabelas, página dos devs, leitura da conversa (HTML como texto, quem é o denunciante), resolver e celular de 390 px.
 - **Privacidade:** os devs só leem conversas denunciadas. Vale combinar com a escola quem pode ser dev e o que fazer com uma denúncia.
 - **Ainda não existe:** bloquear uma pessoa, e avisar quem foi denunciado.
+
+
+## Página Requests com 3 sub-abas (New · Ongoing · Past requests)
+
+A aba **Requests** da aba lateral agora tem **3 sub-abas lado a lado**. Clicar numa sub-aba troca tudo o que está abaixo dela (sem recarregar a página). A sub-aba aberta fica no endereço: `pedidos.html#new`, `#ongoing`, `#ongoing/<id da troca>` (abre o chat daquela troca) e `#past`. Setas ←/→, Home e End trocam de sub-aba pelo teclado. O número ao lado de New e Ongoing é quantos itens há em cada uma.
+
+- **New:** convites **recebidos que esperam resposta** (escolher um livro e Accept, ou Decline) e, embaixo, os pedidos que **você enviou** e ainda estão abertos (Cancel request). Ao aceitar, a página vai sozinha para Ongoing com o chat da troca aberto.
+- **Ongoing:** cada troca em andamento é um cartão (livros, "waiting for … to confirm"). **Open chat** abre o chat **dentro do cartão**; só um chat fica aberto por vez (cada chat aberto consulta o banco a cada 4 s). Dentro do chat continuam Swap done, Undo, Cancel swap e Report this chat. Quando a troca termina, depois de 2,5 s o cartão sai de Ongoing e (se foi concluída) aparece em Past requests.
+- **Past requests:** trocas **concluídas**, só com os livros ("You got … / You gave …"), com quem e a data. Sem chat. **Trocas canceladas não aparecem** (nenhum livro foi trocado). Durante **7 dias** depois do fim ainda aparece **Report this chat**, porque o chat só é apagado depois disso.
+- **Chat:** o código continua em `js/troca.js`, agora como `window.TROCA_CHAT` (abrir, fechar, denunciar). O painel do chat e as duas janelas (confirmar, denunciar) estão no `pedidos.html`. O `troca.html` virou só um redirecionamento para `pedidos.html#ongoing/<id>` (para links antigos).
+- **Avisos** (`js/avisos.js`): pedido recebido → `#new`; troca aceita e pedido de confirmação → `#ongoing/<id>` (Open chat); troca concluída → `#past`; troca cancelada → `#ongoing`.
+
+### Banco: migração `supabase/migrations/20261223000000_requests_sub_abas.sql`
+
+**Atenção: escrita, mas AINDA NÃO APLICADA no Supabase.** Precisa ser rodada no SQL Editor (ou pelo conector do Supabase). Sem ela, o site funciona, mas Decline ainda marca "recusado" (a tela esconde do mesmo jeito) e nenhum chat é apagado.
+1. **Decline apaga o convite** (e o aviso "pedido-de-troca" dele) em vez de marcar `recusado`. Um pedido vai para todos os donos: só o convite de quem recusou some. **Se não sobrar nenhum convite pendente, o pedido inteiro é apagado** (sem aviso para quem pediu; ele só some da lista Sent).
+2. **Chat apagado 7 dias depois do fim da troca** (concluída ou cancelada), por `apagar_chats_antigos()`, agendada no `pg_cron` (`apagar-chats-antigos`, todo dia 06:30 UTC). **Trocas com denúncia nunca têm o chat apagado.** A função não pode ser chamada pelo site (só o agendamento).
+3. Coluna nova `trocas.encerrada_em`, preenchida por um gatilho quando a troca sai de "combinando". `minhas_trocas()` devolve também `concluida_em`, `encerrada_em` e `tem_denuncia`.
+4. **Só daqui para frente:** convites já recusados e trocas que terminaram **antes** da migração (sem `encerrada_em`) **não são apagados**. Apagar o que já existe exige um pedido explícito.
+
+### Testado
+- **Telas:** com dados simulados (jsdom, sem login nem navegador de verdade): troca de sub-abas por clique e setas, endereço `#…`, link direto para um chat, chat abrindo dentro do cartão e fechando, enviar mensagem, concluir e o cartão indo para Past, denunciar pela Past, Decline sumindo da New, canceladas fora de Past, texto com HTML mostrado como texto.
+- **Banco:** todas as migrações rodadas num Postgres 16 local (com `auth` e `cron` imitados), com 4 contas de teste: Decline apaga convite e aviso, último Decline apaga o pedido e as ofertas, aceitar/conversar/concluir, `encerrada_em` preenchido, limpeza não apaga antes de 7 dias, apaga depois, não apaga conversa denunciada, e o site não consegue chamar a limpeza.
+- **Não testado:** no Supabase de verdade, no site publicado com contas reais, e a aparência no celular.

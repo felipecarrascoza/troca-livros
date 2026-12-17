@@ -74,9 +74,15 @@
       linha.setAttribute("role", "status");
       linha.appendChild(el("p", "aviso__texto", textoDoAviso(a)));
       if (TIPOS_DE_TROCA.indexOf(a.tipo) !== -1) {
-        var paraChat = a.tipo === "troca-confirmar" && /^[0-9a-f-]{36}$/i.test(a.referencia_id || "");
+        // cada aviso abre a sub-aba certa da página Requests (#new, #ongoing/<troca>, #past)
+        var idOk = /^[0-9a-f-]{36}$/i.test(a.referencia_id || "");
+        var paraChat = (a.tipo === "troca-confirmar" || a.tipo === "troca-aceita") && idOk;
+        var destino = a.tipo === "pedido-de-troca" ? "pedidos.html#new"
+          : paraChat ? "pedidos.html#ongoing/" + encodeURIComponent(a.referencia_id)
+          : a.tipo === "troca-concluida" ? "pedidos.html#past"
+          : "pedidos.html#ongoing";
         var ver = el("a", "aviso__link", paraChat ? "Open chat" : "See requests");
-        ver.href = paraChat ? "troca.html?id=" + encodeURIComponent(a.referencia_id) : "pedidos.html";
+        ver.href = destino;
         linha.appendChild(ver);
       }
       var botao = el("button", "aviso__ok", "Got it");

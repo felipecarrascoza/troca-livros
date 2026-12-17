@@ -7,12 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171715">
-  <link rel="stylesheet" href="css/auth.css?v=202612171715">
-  <link rel="stylesheet" href="css/shell.css?v=202612171715">
-  <link rel="stylesheet" href="css/livro.css?v=202612171715">
-  <link rel="stylesheet" href="css/pedidos.css?v=202612171715">
-  <link rel="stylesheet" href="css/motion.css?v=202612171715">
+  <link rel="stylesheet" href="css/style.css?v=202612171735">
+  <link rel="stylesheet" href="css/auth.css?v=202612171735">
+  <link rel="stylesheet" href="css/shell.css?v=202612171735">
+  <link rel="stylesheet" href="css/livro.css?v=202612171735">
+  <link rel="stylesheet" href="css/pedidos.css?v=202612171735">
+  <link rel="stylesheet" href="css/troca.css?v=202612171735">
+  <link rel="stylesheet" href="css/motion.css?v=202612171735">
 </head>
 <body class="app-page" data-page="pedidos">
 
@@ -25,8 +26,15 @@
 
       <header class="pedidos-cab">
         <h1 id="titulo">Requests</h1>
-        <p class="livro-lead">Swap requests you received and the ones you sent.</p>
+        <p class="livro-lead">New requests, the swaps you are planning, and the ones that are done.</p>
       </header>
+
+      <!-- 3 sub-abas lado a lado. Clicar numa sub-aba troca tudo o que está abaixo dela. A aberta fica no endereço (#new, #ongoing, #past). -->
+      <div class="subabas" role="tablist" aria-label="Requests sections">
+        <button type="button" class="subaba" role="tab" id="aba-new" aria-controls="painel-new" aria-selected="true">New <span class="subaba__conta" id="conta-new"></span></button>
+        <button type="button" class="subaba" role="tab" id="aba-ongoing" aria-controls="painel-ongoing" aria-selected="false" tabindex="-1">Ongoing <span class="subaba__conta" id="conta-ongoing"></span></button>
+        <button type="button" class="subaba" role="tab" id="aba-past" aria-controls="painel-past" aria-selected="false" tabindex="-1">Past requests</button>
+      </div>
 
       <p class="pedidos-carregando" id="carregando" role="status">Loading your requests…</p>
 
@@ -36,30 +44,130 @@
       </div>
 
       <div id="blocos" hidden>
-        <section class="pedidos-bloco" id="bloco-trocas" aria-labelledby="titulo-trocas" hidden>
-          <h2 id="titulo-trocas">Swaps <span class="pedidos-conta" id="conta-trocas"></span></h2>
-          <ul class="pedidos-lista" id="lista-trocas"></ul>
+        <!-- 1) New: convites que esperam resposta e pedidos enviados ainda abertos -->
+        <section class="subaba-painel" role="tabpanel" id="painel-new" aria-labelledby="aba-new" tabindex="0">
+          <section class="pedidos-bloco" aria-labelledby="titulo-recebidos">
+            <h2 id="titulo-recebidos">Received <span class="pedidos-conta" id="conta-recebidos"></span></h2>
+            <p class="pedidos-vazio-texto" id="vazio-recebidos" hidden>No new requests right now.</p>
+            <ul class="pedidos-lista" id="lista-recebidos"></ul>
+          </section>
+          <section class="pedidos-bloco" aria-labelledby="titulo-enviados">
+            <h2 id="titulo-enviados">Sent <span class="pedidos-conta" id="conta-enviados"></span></h2>
+            <p class="pedidos-vazio-texto" id="vazio-enviados" hidden>You have no open requests. Find a book on the <a href="home.html">home page</a>.</p>
+            <ul class="pedidos-lista" id="lista-enviados"></ul>
+          </section>
         </section>
 
-        <section class="pedidos-bloco" aria-labelledby="titulo-recebidos">
-          <h2 id="titulo-recebidos">Received <span class="pedidos-conta" id="conta-recebidos"></span></h2>
-          <p class="pedidos-vazio-texto" id="vazio-recebidos" hidden>Nobody has asked for one of your books yet.</p>
-          <ul class="pedidos-lista" id="lista-recebidos"></ul>
+        <!-- 2) Ongoing: trocas em andamento, cada uma com o chat dentro do cartão -->
+        <section class="subaba-painel" role="tabpanel" id="painel-ongoing" aria-labelledby="aba-ongoing" tabindex="0" hidden>
+          <p class="pedidos-vazio-texto" id="vazio-ongoing" hidden>No ongoing swaps. When a request is accepted, the swap and its chat show up here.</p>
+          <ul class="pedidos-lista" id="lista-ongoing"></ul>
         </section>
 
-        <section class="pedidos-bloco" aria-labelledby="titulo-enviados">
-          <h2 id="titulo-enviados">Sent <span class="pedidos-conta" id="conta-enviados"></span></h2>
-          <p class="pedidos-vazio-texto" id="vazio-enviados" hidden>You haven't asked for any book yet. Find one on the <a href="home.html">home page</a>.</p>
-          <ul class="pedidos-lista" id="lista-enviados"></ul>
+        <!-- 3) Past requests: trocas concluídas, só os livros e a data (o chat é apagado 7 dias depois, menos se for denunciado) -->
+        <section class="subaba-painel" role="tabpanel" id="painel-past" aria-labelledby="aba-past" tabindex="0" hidden>
+          <p class="pedidos-vazio-texto" id="vazio-past" hidden>No finished swaps yet.</p>
+          <ul class="pedidos-lista" id="lista-past"></ul>
+          <p class="pedidos-nota" id="nota-past" hidden>Chats are deleted 7 days after a swap ends, unless someone reported them.</p>
         </section>
+      </div>
+
+      <!-- O painel do chat (js/troca.js) fica guardado aqui e é movido para dentro do cartão aberto em Ongoing -->
+      <div id="chat-guarda" hidden>
+        <div class="troca troca--embutida" id="chat" hidden>
+          <p class="pedidos-carregando" id="chat-carregando" role="status">Loading the chat…</p>
+          <div class="pedidos-vazio" id="chat-erro" hidden>
+            <p id="chat-erro-texto" role="alert"></p>
+            <button type="button" class="btn-gradient" id="chat-tentar">Try again</button>
+          </div>
+          <div id="tela" hidden>
+            <header class="troca__cab">
+              <div class="troca__lado">
+                <span class="troca__estado" id="estado"></span>
+                <button type="button" class="troca__denunciar" id="botao-denunciar">Report this chat</button>
+              </div>
+            </header>
+
+            <div class="troca__pergunta" id="pergunta" hidden>
+              <p id="pergunta-texto"></p>
+              <div class="troca__acoes">
+                <button type="button" class="dialogo__manter" id="pergunta-sim">Yes, it's done</button>
+                <button type="button" class="dialogo__alterar" id="pergunta-nao">Not yet</button>
+              </div>
+            </div>
+            <p class="troca__espera" id="espera" role="status" hidden></p>
+
+            <div class="troca__acoes" id="acoes">
+              <button type="button" class="dialogo__manter" id="botao-concluir">Swap done</button>
+              <button type="button" class="dialogo__alterar" id="botao-desfazer" hidden>Undo</button>
+              <button type="button" class="dialogo__alterar" id="botao-cancelar">Cancel swap</button>
+            </div>
+            <p class="field__error" id="erro-acao" role="alert"></p>
+            <p class="troca__ok" id="denuncia-ok" role="status" hidden>Thanks for telling us. The site team will take a look at this chat.</p>
+
+            <p class="troca__aviso" id="aviso-privacidade">Be kind and keep it about the swap. Don't share personal details, like your address or phone number. If someone reports this chat, the site team can read it.</p>
+
+            <div class="troca__mensagens" id="mensagens" role="log" aria-live="polite" aria-label="Messages" tabindex="0">
+              <p class="troca__vazio" id="sem-mensagens">No messages yet. Say hi and agree on when and where to swap the books.</p>
+            </div>
+
+            <form class="troca__form" id="form-mensagem" novalidate>
+              <label class="troca__rotulo" for="texto">Your message</label>
+              <textarea id="texto" maxlength="500" rows="2" placeholder="Write a message…" autocomplete="off"></textarea>
+              <div class="troca__linha">
+                <span class="troca__contador" id="contador">0 / 500</span>
+                <button type="submit" class="dialogo__manter" id="botao-enviar" disabled>Send</button>
+              </div>
+              <p class="field__error" id="erro-envio" role="alert"></p>
+            </form>
+            <p class="troca__fechada" id="fechada" hidden></p>
+          </div>
+        </div>
       </div>
 
     </section>
   </main>
 
+  <!-- Confirmação antes de concluir ou cancelar a troca -->
+  <dialog class="dialogo" id="dialogo-confirmar" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
+    <form id="form-confirmar" novalidate>
+      <h2 id="confirmar-titulo"></h2>
+      <p id="confirmar-texto"></p>
+      <p class="field__error" id="confirmar-erro" role="alert"></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="dialogo__manter" id="confirmar-voltar" autofocus>Go back</button>
+        <button type="submit" class="dialogo__alterar" id="confirmar-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Denunciar a conversa (js/troca.js) -->
+  <dialog class="dialogo" id="dialogo-denunciar" aria-labelledby="denunciar-titulo" aria-describedby="denunciar-texto">
+    <form id="form-denunciar" novalidate>
+      <h2 id="denunciar-titulo">Report this chat</h2>
+      <p id="denunciar-texto">The site team will be able to read this conversation. Tell us what is wrong.</p>
+      <fieldset class="denunciar__motivos">
+        <legend class="pedir__legenda">What happened?</legend>
+        <label class="pedido__opcao"><input type="radio" name="motivo" value="rude"><span class="pedido__texto"><strong>Rude or disrespectful messages</strong></span></label>
+        <label class="pedido__opcao"><input type="radio" name="motivo" value="pessoal"><span class="pedido__texto"><strong>Asking for personal information</strong></span></label>
+        <label class="pedido__opcao"><input type="radio" name="motivo" value="spam"><span class="pedido__texto"><strong>Spam or something unrelated to the swap</strong></span></label>
+        <label class="pedido__opcao"><input type="radio" name="motivo" value="outro"><span class="pedido__texto"><strong>Something else</strong></span></label>
+      </fieldset>
+      <label class="troca__rotulo" for="denunciar-detalhe">More details (optional)</label>
+      <textarea id="denunciar-detalhe" class="denunciar__detalhe" maxlength="300" rows="3" autocomplete="off"></textarea>
+      <p class="troca__contador" id="denunciar-contador">0 / 300</p>
+      <p class="field__error" id="denunciar-erro" role="alert"></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="dialogo__alterar" id="denunciar-voltar">Go back</button>
+        <button type="submit" class="dialogo__manter" id="denunciar-enviar" disabled>Send report</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171715"></script>
-  <script src="js/shell.js?v=202612171715"></script>
-  <script src="js/pedidos.js?v=202612171715"></script>
+  <script src="js/supabase-config.js?v=202612171735"></script>
+  <script src="js/shell.js?v=202612171735"></script>
+  <script src="js/troca.js?v=202612171735"></script>
+  <script src="js/pedidos.js?v=202612171735"></script>
 </body>
 </html>

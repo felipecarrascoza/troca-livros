@@ -1,5 +1,8 @@
 /* ==========================================================
-   Chat de uma troca (troca.html?id=...). Só os dois lados da troca leem e escrevem.
+   Chat de uma troca, DENTRO do cartão da troca na sub-aba Ongoing da página Requests (pedidos.html).
+   Um chat aberto por vez: o painel #chat (que está no pedidos.html) é movido para dentro do
+   cartão aberto. Expõe window.TROCA_CHAT = { abrir(id, onde, aoMudar), fechar(), denunciar(troca, aoFeito), idAberto() }.
+   Só os dois lados da troca leem e escrevem.
    Tudo passa por funções do banco (minhas_trocas, mensagens_da_troca, enviar_mensagem,
    concluir_troca, cancelar_troca). Textos de pessoas entram como texto simples
    (textContent), nunca como HTML. As mensagens novas chegam por consulta a cada poucos
@@ -37,22 +40,22 @@
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
-  var id = new URLSearchParams(window.location.search).get("id") || "";
-  var carregando = porId("carregando");
-  var caixaErro = porId("erro");
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var id = "";
+  var painel = porId("chat");          // o painel inteiro do chat (fica guardado em #chat-guarda quando fechado)
+  var guarda = porId("chat-guarda");
+  var carregando = porId("chat-carregando");
+  var caixaErro = porId("chat-erro");
   var tela = porId("tela");
+  var aoMudarTroca = null;            // avisa a página quando a troca termina (para mover o cartão para Past requests)
+  var soDenuncia = null;              // denúncia feita pela sub-aba Past requests (sem chat aberto)
 
   function mostrarErro(texto, comTentar) {
     carregando.hidden = true;
     tela.hidden = true;
-    porId("erro-texto").textContent = texto;
-    porId("tentar-de-novo").hidden = !comTentar;
+    porId("chat-erro-texto").textContent = texto;
+    porId("chat-tentar").hidden = !comTentar;
     caixaErro.hidden = false;
-  }
-
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-    mostrarErro("This swap link isn't valid.", false);
-    return;
   }
 
   var troca = null;
@@ -74,10 +77,6 @@
   }
 
   function mostrarTroca() {
-    porId("titulo").textContent = "Swap with " + (troca.outra_pessoa || "someone");
-    var da = (troca.livro_que_eu_dou && troca.livro_que_eu_dou.titulo) || "a book";
-    var recebo = (troca.livro_que_eu_recebo && troca.livro_que_eu_recebo.titulo) || "a book";
-    porId("livros").textContent = "You give \u201c" + da + "\u201d \u00b7 You get \u201c" + recebo + "\u201d";
     var estado = porId("estado");
     estado.textContent = ESTADOS[troca.status] || troca.status;
     estado.className = "troca__estado troca__estado--" + troca.status;
@@ -165,7 +164,7 @@
   function parar() { if (temporizador) { window.clearInterval(temporizador); temporizador = null; } }
   function iniciar() {
     parar();
-    if (!troca || troca.status !== "combinando" || document.hidden) return;
+    if (!id || !troca || troca.status !== "combinando" || document.hidden) return;
     temporizador = window.setInterval(async function () {
       ciclo++;
       try {
@@ -176,7 +175,7 @@
   }
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { parar(); return; }
-    if (troca) { buscarMensagens(false).catch(function () {}); atualizarEstado().catch(function () {}); }
+    if (id && troca && !soDenuncia) { buscarMensagens(false).catch(function () {}); atualizarEstado().catch(function () {}); }
     iniciar();
   });
 
@@ -189,6 +188,7 @@
       if (troca.status !== "combinando") {
         parar();
         await buscarMensagens(false).catch(function () {});
+        avisarFim();
       }
     }
   }
@@ -200,9 +200,16 @@
     if (troca.status !== "combinando") {
       parar();
       await buscarMensagens(false).catch(function () {});
+      avisarFim();
     } else {
       iniciar();
     }
+  }
+
+  // a troca terminou: mostra a mensagem por 2,5 s e avisa a página (o cartão vai para Past requests)
+  function avisarFim() {
+    var cb = aoMudarTroca;
+    if (cb) window.setTimeout(function () { cb(); }, 2500);
   }
 
   /* ---------- enviar ---------- */
@@ -381,9 +388,13 @@
   dialogoDen.addEventListener("cancel", function (e) { e.preventDefault(); if (!enviandoDen) fecharDen(); });
   dialogoDen.addEventListener("click", function (e) { if (e.target === dialogoDen && !enviandoDen) fecharDen(); });
   porId("denunciar-voltar").addEventListener("click", function () { if (!enviandoDen) fecharDen(); });
+  var focoAntesDen = null;
   dialogoDen.addEventListener("close", function () {
+    if (soDenuncia) { soDenuncia = null; id = ""; troca = null; }  // fechou sem enviar
+    if (focoAntesDen && document.body.contains(focoAntesDen) && !focoAntesDen.disabled) { focoAntesDen.focus(); focoAntesDen = null; return; }
+    focoAntesDen = null;
     var b = porId("botao-denunciar");
-    if (!b.disabled) b.focus(); else texto.focus();
+    if (!painel.hidden && !b.disabled) b.focus(); else if (!painel.hidden) texto.focus();
   });
 
   function atualizarDen() {
@@ -393,12 +404,15 @@
   formDen.addEventListener("change", atualizarDen);
   detalheDen.addEventListener("input", atualizarDen);
 
-  porId("botao-denunciar").addEventListener("click", function () {
-    if (dialogoDen.open || !troca || troca.denunciei) return;
+  function abrirDen() {
     formDen.reset();
     porId("denunciar-erro").textContent = "";
     atualizarDen();
     dialogoDen.showModal();
+  }
+  porId("botao-denunciar").addEventListener("click", function () {
+    if (dialogoDen.open || !troca || troca.denunciei) return;
+    abrirDen();
   });
 
   formDen.addEventListener("submit", async function (e) {
@@ -417,9 +431,18 @@
       if (r.error) throw r.error;
       enviandoDen = false;
       troca.denunciei = true;
-      mostrarTroca();
-      porId("denuncia-ok").hidden = false;
-      fecharDen();
+      if (soDenuncia) {
+        var feito = soDenuncia;
+        soDenuncia = null;
+        id = "";
+        troca = null;
+        fecharDen();
+        feito();
+      } else {
+        mostrarTroca();
+        porId("denuncia-ok").hidden = false;
+        fecharDen();
+      }
     } catch (err) {
       enviandoDen = false;
       porId("denunciar-erro").textContent = textoDoErro(err);
@@ -427,27 +450,88 @@
     }
   });
 
-  /* ---------- começar ---------- */
+  /* ---------- abrir e fechar (usado pela página Requests) ---------- */
+  var geracao = 0;   // descarta respostas que chegam depois de trocar de chat
+
   async function carregar() {
+    var minha = ++geracao;
     carregando.hidden = false;
     caixaErro.hidden = true;
     tela.hidden = true;
     try {
       var conta = await window.TROCA_PRONTO;
-      if (!conta) return;
-      troca = await lerTroca();
+      if (!conta || minha !== geracao) return;
+      var t = await lerTroca();
+      if (minha !== geracao) return;
+      troca = t;
       mostrarTroca();
       await buscarMensagens(true);
+      if (minha !== geracao) return;
       carregando.hidden = true;
       tela.hidden = false;
       caixa.scrollTop = caixa.scrollHeight;
       atualizarForm();
       iniciar();
     } catch (e) {
+      if (minha !== geracao) return;
       var nao = String(e && e.message).indexOf("troca-nao-encontrada") !== -1;
-      mostrarErro(nao ? "This swap isn't available. It may not exist, or it isn't yours." : "We couldn't load the swap. Check your connection and try again.", !nao);
+      mostrarErro(nao ? "This swap isn't available. It may not exist, or it isn't yours." : "We couldn't load the chat. Check your connection and try again.", !nao);
     }
   }
-  porId("tentar-de-novo").addEventListener("click", carregar);
-  carregar();
+  porId("chat-tentar").addEventListener("click", carregar);
+
+  function limpar() {
+    parar();
+    geracao++;
+    troca = null;
+    vistos = {};
+    ultimoEm = null;
+    ciclo = 0;
+    Array.prototype.slice.call(caixa.querySelectorAll(".mensagem")).forEach(function (m) { caixa.removeChild(m); });
+    porId("sem-mensagens").hidden = false;
+    texto.value = "";
+    erroEnvio.textContent = "";
+    porId("erro-acao").textContent = "";
+    porId("denuncia-ok").hidden = true;
+    atualizarForm();
+  }
+
+  function fechar() {
+    limpar();
+    id = "";
+    aoMudarTroca = null;
+    painel.hidden = true;
+    guarda.appendChild(painel);
+  }
+
+  function abrir(novoId, onde, aoMudar) {
+    if (!UUID.test(novoId || "")) return false;
+    if (dialogoDen.open || dialogo.open) return false;
+    limpar();
+    soDenuncia = null;
+    id = novoId;
+    aoMudarTroca = aoMudar || null;
+    onde.appendChild(painel);
+    painel.hidden = false;
+    carregar();
+    return true;
+  }
+
+  // denúncia a partir da sub-aba Past requests: fecha o chat aberto (se houver) e abre só a janela
+  function denunciar(t, aoFeito, origem) {
+    if (!t || !UUID.test(t.id || "") || t.denunciei || dialogoDen.open || dialogo.open) return;
+    fechar();
+    id = t.id;
+    troca = t;
+    soDenuncia = aoFeito || function () {};
+    focoAntesDen = origem || null;
+    abrirDen();
+  }
+
+  window.TROCA_CHAT = {
+    abrir: abrir,
+    fechar: fechar,
+    denunciar: denunciar,
+    idAberto: function () { return soDenuncia ? "" : id; }
+  };
 })();

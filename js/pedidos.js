@@ -1,6 +1,10 @@
 /* ==========================================================
-   Tela "Requests" (pedidos.html): pedidos de troca recebidos e enviados.
-   Tudo passa por funções do banco (meus_convites, meus_pedidos, responder_convite,
+   Tela "Requests" (pedidos.html), com 3 sub-abas lado a lado:
+     - New: convites recebidos que esperam resposta + pedidos enviados ainda abertos;
+     - Ongoing: trocas em andamento, cada uma com o chat dentro do cartão (js/troca.js, um chat por vez);
+     - Past requests: trocas concluídas, só os livros e a data.
+   A sub-aba aberta fica no endereço: #new, #ongoing, #ongoing/<id da troca> (abre o chat) ou #past.
+   Recusar um convite o apaga (migração 20261223000000). Tudo passa por funções do banco (meus_convites, meus_pedidos, responder_convite,
    cancelar_pedido). O site não lê as tabelas de troca direto. Todo texto de pessoas
    entra como texto simples (textContent), nunca como HTML.
    ========================================================== */
@@ -57,37 +61,145 @@
     return caixa;
   }
 
-  var trocas = porId("lista-trocas");
   var recebidos = porId("lista-recebidos");
   var enviados = porId("lista-enviados");
+  var listaOngoing = porId("lista-ongoing");
+  var listaPast = porId("lista-past");
 
-  /* ---------- trocas em andamento ou encerradas ---------- */
-  var ROTULO_TROCA = { combinando: "In progress", concluida: "Done", cancelada: "Cancelled" };
-
-  function linkDoChat(trocaId, texto) {
-    var a = el("a", "pedido__link", texto);
-    a.href = "troca.html?id=" + encodeURIComponent(trocaId);
-    return a;
+  function textoLivros(t) {
+    return "You give \u201c" + ((t.livro_que_eu_dou && t.livro_que_eu_dou.titulo) || "a book") + "\u201d \u00b7 You get \u201c" + ((t.livro_que_eu_recebo && t.livro_que_eu_recebo.titulo) || "a book") + "\u201d";
   }
 
-  function cartaoTroca(t) {
-    var li = el("li", "pedido");
+  /* ---------- sub-abas ---------- */
+  var ABAS = ["new", "ongoing", "past"];
+  var abaAtual = "new";
+
+  function lerEndereco() {
+    var h = (window.location.hash || "").replace(/^#/, "");
+    var partes = h.split("/");
+    var aba = ABAS.indexOf(partes[0]) !== -1 ? partes[0] : "new";
+    return { aba: aba, troca: aba === "ongoing" && partes[1] ? partes[1] : "" };
+  }
+  function gravarEndereco(aba, trocaId) {
+    var novo = "#" + aba + (trocaId ? "/" + trocaId : "");
+    if (window.location.hash !== novo) history.replaceState(null, "", novo);
+  }
+
+  function mostrarAba(aba, focar) {
+    abaAtual = aba;
+    ABAS.forEach(function (x) {
+      var botao = porId("aba-" + x);
+      var ativa = x === aba;
+      botao.setAttribute("aria-selected", String(ativa));
+      botao.tabIndex = ativa ? 0 : -1;
+      porId("painel-" + x).hidden = !ativa;
+    });
+    if (aba !== "ongoing" && window.TROCA_CHAT && window.TROCA_CHAT.idAberto()) fecharChat();
+    if (focar) porId("aba-" + aba).focus();
+    gravarEndereco(aba, aba === "ongoing" && window.TROCA_CHAT ? window.TROCA_CHAT.idAberto() : "");
+  }
+
+  ABAS.forEach(function (x, i) {
+    var botao = porId("aba-" + x);
+    botao.addEventListener("click", function () { mostrarAba(x, false); });
+    botao.addEventListener("keydown", function (e) {
+      var alvo = null;
+      if (e.key === "ArrowRight") alvo = ABAS[(i + 1) % ABAS.length];
+      else if (e.key === "ArrowLeft") alvo = ABAS[(i + ABAS.length - 1) % ABAS.length];
+      else if (e.key === "Home") alvo = ABAS[0];
+      else if (e.key === "End") alvo = ABAS[ABAS.length - 1];
+      if (alvo) { e.preventDefault(); mostrarAba(alvo, true); }
+    });
+  });
+  window.addEventListener("hashchange", function () {
+    var end = lerEndereco();
+    mostrarAba(end.aba, false);
+    if (end.troca) abrirChatDe(end.troca);
+  });
+
+  /* ---------- Ongoing: cartão com o chat dentro ---------- */
+  var ROTULO_TROCA = { combinando: "In progress", concluida: "Done", cancelada: "Cancelled" };
+  var botoesDoChat = {};   // id da troca -> botão "Open chat" do cartão
+
+  function fecharChat() {
+    var aberto = window.TROCA_CHAT.idAberto();
+    window.TROCA_CHAT.fechar();
+    if (aberto && botoesDoChat[aberto]) {
+      botoesDoChat[aberto].textContent = "Open chat";
+      botoesDoChat[aberto].setAttribute("aria-expanded", "false");
+      var cartao = botoesDoChat[aberto].closest(".pedido");
+      if (cartao) cartao.classList.remove("pedido--aberto");
+    }
+    if (abaAtual === "ongoing") gravarEndereco("ongoing", "");
+  }
+
+  function abrirChatDe(trocaId) {
+    var botao = botoesDoChat[trocaId];
+    if (!botao) return;
+    if (window.TROCA_CHAT.idAberto() === trocaId) return;
+    fecharChat();
+    var cartao = botao.closest(".pedido");
+    var lugar = cartao.querySelector(".pedido__chat");
+    if (!window.TROCA_CHAT.abrir(trocaId, lugar, function () { carregar(true); })) return;
+    cartao.classList.add("pedido--aberto");
+    botao.textContent = "Hide chat";
+    botao.setAttribute("aria-expanded", "true");
+    gravarEndereco("ongoing", trocaId);
+  }
+
+  function cartaoOngoing(t) {
+    var li = el("li", "pedido pedido--troca");
     li.appendChild(capa(t.livro_que_eu_recebo));
     var corpo = el("div", "pedido__corpo");
     corpo.appendChild(el("h3", "pedido__titulo", "Swap with " + (t.outra_pessoa || "someone")));
-    corpo.appendChild(el("p", "pedido__data", data(t.criado_em)));
+    corpo.appendChild(el("p", "pedido__data", "Accepted on " + data(t.criado_em)));
     var extra = "";
-    if (t.status === "combinando") {
-      var nome = t.outra_pessoa || "the other person";
-      if (t.eu_confirmei && !t.outra_confirmou) extra = " \u00b7 waiting for " + nome + " to confirm";
-      else if (t.outra_confirmou && !t.eu_confirmei) extra = " \u00b7 " + nome + " says it's done, waiting for you";
-    }
-    corpo.appendChild(el("p", "pedido__estado pedido__estado--" + (t.status === "combinando" ? "aceito" : "encerrado"), (ROTULO_TROCA[t.status] || t.status) + extra));
-    corpo.appendChild(el("p", "pedido__dica",
-      "You give \u201c" + ((t.livro_que_eu_dou && t.livro_que_eu_dou.titulo) || "a book") + "\u201d \u00b7 You get \u201c" + ((t.livro_que_eu_recebo && t.livro_que_eu_recebo.titulo) || "a book") + "\u201d"));
+    var nome = t.outra_pessoa || "the other person";
+    if (t.eu_confirmei && !t.outra_confirmou) extra = " \u00b7 waiting for " + nome + " to confirm";
+    else if (t.outra_confirmou && !t.eu_confirmei) extra = " \u00b7 " + nome + " says it's done, waiting for you";
+    corpo.appendChild(el("p", "pedido__estado pedido__estado--aceito", (ROTULO_TROCA[t.status] || t.status) + extra));
+    corpo.appendChild(el("p", "pedido__dica", textoLivros(t)));
     var botoes = el("div", "pedido__botoes");
-    botoes.appendChild(linkDoChat(t.id, t.status === "combinando" ? "Open chat" : "See chat"));
+    var botao = el("button", "pedido__link", "Open chat");
+    botao.type = "button";
+    botao.setAttribute("aria-expanded", "false");
+    botao.addEventListener("click", function () {
+      if (window.TROCA_CHAT.idAberto() === t.id) fecharChat();
+      else abrirChatDe(t.id);
+    });
+    botoesDoChat[t.id] = botao;
+    botoes.appendChild(botao);
     corpo.appendChild(botoes);
+    li.appendChild(corpo);
+    li.appendChild(el("div", "pedido__chat"));
+    return li;
+  }
+
+  /* ---------- Past requests: só os livros e a data ---------- */
+  var SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
+
+  function cartaoPast(t) {
+    var li = el("li", "pedido pedido--passado");
+    li.appendChild(capa(t.livro_que_eu_recebo));
+    var corpo = el("div", "pedido__corpo");
+    var fim = t.concluida_em || t.encerrada_em || t.criado_em;
+    corpo.appendChild(el("h3", "pedido__titulo", "You got \u201c" + ((t.livro_que_eu_recebo && t.livro_que_eu_recebo.titulo) || "a book") + "\u201d"));
+    corpo.appendChild(el("p", "pedido__dica", "You gave \u201c" + ((t.livro_que_eu_dou && t.livro_que_eu_dou.titulo) || "a book") + "\u201d \u00b7 Swapped with " + (t.outra_pessoa || "someone")));
+    corpo.appendChild(el("p", "pedido__data", "Swapped on " + data(fim)));
+    // até 7 dias depois do fim ainda dá para denunciar a conversa (depois disso o chat é apagado)
+    var dentroDoPrazo = fim && (Date.now() - new Date(fim).getTime()) < SETE_DIAS;
+    if (t.denunciei) {
+      corpo.appendChild(el("p", "pedido__estado pedido__estado--encerrado", "You reported this chat."));
+    } else if (dentroDoPrazo) {
+      var botoes = el("div", "pedido__botoes");
+      var den = el("button", "troca__denunciar", "Report this chat");
+      den.type = "button";
+      den.addEventListener("click", function () {
+        window.TROCA_CHAT.denunciar(t, function () { carregar(true); }, den);
+      });
+      botoes.appendChild(den);
+      corpo.appendChild(botoes);
+    }
     li.appendChild(corpo);
     return li;
   }
@@ -163,7 +275,10 @@
             p_exemplar_escolhido: aceitarPedido ? escolhido.value : null
           });
           if (r.error) throw r.error;
+          var trocaNova = aceitarPedido && r.data && r.data.troca_id;
           await carregar(true);
+          // aceitou: vai direto para a troca nova, com o chat aberto
+          if (trocaNova) { mostrarAba("ongoing", false); abrirChatDe(trocaNova); }
         } catch (e) {
           erro.textContent = textoDoErro(e);
           if (String(e && e.message).indexOf("pedido-encerrado") !== -1 || String(e && e.message).indexOf("convite-ja-respondido") !== -1) {
@@ -178,11 +293,6 @@
       aceitar.addEventListener("click", function () { responder(true); });
     } else {
       corpo.appendChild(el("p", "pedido__estado pedido__estado--" + c.status, ROTULO_CONVITE[c.status] || ""));
-      if (c.status === "aceito" && c.troca_id) {
-        var bt = el("div", "pedido__botoes");
-        bt.appendChild(linkDoChat(c.troca_id, "Open chat with " + (c.solicitante || "this person")));
-        corpo.appendChild(bt);
-      }
     }
     li.appendChild(corpo);
     return li;
@@ -224,11 +334,7 @@
       });
     } else if (p.status === "atendido") {
       corpo.appendChild(el("p", "pedido__estado pedido__estado--aceito", "Accepted! Someone agreed to swap."));
-      if (p.troca_id) {
-        var bt2 = el("div", "pedido__botoes");
-        bt2.appendChild(linkDoChat(p.troca_id, "Open chat"));
-        corpo.appendChild(bt2);
-      }
+
     } else {
       corpo.appendChild(el("p", "pedido__estado pedido__estado--encerrado", "You cancelled this request."));
     }
@@ -241,14 +347,7 @@
   var blocos = porId("blocos");
   var caixaErro = porId("erro");
   var emCurso = false;
-
-  function ordenar(lista, ordemStatus) {
-    return lista.slice().sort(function (a, b) {
-      var d = ordemStatus.indexOf(a.status) - ordemStatus.indexOf(b.status);
-      if (d) return d;
-      return String(b.criado_em).localeCompare(String(a.criado_em));
-    });
-  }
+  var primeiraVez = true;
 
   async function carregar(silencioso) {
     if (emCurso) return;
@@ -263,27 +362,57 @@
       if (res[0].error) throw res[0].error;
       if (res[1].error) throw res[1].error;
       if (res[2].error) throw res[2].error;
-      var listaTrocas = ordenar(res[2].data || [], ["combinando", "concluida", "cancelada"]);
-      var convites = ordenar(res[0].data || [], ["pendente", "aceito", "recusado", "encerrado"]);
-      var pedidos = ordenar(res[1].data || [], ["aberto", "atendido", "cancelado"]);
+      var convites = (res[0].data || []).filter(function (x) { return x.status === "pendente"; });
+      var pedidos = (res[1].data || []).filter(function (x) { return x.status === "aberto"; });
+      var todas = res[2].data || [];
+      var ongoing = todas.filter(function (x) { return x.status === "combinando"; });
+      // canceladas não aparecem: nelas nenhum livro foi trocado
+      var past = todas.filter(function (x) { return x.status === "concluida"; });
+      function porData(campo) {
+        return function (a, b) { return String(campo(b)).localeCompare(String(campo(a))); };
+      }
+      convites.sort(porData(function (x) { return x.criado_em; }));
+      pedidos.sort(porData(function (x) { return x.criado_em; }));
+      ongoing.sort(porData(function (x) { return x.criado_em; }));
+      past.sort(porData(function (x) { return x.concluida_em || x.encerrada_em || x.criado_em; }));
 
-      trocas.textContent = "";
+      // o chat aberto é guardado antes de redesenhar e reaberto depois (se a troca ainda estiver em andamento)
+      var chatAberto = window.TROCA_CHAT.idAberto();
+      fecharChat();
+      botoesDoChat = {};
+
       recebidos.textContent = "";
       enviados.textContent = "";
-      listaTrocas.forEach(function (x) { trocas.appendChild(cartaoTroca(x)); });
-      porId("bloco-trocas").hidden = listaTrocas.length === 0;
-      var andamento = listaTrocas.filter(function (x) { return x.status === "combinando"; }).length;
-      porId("conta-trocas").textContent = andamento ? "(" + andamento + " in progress)" : "";
+      listaOngoing.textContent = "";
+      listaPast.textContent = "";
       convites.forEach(function (x) { recebidos.appendChild(cartaoRecebido(x)); });
       pedidos.forEach(function (x) { enviados.appendChild(cartaoEnviado(x)); });
-      var pend = convites.filter(function (x) { return x.status === "pendente"; }).length;
-      porId("conta-recebidos").textContent = pend ? "(" + pend + " waiting)" : "";
-      var abertos = pedidos.filter(function (x) { return x.status === "aberto"; }).length;
-      porId("conta-enviados").textContent = abertos ? "(" + abertos + " open)" : "";
+      ongoing.forEach(function (x) { listaOngoing.appendChild(cartaoOngoing(x)); });
+      past.forEach(function (x) { listaPast.appendChild(cartaoPast(x)); });
+
+      porId("conta-recebidos").textContent = convites.length ? "(" + convites.length + " waiting)" : "";
+      porId("conta-enviados").textContent = pedidos.length ? "(" + pedidos.length + " open)" : "";
       porId("vazio-recebidos").hidden = convites.length > 0;
       porId("vazio-enviados").hidden = pedidos.length > 0;
+      porId("vazio-ongoing").hidden = ongoing.length > 0;
+      porId("vazio-past").hidden = past.length > 0;
+      porId("nota-past").hidden = past.length === 0;
+      porId("conta-new").textContent = convites.length ? String(convites.length) : "";
+      porId("conta-ongoing").textContent = ongoing.length ? String(ongoing.length) : "";
+      porId("conta-new").hidden = !convites.length;
+      porId("conta-ongoing").hidden = !ongoing.length;
+
       carregando.hidden = true;
       blocos.hidden = false;
+
+      if (primeiraVez) {
+        primeiraVez = false;
+        var end = lerEndereco();
+        mostrarAba(end.aba, false);
+        if (end.troca) abrirChatDe(end.troca);
+      } else if (chatAberto && botoesDoChat[chatAberto] && abaAtual === "ongoing") {
+        abrirChatDe(chatAberto);
+      }
     } catch (e) {
       carregando.hidden = true;
       if (!silencioso) blocos.hidden = true;
