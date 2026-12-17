@@ -1,0 +1,319 @@
+/* ==========================================================
+   Chat de uma troca (troca.html?id=...). Só os dois lados da troca leem e escrevem.
+   Tudo passa por funções do banco (minhas_trocas, mensagens_da_troca, enviar_mensagem,
+   concluir_troca, cancelar_troca). Textos de pessoas entram como texto simples
+   (textContent), nunca como HTML. As mensagens novas chegam por consulta a cada poucos
+   segundos enquanto a aba está aberta (sem conexão em tempo real, de propósito simples).
+   ========================================================== */
+(function () {
+  "use strict";
+  if (!window.TROCA_PRONTO) return;
+
+  var ERROS = {
+    "troca-nao-encontrada": "This swap isn't available.",
+    "troca-encerrada": "This swap is already closed.",
+    "texto-invalido": "Write a message between 1 and 500 characters.",
+    "muitas-mensagens": "You are sending messages too fast. Wait a moment and try again.",
+    "sem-login": "Please log in again."
+  };
+  var ESTADOS = { combinando: "In progress", concluida: "Done", cancelada: "Cancelled" };
+  var INTERVALO = 4000;
+
+  function el(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function porId(id) { return document.getElementById(id); }
+  function textoDoErro(e) {
+    var m = (e && e.message) ? String(e.message) : "";
+    var k = Object.keys(ERROS).filter(function (x) { return m.indexOf(x) !== -1; })[0];
+    return k ? ERROS[k] : "Something went wrong. Check your connection and try again.";
+  }
+  function semMovimento() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  var id = new URLSearchParams(window.location.search).get("id") || "";
+  var carregando = porId("carregando");
+  var caixaErro = porId("erro");
+  var tela = porId("tela");
+
+  function mostrarErro(texto, comTentar) {
+    carregando.hidden = true;
+    tela.hidden = true;
+    porId("erro-texto").textContent = texto;
+    porId("tentar-de-novo").hidden = !comTentar;
+    caixaErro.hidden = false;
+  }
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    mostrarErro("This swap link isn't valid.", false);
+    return;
+  }
+
+  var troca = null;
+  var vistos = {};
+  var ultimoEm = null;
+  var temporizador = null;
+  var ciclo = 0;
+  var buscando = false;
+
+  /* ---------- cabeçalho e estado ---------- */
+  function mostrarTroca() {
+    porId("titulo").textContent = "Swap with " + (troca.outra_pessoa || "someone");
+    var da = (troca.livro_que_eu_dou && troca.livro_que_eu_dou.titulo) || "a book";
+    var recebo = (troca.livro_que_eu_recebo && troca.livro_que_eu_recebo.titulo) || "a book";
+    porId("livros").textContent = "You give \u201c" + da + "\u201d \u00b7 You get \u201c" + recebo + "\u201d";
+    var estado = porId("estado");
+    estado.textContent = ESTADOS[troca.status] || troca.status;
+    estado.className = "troca__estado troca__estado--" + troca.status;
+    var aberta = troca.status === "combinando";
+    porId("acoes").hidden = !aberta;
+    porId("form-mensagem").hidden = !aberta;
+    porId("aviso-privacidade").hidden = !aberta;
+    var fechada = porId("fechada");
+    fechada.hidden = aberta;
+    if (!aberta) {
+      fechada.textContent = troca.status === "concluida"
+        ? "This swap is done. The chat is closed."
+        : "This swap was cancelled. The chat is closed.";
+    }
+  }
+
+  async function lerTroca() {
+    var r = await window.TROCA_CLIENTE.rpc("minhas_trocas");
+    if (r.error) throw r.error;
+    var achou = (r.data || []).filter(function (t) { return t.id === id; })[0];
+    if (!achou) { var e = new Error("troca-nao-encontrada"); throw e; }
+    return achou;
+  }
+
+  /* ---------- mensagens ---------- */
+  var caixa = porId("mensagens");
+
+  function hora(iso) {
+    try {
+      var d = new Date(iso);
+      var h = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      if (d.toDateString() === new Date().toDateString()) return h;
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + h;
+    } catch (e) { return ""; }
+  }
+
+  function perto() { return caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 80; }
+
+  function acrescentar(lista, forcar) {
+    var novas = lista.filter(function (m) { return !vistos[m.id]; });
+    if (!novas.length) return;
+    var descer = forcar || perto();
+    porId("sem-mensagens").hidden = true;
+    novas.forEach(function (m) {
+      vistos[m.id] = true;
+      var linha = el("div", "mensagem " + (m.minha ? "mensagem--minha" : "mensagem--outra"));
+      linha.appendChild(el("p", "mensagem__texto", m.texto));
+      linha.appendChild(el("p", "mensagem__meta", (m.minha ? "You" : (m.autor || "Them")) + " \u00b7 " + hora(m.criado_em)));
+      caixa.appendChild(linha);
+      if (!ultimoEm || String(m.criado_em) > String(ultimoEm)) ultimoEm = m.criado_em;
+    });
+    if (descer) caixa.scrollTop = caixa.scrollHeight;
+  }
+
+  async function buscarMensagens(forcarDescer) {
+    if (buscando) return;
+    buscando = true;
+    try {
+      var args = { p_troca: id };
+      if (ultimoEm) args.p_depois = ultimoEm;
+      var r = await window.TROCA_CLIENTE.rpc("mensagens_da_troca", args);
+      if (r.error) throw r.error;
+      acrescentar(r.data || [], !!forcarDescer);
+    } finally {
+      buscando = false;
+    }
+  }
+
+  /* ---------- atualização periódica ---------- */
+  function parar() { if (temporizador) { window.clearInterval(temporizador); temporizador = null; } }
+  function iniciar() {
+    parar();
+    if (!troca || troca.status !== "combinando" || document.hidden) return;
+    temporizador = window.setInterval(async function () {
+      ciclo++;
+      try {
+        await buscarMensagens(false);
+        if (ciclo % 3 === 0) await atualizarEstado();
+      } catch (e) { /* tenta de novo no próximo ciclo */ }
+    }, INTERVALO);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { parar(); return; }
+    if (troca) { buscarMensagens(false).catch(function () {}); atualizarEstado().catch(function () {}); }
+    iniciar();
+  });
+
+  async function atualizarEstado() {
+    var nova = await lerTroca();
+    var mudou = nova.status !== troca.status;
+    troca = nova;
+    if (mudou) {
+      mostrarTroca();
+      if (troca.status !== "combinando") {
+        parar();
+        await buscarMensagens(false).catch(function () {});
+      }
+    }
+  }
+
+  /* ---------- enviar ---------- */
+  var texto = porId("texto");
+  var botaoEnviar = porId("botao-enviar");
+  var erroEnvio = porId("erro-envio");
+  var enviando = false;
+
+  function atualizarForm() {
+    porId("contador").textContent = texto.value.length + " / 500";
+    botaoEnviar.disabled = enviando || !texto.value.trim();
+  }
+  texto.addEventListener("input", atualizarForm);
+  texto.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      if (!botaoEnviar.disabled) porId("form-mensagem").requestSubmit();
+    }
+  });
+
+  porId("form-mensagem").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var valor = texto.value.trim();
+    if (enviando || !valor) return;
+    enviando = true;
+    atualizarForm();
+    erroEnvio.textContent = "";
+    try {
+      var r = await window.TROCA_CLIENTE.rpc("enviar_mensagem", { p_troca: id, p_texto: valor });
+      if (r.error) throw r.error;
+      texto.value = "";
+      enviando = false;
+      atualizarForm();
+      await buscarMensagens(true);
+      texto.focus();
+    } catch (err) {
+      enviando = false;
+      erroEnvio.textContent = textoDoErro(err);
+      atualizarForm();
+      if (String(err && err.message).indexOf("troca-encerrada") !== -1) atualizarEstado().catch(function () {});
+    }
+  });
+
+  /* ---------- concluir e cancelar ---------- */
+  var dialogo = porId("dialogo-confirmar");
+  var acaoAtual = null;
+  var focoAntes = null;
+  var executando = false;
+  var ACOES = {
+    concluir: {
+      titulo: "Mark this swap as done?",
+      texto: "Do this after you and the other person exchanged the books. The chat will close.",
+      botao: "Yes, it's done",
+      rpc: "concluir_troca"
+    },
+    cancelar: {
+      titulo: "Cancel this swap?",
+      texto: "Both books become available again for other people, and the chat will close.",
+      botao: "Cancel swap",
+      rpc: "cancelar_troca"
+    }
+  };
+
+  function fecharDialogo() {
+    if (!dialogo.open || dialogo.classList.contains("is-saindo")) return;
+    if (semMovimento()) { dialogo.close(); return; }
+    var feito = false;
+    function fim() {
+      if (feito) return;
+      feito = true;
+      dialogo.removeEventListener("animationend", aoAcabar);
+      dialogo.classList.remove("is-saindo");
+      if (dialogo.open) dialogo.close();
+    }
+    function aoAcabar(e) { if (e.target === dialogo) fim(); }
+    dialogo.addEventListener("animationend", aoAcabar);
+    dialogo.classList.add("is-saindo");
+    window.setTimeout(fim, 400);
+  }
+  dialogo.addEventListener("cancel", function (e) { e.preventDefault(); if (!executando) fecharDialogo(); });
+  dialogo.addEventListener("click", function (e) { if (e.target === dialogo && !executando) fecharDialogo(); });
+  porId("confirmar-voltar").addEventListener("click", function () { if (!executando) fecharDialogo(); });
+  dialogo.addEventListener("close", function () {
+    if (focoAntes && document.body.contains(focoAntes) && !focoAntes.closest("[hidden]")) focoAntes.focus();
+    else texto.focus();
+    focoAntes = null;
+  });
+
+  function abrirConfirmar(chave, origem) {
+    if (dialogo.open || !troca || troca.status !== "combinando") return;
+    acaoAtual = ACOES[chave];
+    focoAntes = origem;
+    porId("confirmar-titulo").textContent = acaoAtual.titulo;
+    porId("confirmar-texto").textContent = acaoAtual.texto;
+    porId("confirmar-ok").textContent = acaoAtual.botao;
+    porId("confirmar-erro").textContent = "";
+    dialogo.showModal();
+  }
+  porId("botao-concluir").addEventListener("click", function (e) { abrirConfirmar("concluir", e.currentTarget); });
+  porId("botao-cancelar").addEventListener("click", function (e) { abrirConfirmar("cancelar", e.currentTarget); });
+
+  porId("form-confirmar").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (executando || !acaoAtual) return;
+    executando = true;
+    var ok = porId("confirmar-ok");
+    ok.disabled = true;
+    porId("confirmar-erro").textContent = "";
+    try {
+      var r = await window.TROCA_CLIENTE.rpc(acaoAtual.rpc, { p_troca: id });
+      if (r.error) throw r.error;
+      executando = false;
+      ok.disabled = false;
+      focoAntes = null;
+      fecharDialogo();
+      troca = await lerTroca();
+      mostrarTroca();
+      parar();
+      await buscarMensagens(false).catch(function () {});
+    } catch (err) {
+      executando = false;
+      ok.disabled = false;
+      porId("confirmar-erro").textContent = textoDoErro(err);
+      if (String(err && err.message).indexOf("troca-encerrada") !== -1) {
+        atualizarEstado().catch(function () {});
+      }
+    }
+  });
+
+  /* ---------- começar ---------- */
+  async function carregar() {
+    carregando.hidden = false;
+    caixaErro.hidden = true;
+    tela.hidden = true;
+    try {
+      var conta = await window.TROCA_PRONTO;
+      if (!conta) return;
+      troca = await lerTroca();
+      mostrarTroca();
+      await buscarMensagens(true);
+      carregando.hidden = true;
+      tela.hidden = false;
+      caixa.scrollTop = caixa.scrollHeight;
+      atualizarForm();
+      iniciar();
+    } catch (e) {
+      var nao = String(e && e.message).indexOf("troca-nao-encontrada") !== -1;
+      mostrarErro(nao ? "This swap isn't available. It may not exist, or it isn't yours." : "We couldn't load the swap. Check your connection and try again.", !nao);
+    }
+  }
+  porId("tentar-de-novo").addEventListener("click", carregar);
+  carregar();
+})();

@@ -57,8 +57,34 @@
     return caixa;
   }
 
+  var trocas = porId("lista-trocas");
   var recebidos = porId("lista-recebidos");
   var enviados = porId("lista-enviados");
+
+  /* ---------- trocas em andamento ou encerradas ---------- */
+  var ROTULO_TROCA = { combinando: "In progress", concluida: "Done", cancelada: "Cancelled" };
+
+  function linkDoChat(trocaId, texto) {
+    var a = el("a", "pedido__link", texto);
+    a.href = "troca.html?id=" + encodeURIComponent(trocaId);
+    return a;
+  }
+
+  function cartaoTroca(t) {
+    var li = el("li", "pedido");
+    li.appendChild(capa(t.livro_que_eu_recebo));
+    var corpo = el("div", "pedido__corpo");
+    corpo.appendChild(el("h3", "pedido__titulo", "Swap with " + (t.outra_pessoa || "someone")));
+    corpo.appendChild(el("p", "pedido__data", data(t.criado_em)));
+    corpo.appendChild(el("p", "pedido__estado pedido__estado--" + (t.status === "combinando" ? "aceito" : "encerrado"), ROTULO_TROCA[t.status] || t.status));
+    corpo.appendChild(el("p", "pedido__dica",
+      "You give \u201c" + ((t.livro_que_eu_dou && t.livro_que_eu_dou.titulo) || "a book") + "\u201d \u00b7 You get \u201c" + ((t.livro_que_eu_recebo && t.livro_que_eu_recebo.titulo) || "a book") + "\u201d"));
+    var botoes = el("div", "pedido__botoes");
+    botoes.appendChild(linkDoChat(t.id, t.status === "combinando" ? "Open chat" : "See chat"));
+    corpo.appendChild(botoes);
+    li.appendChild(corpo);
+    return li;
+  }
 
   /* ---------- recebidos ---------- */
   var ROTULO_CONVITE = {
@@ -146,7 +172,11 @@
       aceitar.addEventListener("click", function () { responder(true); });
     } else {
       corpo.appendChild(el("p", "pedido__estado pedido__estado--" + c.status, ROTULO_CONVITE[c.status] || ""));
-      if (c.status === "aceito") corpo.appendChild(el("p", "pedido__dica", "The chat with " + (c.solicitante || "this person") + " is coming soon."));
+      if (c.status === "aceito" && c.troca_id) {
+        var bt = el("div", "pedido__botoes");
+        bt.appendChild(linkDoChat(c.troca_id, "Open chat with " + (c.solicitante || "this person")));
+        corpo.appendChild(bt);
+      }
     }
     li.appendChild(corpo);
     return li;
@@ -188,7 +218,11 @@
       });
     } else if (p.status === "atendido") {
       corpo.appendChild(el("p", "pedido__estado pedido__estado--aceito", "Accepted! Someone agreed to swap."));
-      corpo.appendChild(el("p", "pedido__dica", "The chat is coming soon."));
+      if (p.troca_id) {
+        var bt2 = el("div", "pedido__botoes");
+        bt2.appendChild(linkDoChat(p.troca_id, "Open chat"));
+        corpo.appendChild(bt2);
+      }
     } else {
       corpo.appendChild(el("p", "pedido__estado pedido__estado--encerrado", "You cancelled this request."));
     }
@@ -219,14 +253,21 @@
       var conta = await window.TROCA_PRONTO;
       if (!conta) return;
       var c = window.TROCA_CLIENTE;
-      var res = await Promise.all([c.rpc("meus_convites"), c.rpc("meus_pedidos")]);
+      var res = await Promise.all([c.rpc("meus_convites"), c.rpc("meus_pedidos"), c.rpc("minhas_trocas")]);
       if (res[0].error) throw res[0].error;
       if (res[1].error) throw res[1].error;
+      if (res[2].error) throw res[2].error;
+      var listaTrocas = ordenar(res[2].data || [], ["combinando", "concluida", "cancelada"]);
       var convites = ordenar(res[0].data || [], ["pendente", "aceito", "recusado", "encerrado"]);
       var pedidos = ordenar(res[1].data || [], ["aberto", "atendido", "cancelado"]);
 
+      trocas.textContent = "";
       recebidos.textContent = "";
       enviados.textContent = "";
+      listaTrocas.forEach(function (x) { trocas.appendChild(cartaoTroca(x)); });
+      porId("bloco-trocas").hidden = listaTrocas.length === 0;
+      var andamento = listaTrocas.filter(function (x) { return x.status === "combinando"; }).length;
+      porId("conta-trocas").textContent = andamento ? "(" + andamento + " in progress)" : "";
       convites.forEach(function (x) { recebidos.appendChild(cartaoRecebido(x)); });
       pedidos.forEach(function (x) { enviados.appendChild(cartaoEnviado(x)); });
       var pend = convites.filter(function (x) { return x.status === "pendente"; }).length;

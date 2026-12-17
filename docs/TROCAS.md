@@ -56,5 +56,18 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
   - **Received:** convites para você (`meus_convites`). Você vê o primeiro nome de quem pediu e só os livros que a pessoa marcou. Escolha um e clique **Accept**, ou **Decline**. Convites já respondidos ou encerrados aparecem sem botões.
   - **Sent:** seus pedidos (`meus_pedidos`), com quantas pessoas receberam, quantas ainda não responderam e quantas recusaram. **Cancel request** encerra todos os convites pendentes. Quando alguém aceita, o pedido aparece como **Accepted**.
 - **Avisos na home e em My books:** pedido recebido, pedido aceito, troca concluída e troca cancelada aparecem com o link **See requests**.
-- **Ainda não existe:** o chat e o "Swap done" (fase 3). Os cartões aceitos dizem que o chat vem em breve.
 - **Testado** no navegador, com 4 contas de teste no banco real (34 de 34): pedir, repetir o pedido, receber, recusar, aceitar, convite encerrado para quem ficou de fora, avisos, texto com HTML mostrado como texto e celular de 390 px.
+
+
+## Telas da fase 3 (chat e conclusão)
+
+- **Bloco Swaps** na página Requests: lista as suas trocas (em andamento primeiro), com o nome de quem está do outro lado, o que você dá e o que recebe, e o botão **Open chat** (ou **See chat**, se já terminou). Os cartões de convite aceito e de pedido aceito também levam ao chat.
+- **Chat** (`troca.html?id=...`, `js/troca.js`, `css/troca.css`): só os dois lados da troca entram. Quem não é parte vê "This swap isn't available", e o banco recusa mensagem de estranho.
+  - Mensagens só de texto (até 500 caracteres), mostradas como texto simples, nunca como HTML. Enter envia, Shift+Enter quebra a linha.
+  - As mensagens novas chegam por consulta a cada 4 segundos enquanto a aba está visível. Não há conexão em tempo real, de propósito, para ficar simples. O estado (concluída ou cancelada pelo outro lado) é conferido a cada 12 segundos.
+  - Um aviso lembra de não passar dados pessoais (endereço, telefone).
+- **Swap done:** qualquer um dos dois marca como feita, depois de uma confirmação. O chat fecha e a outra pessoa recebe um aviso. Os exemplares continuam indisponíveis.
+- **Cancel swap:** qualquer um dos dois cancela, depois de uma confirmação. Os dois exemplares voltam a ficar disponíveis, o chat fecha e a outra pessoa recebe um aviso.
+- Com a troca encerrada o histórico continua legível, mas não dá mais para escrever (o banco também recusa).
+- **Testado** no navegador, com 3 contas de teste no banco real (45 de 45): chat entre os dois lados, mensagem chegando sozinha na outra tela, HTML mostrado como texto, estranho barrado, link inválido, concluir e cancelar (com "Go back" e Esc), livro voltando a ficar disponível, avisos e celular de 390 px.
+- **Ainda falta (fase 4):** botão de denúncia, leitura pelos devs só de conversas denunciadas, e acabamentos.

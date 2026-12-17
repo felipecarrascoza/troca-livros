@@ -82,6 +82,20 @@
 .pedido__texto small { color: var(--texto-suave); overflow-wrap: anywhere; }
 .pedido__nota { font-style: italic; }
 
+.pedido__link {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--verde-azul-700);
+  color: var(--branco);
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+}
+.pedido__link:hover { background: var(--verde-azul-900); }
+.pedido__link:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 2px; }
+#bloco-trocas[hidden] { display: none; }
+
 .pedido__botoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 .pedido__botoes button { width: auto; min-width: 120px; }
 

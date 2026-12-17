@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171449">
-  <link rel="stylesheet" href="css/auth.css?v=202612171449">
-  <link rel="stylesheet" href="css/shell.css?v=202612171449">
-  <link rel="stylesheet" href="css/livro.css?v=202612171449">
-  <link rel="stylesheet" href="css/pedidos.css?v=202612171449">
-  <link rel="stylesheet" href="css/motion.css?v=202612171449">
+  <link rel="stylesheet" href="css/style.css?v=202612171546">
+  <link rel="stylesheet" href="css/auth.css?v=202612171546">
+  <link rel="stylesheet" href="css/shell.css?v=202612171546">
+  <link rel="stylesheet" href="css/livro.css?v=202612171546">
+  <link rel="stylesheet" href="css/pedidos.css?v=202612171546">
+  <link rel="stylesheet" href="css/motion.css?v=202612171546">
 </head>
 <body class="app-page" data-page="pedidos">
 
@@ -36,6 +36,11 @@
       </div>
 
       <div id="blocos" hidden>
+        <section class="pedidos-bloco" id="bloco-trocas" aria-labelledby="titulo-trocas" hidden>
+          <h2 id="titulo-trocas">Swaps <span class="pedidos-conta" id="conta-trocas"></span></h2>
+          <ul class="pedidos-lista" id="lista-trocas"></ul>
+        </section>
+
         <section class="pedidos-bloco" aria-labelledby="titulo-recebidos">
           <h2 id="titulo-recebidos">Received <span class="pedidos-conta" id="conta-recebidos"></span></h2>
           <p class="pedidos-vazio-texto" id="vazio-recebidos" hidden>Nobody has asked for one of your books yet.</p>
@@ -53,8 +58,8 @@
   </main>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171449"></script>
-  <script src="js/shell.js?v=202612171449"></script>
-  <script src="js/pedidos.js?v=202612171449"></script>
+  <script src="js/supabase-config.js?v=202612171546"></script>
+  <script src="js/shell.js?v=202612171546"></script>
+  <script src="js/pedidos.js?v=202612171546"></script>
 </body>
 </html>
