@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://covers.openlibrary.org">
   <link rel="dns-prefetch" href="https://books.google.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171130">
-  <link rel="stylesheet" href="css/auth.css?v=202612171130">
-  <link rel="stylesheet" href="css/shell.css?v=202612171130">
-  <link rel="stylesheet" href="css/livro.css?v=202612171130">
-  <link rel="stylesheet" href="css/motion.css?v=202612171130">
+  <link rel="stylesheet" href="css/style.css?v=202612171133">
+  <link rel="stylesheet" href="css/auth.css?v=202612171133">
+  <link rel="stylesheet" href="css/shell.css?v=202612171133">
+  <link rel="stylesheet" href="css/livro.css?v=202612171133">
+  <link rel="stylesheet" href="css/motion.css?v=202612171133">
 </head>
 <body class="app-page" data-page="cadastrar-livro">
 
@@ -38,9 +38,9 @@
             <div class="field__control">
               <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/></svg>
               <input id="isbn" name="isbn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
-                     maxlength="24" placeholder="978-01-4032-872-1" aria-describedby="isbn-dica isbn-erro" required>
+                     maxlength="24" placeholder="85-209-1767-4" aria-describedby="isbn-dica isbn-erro" required>
             </div>
-            <p class="field__hint" id="isbn-dica">It is on the back cover, near the barcode. It has 10 or 13 digits. Type only the numbers: the hyphens appear on their own.</p>
+            <p class="field__hint" id="isbn-dica">It is on the back cover, printed just above the barcode. It has 10 or 13 digits. Type only the numbers: the hyphens appear on their own.</p>
             <p class="field__error" id="isbn-erro" role="alert"></p>
           </div>
 
@@ -56,21 +56,22 @@
         </form>
 
         <aside class="livro-lateral" aria-labelledby="onde-isbn">
-          <svg class="livro-ilustracao" viewBox="0 0 220 180" role="img" aria-label="Drawing of the back of a book with the barcode highlighted">
+          <svg class="livro-ilustracao" viewBox="0 0 220 180" role="img" aria-label="Drawing of the back of a book with the ISBN printed above the barcode, both highlighted">
           <rect x="52" y="8" width="116" height="164" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="3"/>
           <rect x="52" y="8" width="14" height="164" rx="4" fill="#0f766e"/>
           <rect x="78" y="24" width="72" height="8" rx="4" fill="#0f766e" opacity=".35"/>
           <rect x="78" y="40" width="56" height="8" rx="4" fill="#0f766e" opacity=".25"/>
           <rect x="78" y="56" width="64" height="8" rx="4" fill="#0f766e" opacity=".25"/>
-          <rect x="74" y="104" width="80" height="52" rx="4" fill="#fff" stroke="#0e7490" stroke-width="3" stroke-dasharray="6 4"/>
-          <g fill="#12302f"><rect x="82" y="112" width="3" height="26"/><rect x="88" y="112" width="2" height="26"/><rect x="93" y="112" width="4" height="26"/><rect x="100" y="112" width="2" height="26"/><rect x="105" y="112" width="3" height="26"/><rect x="111" y="112" width="2" height="26"/><rect x="116" y="112" width="4" height="26"/><rect x="123" y="112" width="2" height="26"/><rect x="128" y="112" width="3" height="26"/><rect x="134" y="112" width="2" height="26"/><rect x="139" y="112" width="3" height="26"/></g>
-          <text x="114" y="150" text-anchor="middle" font-size="9" font-family="Inter, sans-serif" fill="#12302f">ISBN 978-0-14-032872-1</text>
-          <path d="M186 130 C 176 130 170 128 160 128" fill="none" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/>
-          <path d="m165 121-7 7 7 7" fill="none" stroke="#0e7490" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="70" y="92" width="92" height="64" rx="4" fill="#fff" stroke="#0e7490" stroke-width="3" stroke-dasharray="6 4"/>
+          <!-- o ISBN fica ACIMA do código de barras, como nos livros de verdade; textLength faz o número caber na caixa -->
+          <text x="116" y="107" text-anchor="middle" font-size="7" font-family="Inter, sans-serif" fill="#12302f" textLength="80" lengthAdjust="spacingAndGlyphs">ISBN 978-0-14-032872-1</text>
+          <g fill="#12302f"><rect x="82" y="113" width="3" height="32"/><rect x="88" y="113" width="2" height="32"/><rect x="93" y="113" width="4" height="32"/><rect x="100" y="113" width="2" height="32"/><rect x="105" y="113" width="3" height="32"/><rect x="111" y="113" width="2" height="32"/><rect x="116" y="113" width="4" height="32"/><rect x="123" y="113" width="2" height="32"/><rect x="128" y="113" width="3" height="32"/><rect x="134" y="113" width="2" height="32"/><rect x="139" y="113" width="3" height="32"/><rect x="144" y="113" width="2" height="32"/></g>
+          <path d="M192 106 C 184 106 178 106 170 106" fill="none" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/>
+          <path d="m175 99-7 7 7 7" fill="none" stroke="#0e7490" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
           <h2 id="onde-isbn">Where is the ISBN?</h2>
           <ul class="livro-dicas">
-            <li>Look at the <strong>back cover</strong>, next to the barcode.</li>
+            <li>Look at the <strong>back cover</strong>: the ISBN is printed just <strong>above the barcode</strong>.</li>
             <li>It can also be on the <strong>copyright page</strong>, inside the first pages.</li>
             <li>Just type the <strong>numbers</strong>: the hyphens appear on their own, and they may sit in different places than on your book. That is fine.</li>
           </ul>
@@ -249,7 +250,7 @@
   </main>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171130"></script>
+  <script src="js/supabase-config.js?v=202612171133"></script>
   <!-- Aviso ao tentar mudar uma informação que a fonte já forneceu (aberto por js/livros.js) -->
   <dialog class="dialogo" id="aviso-edicao" aria-labelledby="aviso-edicao-titulo" aria-describedby="aviso-edicao-texto">
     <form method="dialog">
@@ -262,8 +263,8 @@
     </form>
   </dialog>
 
-  <script src="js/shell.js?v=202612171130"></script>
-  <script src="js/fontes-dos-livros.js?v=202612171130"></script>
-  <script src="js/livros.js?v=202612171130"></script>
+  <script src="js/shell.js?v=202612171133"></script>
+  <script src="js/fontes-dos-livros.js?v=202612171133"></script>
+  <script src="js/livros.js?v=202612171133"></script>
 </body>
 </html>
