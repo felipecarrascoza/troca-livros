@@ -78,8 +78,11 @@ Os devs usam **contas de aluno normais** (`nome.sobrenome@alunos.g12.br`), para 
 
 ## Regras de privacidade (não mudar sem conversar)
 1. **Poucos dados pessoais:** nada de e-mail, sobrenome, senha, token, IP ou horário de ninguém. **Única exceção:** a tela de contas mostra o **primeiro nome, a grade e os títulos dos livros** de cada aluno, só para devs (combinar com a escola).
-2. **Grupos com menos de 5 alunos** aparecem como "poucos", sem o número (numa escola pequena, um
-   número pequeno identifica a pessoa). Isso é feito no banco, na função `dev_resumo()`.
+2. **Os grupos mostram o número exato de contas** (ano, programa e período), mesmo quando são poucas. Antes, grupos
+   com menos de 5 alunos apareciam como "few", sem o número, para ninguém ser identificado. Isso foi desligado a pedido
+   dos devs (migração `20261217000000_dev_resumo_numeros_exatos.sql`): o painel só abre para devs, e a tela de contas já
+   mostra primeiro nome e grade de cada aluno. Para voltar a esconder, é só trazer de volta o `case when n < 5 then null else n end`
+   e o campo `'poucos'` em `dev_resumo()` (ver a migração `20261212000400_...`) e o texto "few" em `js/dev.js`.
 3. **Quem pode ver é decidido no servidor.** As funções `dev_resumo()`, `dev_checagens()`, `dev_contas()` e `dev_livros_da_conta()`
    recusam (erro 42501) quem não está na tabela `devs`. Quem não fez login nem chega a chamá-las.
 4. A tabela `devs` **não é legível nem alterável pela API**. Só o painel do Supabase (SQL).

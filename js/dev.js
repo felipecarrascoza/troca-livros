@@ -175,14 +175,14 @@
     return isNaN(d) ? String(iso) : d.toLocaleString("en-US", { dateStyle: "short", timeStyle: "short" });
   }
 
-  // Grupo com menos de 5 pessoas vem sem número ("poucos")
+  // Cada grupo mostra o número exato de contas (o banco não esconde mais grupos pequenos)
   function grupos(idLista, itens, vazio) {
     var lista = [];
     if (!itens || !itens.length) {
       lista.push({ chave: "__vazio", rotulo: vazio || "No data yet", valor: "—" });
     } else {
       itens.forEach(function (g) {
-        lista.push({ chave: g.grupo, rotulo: g.grupo, valor: g.poucos ? "few (fewer than 5)" : g.total });
+        lista.push({ chave: g.grupo, rotulo: g.grupo, valor: g.total == null ? "—" : g.total });
       });
     }
     atualizarLinhas(porId(idLista), lista);
@@ -211,7 +211,7 @@
     // os valores guardados no banco continuam em português; aqui só o texto da tela muda
     function renomear(itens, nomes) {
       return (itens || []).map(function (g) {
-        return { grupo: nomes[g.grupo] || g.grupo, total: g.total, poucos: g.poucos };
+        return { grupo: nomes[g.grupo] || g.grupo, total: g.total };
       });
     }
     grupos("lista-programa", renomear(r.por_programa, { Internacional: "International", Brasileiro: "Brazilian" }));
@@ -225,7 +225,7 @@
     grupos("lista-fonte", r.livros_por_fonte, "No books yet");
     var nomesOferta = { troca: "Swap", doacao: "Donate", ambos: "Either" };
     grupos("lista-oferta", (r.exemplares_por_oferta || []).map(function (g) {
-      return { grupo: nomesOferta[g.grupo] || g.grupo, total: g.total, poucos: g.poucos };
+      return { grupo: nomesOferta[g.grupo] || g.grupo, total: g.total };
     }), "No copies yet");
 
     porId("gerado-em").textContent = "Numbers generated at " + dataCurta(r.gerado_em) + ".";
