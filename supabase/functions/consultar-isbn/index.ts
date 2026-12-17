@@ -34,6 +34,7 @@ type Dados = {
   paginas: number | null;
   capa: string | null;
   descricao: string | null;
+  idioma: string | null; // pt, en, es, fr, de, it ou other (não entra na conta de "completo")
 };
 
 // Uma etapa da busca, para o quadro de testes dos devs
@@ -228,6 +229,7 @@ async function brasilApi(isbn: string): Promise<Dados | null> {
     paginas: inteiro(d.page_count, 1, 20000),
     capa: capaHttps(d.cover_url),
     descricao: descricaoLimpa(d.synopsis),
+    idioma: null,
   };
 }
 
@@ -245,7 +247,29 @@ async function openLibrary(isbn: string): Promise<Dados | null> {
     paginas: inteiro(d.number_of_pages, 1, 20000),
     capa: capaHttps(d.cover?.large ?? d.cover?.medium ?? d.cover?.small),
     descricao: null, // a consulta por ISBN da Open Library quase nunca traz descrição
+    idioma: null,
   };
+}
+
+// "pt-BR" -> "pt"; idioma fora da lista vira "other"; vazio vira null
+const IDIOMAS = ["pt", "en", "es", "fr", "de", "it"];
+function idiomaDe(valor: unknown): string | null {
+  if (typeof valor !== "string") return null;
+  const base = valor.trim().toLowerCase().split(/[-_]/)[0];
+  if (!/^[a-z]{2,3}$/.test(base)) return null;
+  return IDIOMAS.includes(base) ? base : "other";
+}
+
+// Estimativa pelo começo do ISBN-13 (grupo de registro): só usada se nenhuma fonte disse o idioma
+function idiomaPeloIsbn(isbn13: string): string | null {
+  const g = (prefixos: string[]) => prefixos.some((p) => isbn13.startsWith(p));
+  if (g(["97885", "97865", "978972", "978989"])) return "pt";
+  if (g(["97884"])) return "es";
+  if (g(["97888", "97912"])) return "it";
+  if (g(["9782", "97910"])) return "fr";
+  if (g(["9783"])) return "de";
+  if (g(["9780", "9781", "9798"])) return "en";
+  return null;
 }
 
 async function googleBooks(isbn: string): Promise<Dados | null> {
@@ -263,6 +287,7 @@ async function googleBooks(isbn: string): Promise<Dados | null> {
     paginas: inteiro(v.pageCount, 1, 20000),
     capa: capaHttps(v.imageLinks?.thumbnail ?? v.imageLinks?.smallThumbnail),
     descricao: descricaoLimpa(v.description),
+    idioma: idiomaDe(v.language),
   };
 }
 
@@ -294,7 +319,7 @@ Deno.serve(async (req: Request) => {
   const CAMPOS: (keyof Dados)[] = ["titulo", "autores", "editora", "ano", "paginas", "capa", "descricao"];
   const completo = (d: Dados) => CAMPOS.every((campo) => d[campo] !== null);
 
-  const juntos: Dados = { titulo: null, autores: null, editora: null, ano: null, paginas: null, capa: null, descricao: null };
+  const juntos: Dados = { titulo: null, autores: null, editora: null, ano: null, paginas: null, capa: null, descricao: null, idioma: null };
   const fontesQueAchou: string[] = [];
   const fontesConsultadas: string[] = [];
   const etapas: Etapa[] = [];
@@ -320,6 +345,10 @@ Deno.serve(async (req: Request) => {
         deles.push(campo);
       }
     }
+    if (juntos.idioma === null && d.idioma !== null) { // o idioma não conta para "completo", mas é guardado
+      juntos.idioma = d.idioma;
+      origem.idioma = fonte.nome;
+    }
     if (deles.length) fontesQueAchou.push(fonte.nome);
     etapas.push({ fonte: fonte.nome, resultado: deles.length ? "achou" : "sem-novidade", ms, campos: deles });
   }
@@ -339,6 +368,13 @@ Deno.serve(async (req: Request) => {
         origem.capa = "open-library-capa-isbn";
       }
       etapas.push({ fonte: "open-library-capa-isbn", resultado: capa ? "achou" : "sem-resultado", ms: Date.now() - t0, campos: capa ? ["capa"] : [] });
+    }
+  }
+  if (juntos.titulo !== null && juntos.idioma === null) {
+    const estimado = idiomaPeloIsbn(isbn13);
+    if (estimado) {
+      juntos.idioma = estimado;
+      origem.idioma = "isbn-prefix";
     }
   }
   const faltando = CAMPOS.filter((campo) => juntos[campo] === null);
