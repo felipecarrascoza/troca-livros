@@ -71,15 +71,26 @@
     return nome.trim().split(/\s+/)[0];
   }
 
-  // botões de mostrar/ocultar senha (o olhinho) de qualquer tela
+  // Os dois desenhos do olhinho: aberto (a senha está escondida) e fechado (a senha está à mostra)
+  var OLHO_ABERTO = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+  var OLHO_FECHADO = '<path d="M3 10c2.6 4.6 15.4 4.6 18 0"/><path d="M12 15.2V18"/><path d="M7.4 14.2 6 16.6"/><path d="M16.6 14.2 18 16.6"/><path d="M4 11.6 2.4 13.4"/><path d="M20 11.6l1.6 1.8"/>';
+
+  // botões de mostrar/ocultar senha (o olhinho) de qualquer tela:
+  // com a senha à mostra o olho fica FECHADO; com a senha escondida o olho fica aberto
   function ativarBotoesSenha() {
     document.querySelectorAll(".toggle-senha").forEach(function (botao) {
+      var alvo = porId(botao.dataset.alvo);
+      var desenho = botao.querySelector("svg");
+      function atualizar(mostrando) {
+        if (desenho) desenho.innerHTML = mostrando ? OLHO_FECHADO : OLHO_ABERTO;
+        botao.setAttribute("aria-pressed", String(mostrando));
+        botao.setAttribute("aria-label", mostrando ? "Hide password" : "Show password");
+      }
+      if (alvo) atualizar(alvo.type !== "password");
       botao.addEventListener("click", function () {
-        var alvo = porId(botao.dataset.alvo);
         var mostrar = alvo.type === "password";
         alvo.type = mostrar ? "text" : "password";
-        botao.setAttribute("aria-pressed", String(mostrar));
-        botao.setAttribute("aria-label", mostrar ? "Hide password" : "Show password");
+        atualizar(mostrar);
       });
     });
   }
