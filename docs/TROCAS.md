@@ -110,3 +110,28 @@ A antiga página Requests tinha tudo junto. Agora são **duas abas** na aba late
 - Peças comuns das duas telas (capa, data, link do chat, ordem) ficam em `js/trocas-comum.js`. Os estilos continuam em `css/pedidos.css`.
 - Nada mudou no banco.
 - **Testado:** só com dados simulados (sem login, fora do navegador de verdade): separação entre pendentes e "Past requests", contadores, telas vazias, links para Chats e títulos com HTML mostrados como texto. **Não testado** ainda no site com contas de verdade: pedir, aceitar e ver a troca aparecer em Chats, e a aparência no celular.
+
+## Doações (sem aceitar nem recusar)
+
+Regra do projeto: **quem tem um livro para doar não pode negar o pedido**. Por isso a doação não tem convite nem
+Accept/Decline: a conversa abre na hora.
+
+- **Pedir:** na home, nos detalhes de um exemplar com oferta **Donate**, aparece **Request this book**. Com **Either** aparecem os dois
+  botões, **Request a swap** e **Request as a donation**. Uma janela explica que o dono não pode dizer não e que o exemplar fica reservado.
+  Ao confirmar (`pedir_doacao(exemplar)`), a pessoa vai direto para o chat (`troca.html?id=...`).
+- **O que o banco faz:** trava o exemplar, marca `disponivel = false` (**reserva**), cria o pedido já como `atendido` com `tipo = 'doacao'`, o convite já
+  como `aceito` e a troca sem exemplar do solicitante, e avisa o doador (`doacao-pedida`, com link **Open chat**).
+- **Dois pedidos para o mesmo exemplar:** só o primeiro vence. O outro recebe `exemplar-indisponivel`.
+- **Limites:** no máximo **3 doações em andamento** por pessoa (`limite-de-doacoes`). Pedir de novo o mesmo livro enquanto a doação está em andamento
+  devolve a mesma conversa (`ja_existia`).
+- **Não pode:** pedir o próprio exemplar, ou um exemplar que só está para troca.
+- **Chat, confirmação dos dois, cancelar e denunciar:** iguais aos da troca, com textos próprios ("Donation done", "Cancel donation",
+  "Did you hand over the book?"). **Cancelar** (qualquer um dos dois) devolve o exemplar às ofertas.
+- **Avisos:** `doacao-pedida`, `doacao-confirmar`, `doacao-concluida`, `doacao-cancelada` (sem a palavra "swap").
+- **Onde aparece:** só em **Chats** (cartão "Donation with …"). Não aparece em **Requests**, porque não há nada a responder
+  (`meus_convites` e `meus_pedidos` listam só pedidos do tipo `troca`).
+- **Banco:** migrações `20261223000000_doacoes.sql` e `20261223000100_doacoes_fora_de_requests.sql`. `pedidos_troca` ganhou `tipo` (`troca` | `doacao`);
+  `concluir_troca`, `desfazer_confirmacao`, `cancelar_troca` e `minhas_trocas` (que agora devolve `tipo`) conhecem os dois tipos.
+- **Painel dos devs:** a aba "Swaps and donations" conta trocas e doações separadas. Na planilha de contas, **Swaps** = trocas concluídas de que a pessoa
+  participou e **Donations** = doações concluídas que ela **fez** (como doadora). Quem recebeu não ganha ponto.
+- **Depois de concluída:** nada muda de dono no banco (como na troca). Quem recebeu cadastra o livro em **Add a book** se quiser.

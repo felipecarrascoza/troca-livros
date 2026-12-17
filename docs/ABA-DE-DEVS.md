@@ -21,7 +21,7 @@ Na aba **Accounts**, o quadrado "student accounts" tem um botão **View accounts
 | First name | só o primeiro nome (sem sobrenome); "—" se a pessoa não terminou o cadastro |
 | Grade | o ano escolar do perfil (Sixth grade ... Graduated) |
 | Books | quantos exemplares a pessoa cadastrou |
-| Swaps / Donations | **sempre 0 por enquanto**: o site ainda não registra trocas nem doações |
+| Swaps / Donations | **Swaps:** trocas concluídas de que a pessoa participou. **Donations:** doações concluídas que ela **fez** como doadora (quem recebeu não conta) |
 
 - **Filter** (botão no topo): escolher uma **grade** (ou "All grades") e a ordem: **A–Z** (padrão, sem ligar para
   maiúsculas), **doações crescente** ou **decrescente** (empate desempata A–Z). **Reset** volta ao padrão. Tudo é feito
@@ -38,7 +38,7 @@ Na aba **Accounts**, o quadrado "student accounts" tem um botão **View accounts
 - **No banco:** `dev_contas()` (a lista) e `dev_livros_da_conta(uuid)` (os livros de uma pessoa), em
   `supabase/migrations/20261216000000_dev_contas.sql`. As duas recusam (erro 42501) quem não é dev e **não devolvem
   e-mail nem sobrenome**. Cada linha leva um **código interno da conta** (não aparece na tela), só para pedir os livros dela.
-- **Para ligar trocas e doações** quando existir a tabela de trocas: trocar os dois `0` marcados com `TODO` em `dev_contas()`.
+- **Trocas e doações** já são contadas por `dev_contas()` (migração `20261223000000_doacoes.sql`). A aba **Swaps and donations** do painel mostra em andamento, concluídas e canceladas de cada tipo.
 
 ### Atualização automática dos números
 Não há mais botão "Refresh numbers". Com o painel aberto, **a cada 30 segundos** o site pergunta ao banco os

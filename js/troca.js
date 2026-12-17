@@ -73,11 +73,27 @@
     return false;
   }
 
+  // palavras da tela conforme o tipo: troca (swap) ou doação (donation)
+  function ehDoacao() { return !!troca && troca.tipo === "doacao"; }
+  function palavra() { return ehDoacao() ? "donation" : "swap"; }
+
   function mostrarTroca() {
-    porId("titulo").textContent = "Swap with " + (troca.outra_pessoa || "someone");
+    var doacao = ehDoacao();
+    var P = palavra();
+    document.title = (doacao ? "Donation chat" : "Swap chat") + " | Book Swap";
+    porId("titulo").textContent = (doacao ? "Donation with " : "Swap with ") + (troca.outra_pessoa || "someone");
     var da = (troca.livro_que_eu_dou && troca.livro_que_eu_dou.titulo) || "a book";
     var recebo = (troca.livro_que_eu_recebo && troca.livro_que_eu_recebo.titulo) || "a book";
-    porId("livros").textContent = "You give \u201c" + da + "\u201d \u00b7 You get \u201c" + recebo + "\u201d";
+    // doação: quem doa só "dá", quem pediu só "recebe"
+    porId("livros").textContent = doacao
+      ? (troca.eu_pedi ? "You get \u201c" + recebo + "\u201d (donation)" : "You give \u201c" + da + "\u201d (donation)")
+      : "You give \u201c" + da + "\u201d \u00b7 You get \u201c" + recebo + "\u201d";
+    porId("botao-concluir").textContent = doacao ? "Donation done" : "Swap done";
+    porId("botao-cancelar").textContent = doacao ? "Cancel donation" : "Cancel swap";
+    porId("sem-mensagens").textContent = doacao
+      ? "No messages yet. Say hi and agree on when and where to hand over the book."
+      : "No messages yet. Say hi and agree on when and where to swap the books.";
+    porId("aviso-privacidade").textContent = "Be kind and keep it about the " + P + ". Don't share personal details, like your address or phone number. If someone reports this chat, the site team can read it.";
     var estado = porId("estado");
     estado.textContent = ESTADOS[troca.status] || troca.status;
     estado.className = "troca__estado troca__estado--" + troca.status;
@@ -89,11 +105,11 @@
     porId("botao-desfazer").hidden = !euConfirmei;
     var espera = porId("espera");
     espera.hidden = !(aberta && euConfirmei);
-    espera.textContent = "You said the swap is done. Waiting for " + outra + " to confirm.";
+    espera.textContent = "You said the " + P + " is done. Waiting for " + outra + " to confirm.";
     if (!outraConfirmou) dispensouPergunta(false);
     var pergunta = porId("pergunta");
     pergunta.hidden = !(aberta && outraConfirmou && !euConfirmei && !dispensouPergunta());
-    porId("pergunta-texto").textContent = outra + " says the swap is done. Did you swap the books?";
+    porId("pergunta-texto").textContent = outra + " says the " + P + " is done. " + (doacao ? "Did you hand over the book?" : "Did you swap the books?");
     var denunciar = porId("botao-denunciar");
     denunciar.textContent = troca.denunciei ? "Reported" : "Report this chat";
     denunciar.disabled = !!troca.denunciei;
@@ -104,8 +120,8 @@
     fechada.hidden = aberta;
     if (!aberta) {
       fechada.textContent = troca.status === "concluida"
-        ? "This swap is done. The chat is closed."
-        : "This swap was cancelled. The chat is closed.";
+        ? "This " + P + " is done. The chat is closed."
+        : "This " + P + " was cancelled. The chat is closed.";
     }
   }
 
@@ -294,9 +310,22 @@
   function abrirConfirmar(chave, origem) {
     if (dialogo.open || !troca || troca.status !== "combinando") return;
     acaoAtual = Object.assign({}, ACOES[chave]);
-    if (chave === "concluir" && troca.outra_confirmou) {
-      acaoAtual.titulo = "Confirm the swap is done?";
-      acaoAtual.texto = (troca.outra_pessoa || "The other person") + " says you already swapped the books. When you confirm, the swap is done and the chat closes.";
+    var doacao = ehDoacao(), P = palavra();
+    if (chave === "concluir") {
+      acaoAtual.titulo = "Mark this " + P + " as done?";
+      acaoAtual.texto = doacao
+        ? "Do this after the book was handed over. The donation closes when both of you confirm."
+        : "Do this after you and the other person swapped the books. The swap closes when both of you confirm.";
+      if (troca.outra_confirmou) {
+        acaoAtual.titulo = "Confirm the " + P + " is done?";
+        acaoAtual.texto = (troca.outra_pessoa || "The other person") + (doacao ? " says the book was handed over. " : " says you already swapped the books. ") + "When you confirm, the " + P + " is done and the chat closes.";
+      }
+    } else if (chave === "cancelar") {
+      acaoAtual.titulo = "Cancel this " + P + "?";
+      acaoAtual.texto = doacao
+        ? "The book becomes available again for other people, and the chat will close."
+        : "Both books become available again for other people, and the chat will close.";
+      acaoAtual.botao = "Cancel " + P;
     }
     focoAntes = origem;
     porId("confirmar-titulo").textContent = acaoAtual.titulo;

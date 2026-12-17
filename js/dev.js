@@ -237,6 +237,9 @@
       { chave: "andamento", valor: t.trocas_em_andamento, rotulo: "swaps in progress" },
       { chave: "concluidas", valor: t.trocas_concluidas, rotulo: "swaps done" },
       { chave: "canceladas", valor: t.trocas_canceladas, rotulo: "swaps cancelled" },
+      { chave: "doacoes-andamento", valor: t.doacoes_em_andamento, rotulo: "donations in progress" },
+      { chave: "doacoes-concluidas", valor: t.doacoes_concluidas, rotulo: "donations done" },
+      { chave: "doacoes-canceladas", valor: t.doacoes_canceladas, rotulo: "donations cancelled" },
       { chave: "pedidos", valor: t.pedidos_abertos, rotulo: "open requests" },
       { chave: "denuncias", valor: t.denuncias_abertas, rotulo: "open reports", acao: { texto: "View reports", href: "dev-denuncias.html" } }
     ]);

@@ -442,6 +442,12 @@
     linhaDeDado(dados, "Offer", NOMES_DA_OFERTA[item.oferta] || "");
     var nota = porId("detalhe-nota");
     nota.textContent = "";
+    // troca, doação ou os dois, conforme a oferta deste exemplar
+    var temTroca = item.oferta === "troca" || item.oferta === "ambos";
+    var temDoacao = item.oferta === "doacao" || item.oferta === "ambos";
+    porId("detalhe-pedir").hidden = !temTroca;
+    porId("detalhe-doar").hidden = !temDoacao;
+    porId("detalhe-doar").textContent = temTroca ? "Request as a donation" : "Request this book";
     dialogo.showModal();
     porId("detalhe-fechar").focus();
     // a observação do dono (se houver) chega logo depois
@@ -454,6 +460,8 @@
   /* ---------- pedir uma troca ---------- */
   var MENSAGENS_DE_ERRO = {
     "sem-donos": "No one has this book available for a swap right now.",
+    "exemplar-indisponivel": "Someone else just asked for this copy. Try another one or come back later.",
+    "limite-de-doacoes": "You already have 3 donations in progress. Finish or cancel one first.",
     "limite-de-pedidos": "You already have 5 open requests. Cancel one or wait for an answer first.",
     "sem-livros-para-oferecer": "You need at least one available book marked for swap before you can ask for one. Add a book first.",
     "perfil-incompleto": "Finish your profile before asking for a swap.",
@@ -579,6 +587,65 @@
       botaoEnviar.textContent = "Send request";
       erroPedir.textContent = textoDoErro(err);
       atualizarBotaoEnviar();
+    }
+  });
+
+  /* ---------- pedir uma doação ---------- */
+  // Quem doa não aceita nem recusa: ao confirmar, o exemplar é reservado e a conversa abre na hora.
+  var dialogoDoar = porId("dialogo-doar");
+  var formDoar = porId("form-doar");
+  var botaoDoar = porId("doar-enviar");
+  var erroDoar = porId("doar-erro");
+  var enviandoDoacao = false;
+
+  function fecharDoar() {
+    if (!dialogoDoar.open || dialogoDoar.classList.contains("is-saindo")) return;
+    if (semMovimento()) { dialogoDoar.close(); return; }
+    var feito = false;
+    function fim() {
+      if (feito) return;
+      feito = true;
+      dialogoDoar.removeEventListener("animationend", aoAcabar);
+      dialogoDoar.classList.remove("is-saindo");
+      if (dialogoDoar.open) dialogoDoar.close();
+    }
+    function aoAcabar(e) { if (e.target === dialogoDoar) fim(); }
+    dialogoDoar.addEventListener("animationend", aoAcabar);
+    dialogoDoar.classList.add("is-saindo");
+    window.setTimeout(fim, 400);
+  }
+  dialogoDoar.addEventListener("cancel", function (e) { e.preventDefault(); if (!enviandoDoacao) fecharDoar(); });
+  dialogoDoar.addEventListener("click", function (e) { if (e.target === dialogoDoar && !enviandoDoacao) fecharDoar(); });
+  porId("doar-cancelar").addEventListener("click", function () { if (!enviandoDoacao) fecharDoar(); });
+
+  porId("detalhe-doar").addEventListener("click", function () {
+    if (!itemAberto || dialogoDoar.open) return;
+    erroDoar.textContent = "";
+    botaoDoar.disabled = false;
+    porId("doar-texto").textContent = "You are asking for \u201c" + (itemAberto.titulo || "this book") +
+      "\u201d as a donation. The owner can\u2019t say no: the copy is reserved for you and a chat opens with them to arrange the handover.";
+    dialogoDoar.showModal();
+    porId("doar-cancelar").focus();
+  });
+
+  formDoar.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (enviandoDoacao || !itemAberto || !itemAberto.exemplar) return;
+    enviandoDoacao = true;
+    botaoDoar.disabled = true;
+    botaoDoar.textContent = "Asking\u2026";
+    erroDoar.textContent = "";
+    try {
+      var r = await window.TROCA_CLIENTE.rpc("pedir_doacao", { p_exemplar: itemAberto.exemplar });
+      if (r.error) throw r.error;
+      var id = r.data && r.data.troca_id;
+      if (!id || !/^[0-9a-f-]{36}$/i.test(id)) throw new Error("sem id");
+      window.location.href = "troca.html?id=" + encodeURIComponent(id);
+    } catch (err) {
+      enviandoDoacao = false;
+      botaoDoar.textContent = "Yes, ask for it";
+      botaoDoar.disabled = false;
+      erroDoar.textContent = textoDoErro(err);
     }
   });
 

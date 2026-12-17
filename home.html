@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171720">
-  <link rel="stylesheet" href="css/auth.css?v=202612171720">
-  <link rel="stylesheet" href="css/shell.css?v=202612171720">
-  <link rel="stylesheet" href="css/livro.css?v=202612171720">
-  <link rel="stylesheet" href="css/busca.css?v=202612171720">
-  <link rel="stylesheet" href="css/motion.css?v=202612171720">
+  <link rel="stylesheet" href="css/style.css?v=202612171745">
+  <link rel="stylesheet" href="css/auth.css?v=202612171745">
+  <link rel="stylesheet" href="css/shell.css?v=202612171745">
+  <link rel="stylesheet" href="css/livro.css?v=202612171745">
+  <link rel="stylesheet" href="css/busca.css?v=202612171745">
+  <link rel="stylesheet" href="css/motion.css?v=202612171745">
 </head>
 <body class="app-page" data-page="home">
 
@@ -118,7 +118,21 @@
     <div class="dialogo__botoes">
       <button type="button" class="dialogo__alterar" id="detalhe-fechar">Close</button>
       <button type="button" class="dialogo__manter" id="detalhe-pedir">Request a swap</button>
+      <button type="button" class="dialogo__manter" id="detalhe-doar" hidden>Request this book</button>
     </div>
+  </dialog>
+
+  <!-- Pedir uma doação: quem doa não aceita nem recusa; a conversa abre na hora (js/busca.js) -->
+  <dialog class="dialogo" id="dialogo-doar" aria-labelledby="doar-titulo" aria-describedby="doar-texto">
+    <form id="form-doar" novalidate>
+      <h2 id="doar-titulo">Ask for this book as a donation?</h2>
+      <p id="doar-texto"></p>
+      <p class="field__error" id="doar-erro" role="alert"></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="dialogo__alterar" id="doar-cancelar" autofocus>Cancel</button>
+        <button type="submit" class="dialogo__manter" id="doar-enviar">Yes, ask for it</button>
+      </div>
+    </form>
   </dialog>
 
   <!-- Pedir uma troca: todos os seus livros disponíveis para troca são oferecidos automaticamente (js/busca.js) -->
@@ -140,11 +154,11 @@
   </dialog>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171720"></script>
-  <script src="js/shell.js?v=202612171720"></script>
-  <script src="js/generos.js?v=202612171720"></script>
-  <script src="js/avisos.js?v=202612171720"></script>
-  <script src="js/busca.js?v=202612171720"></script>
-  <script src="js/home.js?v=202612171720"></script>
+  <script src="js/supabase-config.js?v=202612171745"></script>
+  <script src="js/shell.js?v=202612171745"></script>
+  <script src="js/generos.js?v=202612171745"></script>
+  <script src="js/avisos.js?v=202612171745"></script>
+  <script src="js/busca.js?v=202612171745"></script>
+  <script src="js/home.js?v=202612171745"></script>
 </body>
 </html>

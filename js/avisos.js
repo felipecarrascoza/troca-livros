@@ -28,7 +28,8 @@
     return nomes.slice(0, -1).join(", ") + " and " + nomes[nomes.length - 1];
   }
 
-  var TIPOS_DE_TROCA = ["pedido-de-troca", "troca-aceita", "troca-concluida", "troca-cancelada", "troca-confirmar"];
+  var TIPOS_DE_TROCA = ["pedido-de-troca", "troca-aceita", "troca-concluida", "troca-cancelada", "troca-confirmar",
+                        "doacao-pedida", "doacao-confirmar", "doacao-concluida", "doacao-cancelada"];
 
   function textoDoAviso(a) {
     var titulo = a.titulo_livro ? "\u201c" + a.titulo_livro + "\u201d" : "a book";
@@ -37,6 +38,10 @@
     if (a.tipo === "troca-concluida") return "Your swap for " + titulo + " was marked as done.";
     if (a.tipo === "troca-confirmar") return "The other person says the swap for " + titulo + " is done. Please confirm.";
     if (a.tipo === "troca-cancelada") return "The swap for " + titulo + " was cancelled.";
+    if (a.tipo === "doacao-pedida") return "Someone asked for " + titulo + " as a donation. Open the chat to arrange the handover.";
+    if (a.tipo === "doacao-confirmar") return "The other person says the donation of " + titulo + " is done. Please confirm.";
+    if (a.tipo === "doacao-concluida") return "Your donation of " + titulo + " was marked as done.";
+    if (a.tipo === "doacao-cancelada") return "The donation of " + titulo + " was cancelled.";
     var nomes = (a.campos || []).map(function (k) { return NOMES_DOS_CAMPOS[k]; }).filter(Boolean);
     var quais = nomes.length ? " (" + juntar(nomes) + ")" : "";
     var livro = a.titulo_livro ? "\u201c" + a.titulo_livro + "\u201d" : "one of your books";
@@ -74,7 +79,7 @@
       linha.setAttribute("role", "status");
       linha.appendChild(el("p", "aviso__texto", textoDoAviso(a)));
       if (TIPOS_DE_TROCA.indexOf(a.tipo) !== -1) {
-        var paraChat = a.tipo === "troca-confirmar" && /^[0-9a-f-]{36}$/i.test(a.referencia_id || "");
+        var paraChat = (a.tipo === "troca-confirmar" || a.tipo === "doacao-pedida" || a.tipo === "doacao-confirmar") && /^[0-9a-f-]{36}$/i.test(a.referencia_id || "");
         // pedido recebido vai para Requests; troca aceita, concluída ou cancelada vai para Chats
         var paraRequests = a.tipo === "pedido-de-troca";
         var ver = el("a", "aviso__link", paraChat ? "Open chat" : (paraRequests ? "See requests" : "See chats"));

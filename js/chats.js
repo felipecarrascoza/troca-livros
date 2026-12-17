@@ -11,10 +11,13 @@
   var ROTULO_TROCA = { combinando: "In progress", concluida: "Done", cancelada: "Cancelled" };
 
   function cartaoTroca(t) {
+    var doacao = t.tipo === "doacao";
+    var P = doacao ? "donation" : "swap";
     var li = el("li", "pedido");
-    li.appendChild(U.capa(t.livro_que_eu_recebo));
+    // doação: a capa é a do livro doado (quem pediu recebe; quem doa dá)
+    li.appendChild(U.capa(doacao ? (t.livro_que_eu_recebo || t.livro_que_eu_dou) : t.livro_que_eu_recebo));
     var corpo = el("div", "pedido__corpo");
-    corpo.appendChild(el("h3", "pedido__titulo", "Swap with " + (t.outra_pessoa || "someone")));
+    corpo.appendChild(el("h3", "pedido__titulo", (doacao ? "Donation with " : "Swap with ") + (t.outra_pessoa || "someone")));
     corpo.appendChild(el("p", "pedido__data", U.data(t.criado_em)));
     var extra = "";
     if (t.status === "combinando") {
@@ -23,8 +26,11 @@
       else if (t.outra_confirmou && !t.eu_confirmei) extra = " \u00b7 " + nome + " says it's done, waiting for you";
     }
     corpo.appendChild(el("p", "pedido__estado pedido__estado--" + (t.status === "combinando" ? "aceito" : "encerrado"), (ROTULO_TROCA[t.status] || t.status) + extra));
-    corpo.appendChild(el("p", "pedido__dica",
-      "You give \u201c" + ((t.livro_que_eu_dou && t.livro_que_eu_dou.titulo) || "a book") + "\u201d \u00b7 You get \u201c" + ((t.livro_que_eu_recebo && t.livro_que_eu_recebo.titulo) || "a book") + "\u201d"));
+    var dou = "\u201c" + ((t.livro_que_eu_dou && t.livro_que_eu_dou.titulo) || "a book") + "\u201d";
+    var recebo = "\u201c" + ((t.livro_que_eu_recebo && t.livro_que_eu_recebo.titulo) || "a book") + "\u201d";
+    corpo.appendChild(el("p", "pedido__dica", doacao
+      ? (t.eu_pedi ? "You get " + recebo + " (donation)" : "You give " + dou + " (donation)")
+      : "You give " + dou + " \u00b7 You get " + recebo));
     var botoes = el("div", "pedido__botoes");
     botoes.appendChild(U.linkDoChat(t.id, t.status === "combinando" ? "Open chat" : "See chat"));
     corpo.appendChild(botoes);
