@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171720">
-  <link rel="stylesheet" href="css/auth.css?v=202612171720">
-  <link rel="stylesheet" href="css/shell.css?v=202612171720">
-  <link rel="stylesheet" href="css/livro.css?v=202612171720">
-  <link rel="stylesheet" href="css/pedidos.css?v=202612171720">
-  <link rel="stylesheet" href="css/motion.css?v=202612171720">
+  <link rel="stylesheet" href="css/style.css?v=202612171715">
+  <link rel="stylesheet" href="css/auth.css?v=202612171715">
+  <link rel="stylesheet" href="css/shell.css?v=202612171715">
+  <link rel="stylesheet" href="css/livro.css?v=202612171715">
+  <link rel="stylesheet" href="css/pedidos.css?v=202612171715">
+  <link rel="stylesheet" href="css/motion.css?v=202612171715">
 </head>
 <body class="app-page" data-page="pedidos">
 
@@ -25,7 +25,7 @@
 
       <header class="pedidos-cab">
         <h1 id="titulo">Requests</h1>
-        <p class="livro-lead">Swap requests waiting for an answer. Swaps that were accepted are in <a href="chats.html">Chats</a>.</p>
+        <p class="livro-lead">Swap requests you received and the ones you sent.</p>
       </header>
 
       <p class="pedidos-carregando" id="carregando" role="status">Loading your requests…</p>
@@ -36,31 +36,30 @@
       </div>
 
       <div id="blocos" hidden>
+        <section class="pedidos-bloco" id="bloco-trocas" aria-labelledby="titulo-trocas" hidden>
+          <h2 id="titulo-trocas">Swaps <span class="pedidos-conta" id="conta-trocas"></span></h2>
+          <ul class="pedidos-lista" id="lista-trocas"></ul>
+        </section>
+
         <section class="pedidos-bloco" aria-labelledby="titulo-recebidos">
           <h2 id="titulo-recebidos">Received <span class="pedidos-conta" id="conta-recebidos"></span></h2>
-          <p class="pedidos-vazio-texto" id="vazio-recebidos" hidden>No requests waiting for you right now.</p>
+          <p class="pedidos-vazio-texto" id="vazio-recebidos" hidden>Nobody has asked for one of your books yet.</p>
           <ul class="pedidos-lista" id="lista-recebidos"></ul>
         </section>
 
         <section class="pedidos-bloco" aria-labelledby="titulo-enviados">
           <h2 id="titulo-enviados">Sent <span class="pedidos-conta" id="conta-enviados"></span></h2>
-          <p class="pedidos-vazio-texto" id="vazio-enviados" hidden>You have no open requests. Find a book on the <a href="home.html">home page</a>.</p>
+          <p class="pedidos-vazio-texto" id="vazio-enviados" hidden>You haven't asked for any book yet. Find one on the <a href="home.html">home page</a>.</p>
           <ul class="pedidos-lista" id="lista-enviados"></ul>
         </section>
-
-        <details class="pedidos-bloco pedidos-antigos" id="bloco-antigos" hidden>
-          <summary><h2>Past requests <span class="pedidos-conta" id="conta-antigos"></span></h2></summary>
-          <ul class="pedidos-lista" id="lista-antigos"></ul>
-        </details>
       </div>
 
     </section>
   </main>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171720"></script>
-  <script src="js/shell.js?v=202612171720"></script>
-  <script src="js/trocas-comum.js?v=202612171720"></script>
-  <script src="js/pedidos.js?v=202612171720"></script>
+  <script src="js/supabase-config.js?v=202612171715"></script>
+  <script src="js/shell.js?v=202612171715"></script>
+  <script src="js/pedidos.js?v=202612171715"></script>
 </body>
 </html>

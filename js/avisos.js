@@ -75,10 +75,8 @@
       linha.appendChild(el("p", "aviso__texto", textoDoAviso(a)));
       if (TIPOS_DE_TROCA.indexOf(a.tipo) !== -1) {
         var paraChat = a.tipo === "troca-confirmar" && /^[0-9a-f-]{36}$/i.test(a.referencia_id || "");
-        // pedido recebido vai para Requests; troca aceita, concluída ou cancelada vai para Chats
-        var paraRequests = a.tipo === "pedido-de-troca";
-        var ver = el("a", "aviso__link", paraChat ? "Open chat" : (paraRequests ? "See requests" : "See chats"));
-        ver.href = paraChat ? "troca.html?id=" + encodeURIComponent(a.referencia_id) : (paraRequests ? "pedidos.html" : "chats.html");
+        var ver = el("a", "aviso__link", paraChat ? "Open chat" : "See requests");
+        ver.href = paraChat ? "troca.html?id=" + encodeURIComponent(a.referencia_id) : "pedidos.html";
         linha.appendChild(ver);
       }
       var botao = el("button", "aviso__ok", "Got it");

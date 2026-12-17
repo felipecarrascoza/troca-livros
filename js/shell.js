@@ -30,8 +30,7 @@
     adicionar: '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z"/><path d="M12 9v6M9 12h6"/>',
     buscar: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/>',
     livros: '<path d="M4 5h4v15H4zM10 5h4v15h-4zM16.5 6.5l3.6-.9 3 14-3.6.9z"/>',
-    pedidos: '<path d="M7 7h12l-3-3M17 17H5l3 3"/><path d="M19 7v0M5 17v0"/>',
-    chats: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12Z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/>'
+    pedidos: '<path d="M7 7h12l-3-3M17 17H5l3 3"/><path d="M19 7v0M5 17v0"/>'
   };
 
   // Itens da aba lateral, em ordem. "breve" = ainda não existe.
@@ -39,8 +38,7 @@
     { id: "home", texto: "Home", href: "home.html", icone: "home" },
     { id: "cadastrar-livro", texto: "Add a book", href: "cadastrar-livro.html", icone: "adicionar" },
     { id: "meus-livros", texto: "My books", href: "meus-livros.html", icone: "livros" },
-    { id: "pedidos", texto: "Requests", href: "pedidos.html", icone: "pedidos" },
-    { id: "chats", texto: "Chats", href: "chats.html", icone: "chats" }
+    { id: "pedidos", texto: "Requests", href: "pedidos.html", icone: "pedidos" }
   ];
 
   function el(tag, classe, texto) {
