@@ -1,0 +1,49 @@
+# Esquema de troca
+
+## Como funciona
+
+1. Uma pessoa (o **solicitante**) pede um livro e marca quais livros dela aceita oferecer em troca (`pedir_troca`).
+2. Todos os donos disponíveis desse livro (com oferta "troca" ou "ambos") recebem um **convite** e um aviso. Um convite por dono.
+3. Cada dono vê o solicitante (só o **primeiro nome**) e os livros que ele oferece (`meus_convites`). Pode **recusar** ou **aceitar escolhendo um dos livros** (`responder_convite`).
+4. O **primeiro a aceitar** fecha o pedido: os outros convites viram "encerrado", nasce a **troca** e os dois exemplares ficam indisponíveis.
+5. Os dois combinam por **chat de texto** (`enviar_mensagem`, `mensagens_da_troca`). Qualquer um pode marcar **concluída** (`concluir_troca`) ou **cancelar** (`cancelar_troca`, que devolve os dois exemplares às ofertas).
+
+## Estado
+
+- **Fase 1 (feita):** só o banco. A migração é `supabase/migrations/20261219000000_esquema_de_troca.sql`. Ainda **não há tela**: o botão "Request a swap" continua como "coming soon".
+- Fases seguintes: pedir/responder (telas), chat, denúncia no chat.
+
+## Tabelas
+
+`pedidos_troca`, `ofertas_pedido`, `convites_troca`, `trocas`, `mensagens`. Todas têm RLS ligada e **nenhuma policy, de propósito**: o site não lê nem grava nelas direto. Tudo passa pelas funções (security definer), que conferem quem está chamando. O Supabase mostra isso como aviso INFO ("RLS enabled, no policy"); é esperado.
+
+## Funções (só quem fez login chama; `anon` é recusado)
+
+| Função | O que faz |
+|---|---|
+| `donos_do_livro(isbn)` | quantas pessoas (além de mim) têm o livro para troca |
+| `pedir_troca(isbn, exemplares[])` | cria o pedido e os convites; se já existe um pedido aberto, devolve o mesmo |
+| `responder_convite(convite, aceitar, exemplar_escolhido)` | recusa, ou aceita e abre a troca |
+| `cancelar_pedido(pedido)` | o solicitante cancela; convites pendentes se encerram |
+| `enviar_mensagem(troca, texto)` / `mensagens_da_troca(troca)` | chat (500 caracteres, 30 por minuto) |
+| `concluir_troca(troca)` / `cancelar_troca(troca)` | fecha a troca |
+| `meus_convites()` / `meus_pedidos()` / `minhas_trocas()` | leituras para as telas |
+
+Erros voltam como texto curto no `message` (`sem-donos`, `oferta-invalida`, `limite-de-pedidos`, `pedido-encerrado`, `convite-ja-respondido`, `oferta-indisponivel`, `troca-encerrada`, `texto-invalido`, `muitas-mensagens`...). A tela traduz cada um.
+
+## Regras
+
+- No máximo **5 pedidos abertos** por pessoa, e **um pedido aberto por livro**.
+- Só entram exemplares **disponíveis** com oferta **troca** ou **ambos** (doação pura não entra).
+- Se um exemplar deixa de estar disponível, os convites pendentes dele se encerram (gatilho).
+- Duas pessoas aceitando ao mesmo tempo: o banco trava o pedido primeiro, então só uma vence e a outra recebe `pedido-encerrado`.
+- O texto do chat é guardado como texto simples; a tela deve mostrá-lo com `textContent`.
+- Avisos novos (`pedido-de-troca`, `troca-aceita`, `troca-concluida`, `troca-cancelada`) ficam na tabela `avisos`. A home ainda só mostra os avisos de livro alterado por dev; os novos serão mostrados na fase 2.
+
+## Privacidade
+
+Só o primeiro nome aparece para a outra pessoa. Nunca e-mail, sobrenome, ano ou programa. A leitura do chat por devs (só conversas denunciadas) ainda não existe; é a fase 4.
+
+## Testado
+
+Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválida, doação pura fora da troca, convite de outra pessoa, chat entre os dois, estranho barrado no chat, cancelamento devolvendo os exemplares, nova troca e conclusão, e `anon` sem acesso a nenhuma função.

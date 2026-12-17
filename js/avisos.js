@@ -45,6 +45,7 @@
     try {
       r = await c.from("avisos")
         .select("id, tipo, isbn13, titulo_livro, campos, criado_em")
+        .eq("tipo", "livro-alterado-por-dev")
         .is("lido_em", null)
         .order("criado_em", { ascending: false })
         .limit(10);
