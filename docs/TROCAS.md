@@ -47,3 +47,14 @@ Só o primeiro nome aparece para a outra pessoa. Nunca e-mail, sobrenome, ano ou
 ## Testado
 
 Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválida, doação pura fora da troca, convite de outra pessoa, chat entre os dois, estranho barrado no chat, cancelamento devolvendo os exemplares, nova troca e conclusão, e `anon` sem acesso a nenhuma função.
+
+
+## Telas da fase 2 (pedir e responder)
+
+- **Pedir:** na home, ao abrir os detalhes de um livro, o botão **Request a swap** abre uma janela com os seus livros disponíveis para troca (oferta "Swap" ou "Either"). Você marca de 1 a 10 e envia (`pedir_troca`). Se você não tem nenhum livro assim, a janela diz para cadastrar um antes. Pedir o mesmo livro de novo reaproveita o pedido aberto. Erros conhecidos (sem donos, limite de 5 pedidos abertos, oferta inválida) viram mensagens em inglês.
+- **Aba Requests** (`pedidos.html`, `js/pedidos.js`, `css/pedidos.css`), na aba lateral:
+  - **Received:** convites para você (`meus_convites`). Você vê o primeiro nome de quem pediu e só os livros que a pessoa marcou. Escolha um e clique **Accept**, ou **Decline**. Convites já respondidos ou encerrados aparecem sem botões.
+  - **Sent:** seus pedidos (`meus_pedidos`), com quantas pessoas receberam, quantas ainda não responderam e quantas recusaram. **Cancel request** encerra todos os convites pendentes. Quando alguém aceita, o pedido aparece como **Accepted**.
+- **Avisos na home e em My books:** pedido recebido, pedido aceito, troca concluída e troca cancelada aparecem com o link **See requests**.
+- **Ainda não existe:** o chat e o "Swap done" (fase 3). Os cartões aceitos dizem que o chat vem em breve.
+- **Testado** no navegador, com 4 contas de teste no banco real (34 de 34): pedir, repetir o pedido, receber, recusar, aceitar, convite encerrado para quem ficou de fora, avisos, texto com HTML mostrado como texto e celular de 390 px.

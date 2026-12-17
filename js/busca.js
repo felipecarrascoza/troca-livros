@@ -392,6 +392,7 @@
   /* ---------- detalhes de um livro ---------- */
   var dialogo = porId("dialogo-oferta");
   var focoDoDialogo = null;
+  var itemAberto = null;
 
   function fecharDialogo() {
     if (!dialogo.open || dialogo.classList.contains("is-saindo")) return;
@@ -426,6 +427,7 @@
   async function abrirDetalhes(item, foco) {
     if (dialogo.open) return;
     focoDoDialogo = foco;
+    itemAberto = item;
     var capa = porId("detalhe-capa");
     capa.textContent = "";
     var nova = capaDaCaixa(item);
@@ -447,6 +449,151 @@
       var r = await window.TROCA_CLIENTE.from("exemplares").select("observacao").eq("id", item.exemplar).maybeSingle();
       if (!r.error && r.data && r.data.observacao && dialogo.open) nota.textContent = "Owner\u2019s note: " + r.data.observacao;
     } catch (e) { /* sem nota */ }
+  }
+
+  /* ---------- pedir uma troca ---------- */
+  var MENSAGENS_DE_ERRO = {
+    "sem-donos": "No one has this book available for a swap right now.",
+    "limite-de-pedidos": "You already have 5 open requests. Cancel one or wait for an answer first.",
+    "oferta-invalida": "One of the books you picked can't be offered. Pick again.",
+    "perfil-incompleto": "Finish your profile before asking for a swap.",
+    "livro-nao-encontrado": "This book is no longer in the catalog.",
+    "sem-login": "Please log in again."
+  };
+
+  function textoDoErro(e) {
+    var m = (e && e.message) ? String(e.message) : "";
+    var achou = Object.keys(MENSAGENS_DE_ERRO).filter(function (k) { return m.indexOf(k) !== -1; })[0];
+    return achou ? MENSAGENS_DE_ERRO[achou] : "We couldn't send the request. Check your connection and try again.";
+  }
+
+  var dialogoPedir = porId("dialogo-pedir");
+  var formPedir = porId("form-pedir");
+  var listaPedir = porId("pedir-lista");
+  var botaoEnviar = porId("pedir-enviar");
+  var erroPedir = porId("pedir-erro");
+  var enviando = false;
+
+  function fecharPedir() {
+    if (!dialogoPedir.open || dialogoPedir.classList.contains("is-saindo")) return;
+    if (semMovimento()) { dialogoPedir.close(); return; }
+    var feito = false;
+    function fim() {
+      if (feito) return;
+      feito = true;
+      dialogoPedir.removeEventListener("animationend", aoAcabar);
+      dialogoPedir.classList.remove("is-saindo");
+      if (dialogoPedir.open) dialogoPedir.close();
+    }
+    function aoAcabar(e) { if (e.target === dialogoPedir) fim(); }
+    dialogoPedir.addEventListener("animationend", aoAcabar);
+    dialogoPedir.classList.add("is-saindo");
+    window.setTimeout(fim, 400);
+  }
+  dialogoPedir.addEventListener("cancel", function (e) { e.preventDefault(); if (!enviando) fecharPedir(); });
+  dialogoPedir.addEventListener("click", function (e) { if (e.target === dialogoPedir && !enviando) fecharPedir(); });
+  porId("pedir-cancelar").addEventListener("click", function () { if (!enviando) fecharPedir(); });
+
+  function atualizarBotaoEnviar() {
+    var marcados = listaPedir.querySelectorAll("input:checked").length;
+    botaoEnviar.disabled = enviando || marcados === 0;
+  }
+
+  async function abrirPedir() {
+    if (!itemAberto || dialogoPedir.open) return;
+    var item = itemAberto;
+    erroPedir.textContent = "";
+    listaPedir.hidden = true;
+    var antigos = listaPedir.querySelectorAll(".pedir__opcao");
+    for (var i = 0; i < antigos.length; i++) antigos[i].remove();
+    var vazio = porId("pedir-vazio");
+    vazio.hidden = true;
+    botaoEnviar.disabled = true;
+    porId("pedir-carregando").hidden = false;
+    porId("pedir-texto").textContent = "You are asking for \u201c" + (item.titulo || "this book") + "\u201d. Everyone who has it will see the books you pick and can accept one of them.";
+    dialogoPedir.showModal();
+    porId("pedir-cancelar").focus();
+
+    try {
+      var conta = await window.TROCA_PRONTO;
+      var r = await window.TROCA_CLIENTE.from("exemplares")
+        .select("id, estado, oferta, livros(titulo, autores)")
+        .eq("dono_id", conta.usuario.id)
+        .eq("disponivel", true)
+        .in("oferta", ["troca", "ambos"])
+        .order("criado_em", { ascending: false })
+        .limit(50);
+      if (r.error) throw r.error;
+      porId("pedir-carregando").hidden = true;
+      if (!dialogoPedir.open) return;
+      var meus = r.data || [];
+      if (!meus.length) {
+        vazio.hidden = false;
+        vazio.textContent = "You need at least one available book marked for swap before you can ask for one. Add a book first.";
+        return;
+      }
+      meus.forEach(function (ex) {
+        var rotulo = el("label", "pedir__opcao");
+        var caixa = document.createElement("input");
+        caixa.type = "checkbox";
+        caixa.value = ex.id;
+        caixa.addEventListener("change", function () {
+          if (listaPedir.querySelectorAll("input:checked").length > 10) caixa.checked = false;
+          atualizarBotaoEnviar();
+        });
+        var texto = el("span", "pedir__texto");
+        texto.appendChild(el("strong", "", (ex.livros && ex.livros.titulo) || "Untitled"));
+        if (ex.livros && ex.livros.autores) texto.appendChild(el("small", "", ex.livros.autores));
+        rotulo.appendChild(caixa);
+        rotulo.appendChild(texto);
+        listaPedir.appendChild(rotulo);
+      });
+      listaPedir.hidden = false;
+      atualizarBotaoEnviar();
+    } catch (e) {
+      porId("pedir-carregando").hidden = true;
+      erroPedir.textContent = "We couldn't load your books. Close this window and try again.";
+    }
+  }
+  porId("detalhe-pedir").addEventListener("click", abrirPedir);
+
+  formPedir.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (enviando || !itemAberto) return;
+    var ids = Array.prototype.map.call(listaPedir.querySelectorAll("input:checked"), function (c) { return c.value; });
+    if (!ids.length) return;
+    enviando = true;
+    botaoEnviar.disabled = true;
+    botaoEnviar.textContent = "Sending…";
+    erroPedir.textContent = "";
+    try {
+      var r = await window.TROCA_CLIENTE.rpc("pedir_troca", { p_isbn: itemAberto.isbn13, p_oferecidos: ids });
+      if (r.error) throw r.error;
+      var res = r.data || {};
+      enviando = false;
+      botaoEnviar.textContent = "Send request";
+      fecharPedir();
+      fecharDialogo();
+      mostrarAviso(res.ja_existia
+        ? "You already had an open request for this book. We kept it."
+        : "Request sent to " + res.convites + (res.convites === 1 ? " person" : " people") + ". You can follow it in Requests.");
+    } catch (err) {
+      enviando = false;
+      botaoEnviar.textContent = "Send request";
+      erroPedir.textContent = textoDoErro(err);
+      atualizarBotaoEnviar();
+    }
+  });
+
+  // aviso rápido no alto da tela (some sozinho); só texto
+  function mostrarAviso(texto) {
+    var velho = document.getElementById("aviso-rapido");
+    if (velho) velho.remove();
+    var p = el("p", "aviso-rapido", texto);
+    p.id = "aviso-rapido";
+    p.setAttribute("role", "status");
+    document.body.appendChild(p);
+    window.setTimeout(function () { if (p.parentNode) p.remove(); }, 6000);
   }
 
   /* ---------- começo ---------- */

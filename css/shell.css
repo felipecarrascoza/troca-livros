@@ -405,6 +405,15 @@ a.cartao-home:hover {
   cursor: pointer;
 }
 
+.aviso__link {
+  font-weight: 700;
+  color: var(--verde-azul-700);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.aviso__link:hover { color: var(--verde-azul-900); }
+.aviso__link:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 2px; }
+
 .aviso__ok:hover { background: var(--verde-azul-100); }
 .aviso__ok:disabled { opacity: 0.6; cursor: progress; }
 .aviso__ok:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 2px; }

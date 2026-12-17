@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171432">
-  <link rel="stylesheet" href="css/auth.css?v=202612171432">
-  <link rel="stylesheet" href="css/shell.css?v=202612171432">
-  <link rel="stylesheet" href="css/livro.css?v=202612171432">
-  <link rel="stylesheet" href="css/busca.css?v=202612171432">
-  <link rel="stylesheet" href="css/motion.css?v=202612171432">
+  <link rel="stylesheet" href="css/style.css?v=202612171449">
+  <link rel="stylesheet" href="css/auth.css?v=202612171449">
+  <link rel="stylesheet" href="css/shell.css?v=202612171449">
+  <link rel="stylesheet" href="css/livro.css?v=202612171449">
+  <link rel="stylesheet" href="css/busca.css?v=202612171449">
+  <link rel="stylesheet" href="css/motion.css?v=202612171449">
 </head>
 <body class="app-page" data-page="home">
 
@@ -117,16 +117,34 @@
     </div>
     <div class="dialogo__botoes">
       <button type="button" class="dialogo__alterar" id="detalhe-fechar">Close</button>
-      <button type="button" class="dialogo__manter" id="detalhe-pedir" disabled>Request this book (coming soon)</button>
+      <button type="button" class="dialogo__manter" id="detalhe-pedir">Request a swap</button>
     </div>
   </dialog>
 
+  <!-- Pedir uma troca: escolher quais dos seus livros você oferece (js/busca.js) -->
+  <dialog class="dialogo dialogo--pedir" id="dialogo-pedir" aria-labelledby="pedir-titulo" aria-describedby="pedir-texto">
+    <form id="form-pedir" novalidate>
+      <h2 id="pedir-titulo">Request a swap</h2>
+      <p id="pedir-texto"></p>
+      <p class="pedir__carregando" id="pedir-carregando" role="status">Loading your books…</p>
+      <fieldset class="pedir__lista" id="pedir-lista" hidden>
+        <legend class="pedir__legenda">Pick the books you would give in exchange (up to 10)</legend>
+      </fieldset>
+      <p class="pedir__vazio" id="pedir-vazio" hidden></p>
+      <p class="field__error" id="pedir-erro" role="alert"></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="dialogo__alterar" id="pedir-cancelar">Cancel</button>
+        <button type="submit" class="dialogo__manter" id="pedir-enviar" disabled>Send request</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171432"></script>
-  <script src="js/shell.js?v=202612171432"></script>
-  <script src="js/generos.js?v=202612171432"></script>
-  <script src="js/avisos.js?v=202612171432"></script>
-  <script src="js/busca.js?v=202612171432"></script>
-  <script src="js/home.js?v=202612171432"></script>
+  <script src="js/supabase-config.js?v=202612171449"></script>
+  <script src="js/shell.js?v=202612171449"></script>
+  <script src="js/generos.js?v=202612171449"></script>
+  <script src="js/avisos.js?v=202612171449"></script>
+  <script src="js/busca.js?v=202612171449"></script>
+  <script src="js/home.js?v=202612171449"></script>
 </body>
 </html>
