@@ -295,7 +295,7 @@
     var quadroDev = porId("dev-busca");
     var quadroDevCorpo = porId("dev-busca-corpo");
     var blocosDev = [];
-    var ordemDosCampos = ["titulo", "autores", "editora", "ano", "paginas", "capa", "descricao"];
+    var ordemDosCampos = ["titulo", "autores", "editora", "ano", "paginas", "capa", "descricao", "idioma"];
 
     function nomeNoQuadro(id) {
       return NOMES_NO_QUADRO_DEV[id] || "Unknown source";
@@ -385,7 +385,55 @@
       observacao: porId("observacao")
     };
 
-    var NOMES_DOS_CAMPOS = { titulo: "title", autores: "author", editora: "publisher", ano: "year", paginas: "pages", capa: "cover", descricao: "description" };
+    var NOMES_DOS_CAMPOS = { titulo: "title", autores: "author", editora: "publisher", ano: "year", paginas: "pages", capa: "cover", descricao: "description", idioma: "language" };
+
+    /* ----- gênero (1 ou 2 da lista fixa) e idioma ----- */
+    var listaGeneros = porId("generos-lista");
+    var generosErro = porId("generos-erro");
+    var campoIdioma = porId("idioma");
+    window.TROCA_GENEROS.lista.forEach(function (g) {
+      var rotulo = document.createElement("label");
+      rotulo.className = "chip-genero";
+      var caixa = document.createElement("input");
+      caixa.type = "checkbox";
+      caixa.name = "genero";
+      caixa.value = g.id;
+      var nome = document.createElement("span");
+      nome.textContent = g.nome;
+      rotulo.appendChild(caixa);
+      rotulo.appendChild(nome);
+      listaGeneros.appendChild(rotulo);
+    });
+    window.TROCA_IDIOMAS.lista.forEach(function (i) {
+      var opcao = document.createElement("option");
+      opcao.value = i.id;
+      opcao.textContent = i.nome;
+      campoIdioma.appendChild(opcao);
+    });
+
+    function generosMarcados() {
+      return Array.prototype.map.call(listaGeneros.querySelectorAll("input:checked"), function (i) { return i.value; });
+    }
+
+    // Com 2 marcados, os outros ficam desligados (só dá para escolher no máximo 2)
+    function atualizarLimiteDeGeneros() {
+      var cheio = generosMarcados().length >= 2;
+      listaGeneros.querySelectorAll("input").forEach(function (i) { i.disabled = cheio && !i.checked; });
+    }
+
+    // travar = o livro já tem gênero no catálogo: aparece marcado e ninguém muda por aqui
+    function definirGeneros(ids, travar) {
+      listaGeneros.querySelectorAll("input").forEach(function (i) { i.checked = ids.indexOf(i.value) !== -1; i.disabled = false; });
+      atual.generosTravados = Boolean(travar);
+      if (travar) listaGeneros.querySelectorAll("input").forEach(function (i) { i.disabled = true; });
+      else atualizarLimiteDeGeneros();
+    }
+
+    listaGeneros.addEventListener("change", function () {
+      generosErro.textContent = "";
+      atualizarLimiteDeGeneros();
+    });
+    campoIdioma.addEventListener("change", function () { mostrarErro(campoIdioma, ""); });
 
     /* ----- informações achadas pelas fontes: fundo verde, aviso ao tentar mudar e a frase de status -----
        Campo ACHADO  = fundo verde claro. Campo que faltou = fundo branco, para a pessoa preencher.
@@ -723,6 +771,11 @@
       chkSemAutor.checked = false;
       chkSemAutor.disabled = false;
       chkCompromisso.checked = false;
+      definirGeneros([], false);
+      generosErro.textContent = "";
+      campoIdioma.value = "";
+      campoIdioma.disabled = false;
+      mostrarErro(campoIdioma, "");
       campos.autores.placeholder = "";
       formLivro.querySelectorAll("input[type=radio]").forEach(function (r) { r.checked = false; });
       porId("compromisso-erro").textContent = "";
@@ -954,6 +1007,16 @@
         atual.autorTravado = !atual.vazios.autores;
         chkSemAutor.disabled = !atual.vazios.autores;
       }
+      // gênero e idioma: o que o catálogo já tem fica travado; o que está vazio a pessoa escolhe
+      var generosDoLivro = dados && Array.isArray(dados.generos) ? dados.generos : [];
+      var idiomaDoLivro = dados && dados.idioma ? dados.idioma : "";
+      campoIdioma.value = idiomaDoLivro;
+      definirGeneros(generosDoLivro, origem === "catalogo" && generosDoLivro.length > 0);
+      if (origem === "catalogo") {
+        atual.vazios.generos = generosDoLivro.length === 0;
+        atual.vazios.idioma = !idiomaDoLivro;
+        campoIdioma.disabled = !atual.vazios.idioma;
+      }
       aplicarCoresEStatus(origem);
       definirCapa(atual.capa);
       aplicarSemAutor();
@@ -1058,7 +1121,7 @@
         // 1) já está no catálogo do site?
         var tCatalogo = Date.now();
         var noCatalogo = await c.from("livros")
-          .select("isbn13,titulo,autores,sem_autor,editora,ano,paginas,capa_url,fonte,descricao")
+          .select("isbn13,titulo,autores,sem_autor,editora,ano,paginas,capa_url,fonte,descricao,generos,idioma")
           .eq("isbn13", r.isbn13)
           .maybeSingle();
         var msCatalogo = Date.now() - tCatalogo;
@@ -1219,12 +1282,21 @@
       porId("compromisso-erro").textContent = prometeu ? "" : "Check the box to promise that your book is in good condition.";
       var oferta = radioEscolhido("oferta", "oferta-erro", "Choose what you want to do with the book.");
       var okObs = limiteDeTexto(campos.observacao, 200, "The note");
+      // gênero: 1 ou 2 (a não ser que o catálogo já tenha); idioma: obrigatório (a não ser que o catálogo já tenha)
+      var generos = generosMarcados();
+      var okGeneros = atual.generosTravados || (generos.length >= 1 && generos.length <= 2);
+      generosErro.textContent = okGeneros ? "" : "Choose 1 or 2 genres.";
+      var idioma = campoIdioma.value;
+      var okIdioma = campoIdioma.disabled || Boolean(idioma);
+      mostrarErro(campoIdioma, okIdioma ? "" : "Choose the language of the book.");
 
       if (!okTitulo) return campos.titulo.focus();
       if (!okAutores) return campos.autores.focus();
       if (!okEditora) return campos.editora.focus();
       if (!ano.ok) return campos.ano.focus();
       if (!paginas.ok) return campos.paginas.focus();
+      if (!okGeneros) return listaGeneros.querySelector("input").focus();
+      if (!okIdioma) return campoIdioma.focus();
       if (!oferta) return formLivro.querySelector("input[name='oferta']").focus();
       if (!prometeu) return chkCompromisso.focus();
       if (!okObs) return campos.observacao.focus();
@@ -1247,6 +1319,8 @@
             paginas: paginas.valor,
             capa_url: atual.capa,
             descricao: atual.descricao,
+            generos: generos,
+            idioma: idioma || null,
             fonte: atual.fonte
           });
           // 23505 = alguém acabou de cadastrar o mesmo ISBN: tudo bem, o exemplar segue
@@ -1282,6 +1356,15 @@
             ? "Couldn't save. Finish your sign-up first."
             : "Couldn't save your copy. Please try again in a moment.";
           return;
+        }
+        // livro do catálogo sem gênero/idioma: quem acabou de cadastrar o exemplar completa (precisa do exemplar, por isso vem depois)
+        if (atual.origem === "catalogo" && ((atual.vazios.generos && generos.length) || (atual.vazios.idioma && idioma))) {
+          var classificado = await c.rpc("completar_classificacao", {
+            p_isbn13: atual.isbn13,
+            p_generos: atual.vazios.generos ? generos : null,
+            p_idioma: atual.vazios.idioma ? idioma : null
+          });
+          if (classificado.error) notaFinal += " We couldn't save the genre or language you chose, but your copy was saved.";
         }
       } catch (erro) {
         aviso.textContent = "Something went wrong. Check your internet and try again.";

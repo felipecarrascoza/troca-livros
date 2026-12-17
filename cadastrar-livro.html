@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://covers.openlibrary.org">
   <link rel="dns-prefetch" href="https://books.google.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171133">
-  <link rel="stylesheet" href="css/auth.css?v=202612171133">
-  <link rel="stylesheet" href="css/shell.css?v=202612171133">
-  <link rel="stylesheet" href="css/livro.css?v=202612171133">
-  <link rel="stylesheet" href="css/motion.css?v=202612171133">
+  <link rel="stylesheet" href="css/style.css?v=202612171257">
+  <link rel="stylesheet" href="css/auth.css?v=202612171257">
+  <link rel="stylesheet" href="css/shell.css?v=202612171257">
+  <link rel="stylesheet" href="css/livro.css?v=202612171257">
+  <link rel="stylesheet" href="css/motion.css?v=202612171257">
 </head>
 <body class="app-page" data-page="cadastrar-livro">
 
@@ -170,6 +170,23 @@
                 <p class="field__error" id="paginas-erro" role="alert"></p>
               </div>
 
+              <fieldset class="field livro-campos__12" id="grupo-generos" aria-describedby="generos-dica generos-erro">
+                <legend>Genre</legend>
+                <p class="generos-dica" id="generos-dica">Choose 1 or 2 that fit the book best.</p>
+                <div class="generos" id="generos-lista"></div>
+                <p class="field__error" id="generos-erro" role="alert"></p>
+              </fieldset>
+
+              <div class="field livro-campos__6">
+                <label for="idioma">Language</label>
+                <div class="field__control">
+                  <select id="idioma" name="idioma" aria-describedby="idioma-erro">
+                    <option value="">Choose...</option>
+                  </select>
+                </div>
+                <p class="field__error" id="idioma-erro" role="alert"></p>
+              </div>
+
               <fieldset class="field livro-campos__12" aria-describedby="oferta-erro">
                 <legend>What do you want to do with it?</legend>
                 <div class="choices">
@@ -250,7 +267,7 @@
   </main>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171133"></script>
+  <script src="js/supabase-config.js?v=202612171257"></script>
   <!-- Aviso ao tentar mudar uma informação que a fonte já forneceu (aberto por js/livros.js) -->
   <dialog class="dialogo" id="aviso-edicao" aria-labelledby="aviso-edicao-titulo" aria-describedby="aviso-edicao-texto">
     <form method="dialog">
@@ -263,8 +280,9 @@
     </form>
   </dialog>
 
-  <script src="js/shell.js?v=202612171133"></script>
-  <script src="js/fontes-dos-livros.js?v=202612171133"></script>
-  <script src="js/livros.js?v=202612171133"></script>
+  <script src="js/shell.js?v=202612171257"></script>
+  <script src="js/generos.js?v=202612171257"></script>
+  <script src="js/fontes-dos-livros.js?v=202612171257"></script>
+  <script src="js/livros.js?v=202612171257"></script>
 </body>
 </html>

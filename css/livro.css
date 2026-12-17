@@ -978,3 +978,67 @@
     animation: none;
   }
 }
+
+/* ---------- Gênero (1 ou 2) ---------- */
+.generos-dica {
+  margin: 2px 0 8px;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.generos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-genero {
+  position: relative;
+  margin: 0;
+}
+
+.chip-genero input {
+  position: absolute;
+  opacity: 0;
+}
+
+.chip-genero span {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 2px solid var(--borda);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, opacity 0.15s;
+}
+
+.chip-genero span:hover {
+  border-color: var(--verde-azul-600);
+}
+
+.chip-genero input:checked + span {
+  border-color: var(--verde-azul-700);
+  background: var(--verde-azul-50);
+  color: var(--verde-azul-700);
+}
+
+.chip-genero input:focus-visible + span {
+  outline: 3px solid var(--azul-600);
+  outline-offset: 2px;
+}
+
+.chip-genero input:disabled + span {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* travado pelo catálogo: continua bem visível, só não muda */
+.chip-genero input:checked:disabled + span {
+  opacity: 1;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-genero span { transition: none; }
+}
