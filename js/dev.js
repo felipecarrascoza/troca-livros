@@ -29,7 +29,7 @@
 
   /* ---------- Abas ---------- */
 
-  var ABAS = ["servidor", "checagens", "contas", "livros"];
+  var ABAS = ["servidor", "checagens", "contas", "livros", "trocas"];
 
   function abrirAba(nome, focar) {
     if (ABAS.indexOf(nome) === -1) nome = ABAS[0];
@@ -231,6 +231,18 @@
     porId("gerado-em").textContent = "Numbers generated at " + dataCurta(r.gerado_em) + ".";
   }
 
+  // Aba "Swaps": números das trocas e das denúncias (função dev_resumo_trocas, só para devs)
+  function desenharTrocas(t) {
+    atualizarNumeros(porId("numeros-trocas"), [
+      { chave: "andamento", valor: t.trocas_em_andamento, rotulo: "swaps in progress" },
+      { chave: "concluidas", valor: t.trocas_concluidas, rotulo: "swaps done" },
+      { chave: "canceladas", valor: t.trocas_canceladas, rotulo: "swaps cancelled" },
+      { chave: "pedidos", valor: t.pedidos_abertos, rotulo: "open requests" },
+      { chave: "denuncias", valor: t.denuncias_abertas, rotulo: "open reports", acao: { texto: "View reports", href: "dev-denuncias.html" } }
+    ]);
+    porId("alerta-denuncias").hidden = !(t.denuncias_abertas > 0);
+  }
+
   // Mede se o servidor de login responde e quanto demora.
   // Os tempos mudam um pouco a cada medida, então trocam em silêncio (sem piscar);
   // só um problema de verdade pisca.
@@ -292,6 +304,10 @@
         desenhar(resposta.data);
         ultimaAssinatura = assinatura;
       }
+      try {
+        var rt = await cliente.rpc("dev_resumo_trocas");
+        if (!rt.error && rt.data) desenharTrocas(rt.data);
+      } catch (e) { /* a aba Swaps só fica sem atualizar */ }
       var abrindo = !jaDesenhou;
       jaDesenhou = true;
       if (abrindo) mostrarSo("painel");

@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171546">
-  <link rel="stylesheet" href="css/dev.css?v=202612171546">
+  <link rel="stylesheet" href="css/style.css?v=202612171646">
+  <link rel="stylesheet" href="css/dev.css?v=202612171646">
 </head>
 <body class="dev-page" data-page="dev">
 
@@ -46,6 +46,7 @@
         <button class="dev__aba" role="tab" type="button" id="aba-checagens" aria-controls="painel-checagens" aria-selected="false" tabindex="-1" data-aba="checagens">Checks<span class="dev__alerta" id="alerta-checagens" role="img" aria-label="A check failed" hidden>!</span></button>
         <button class="dev__aba" role="tab" type="button" id="aba-contas" aria-controls="painel-contas" aria-selected="false" tabindex="-1" data-aba="contas">Accounts</button>
         <button class="dev__aba" role="tab" type="button" id="aba-livros" aria-controls="painel-livros" aria-selected="false" tabindex="-1" data-aba="livros">Books</button>
+        <button class="dev__aba" role="tab" type="button" id="aba-trocas" aria-controls="painel-trocas" aria-selected="false" tabindex="-1" data-aba="trocas">Swaps<span class="dev__alerta" id="alerta-denuncias" role="img" aria-label="There are open reports" hidden>!</span></button>
       </div>
 
       <section class="dev__bloco" id="painel-servidor" role="tabpanel" aria-labelledby="aba-servidor" tabindex="0">
@@ -88,6 +89,12 @@
         <ul class="dev__lista" id="lista-oferta"></ul>
       </section>
 
+      <section class="dev__bloco" id="painel-trocas" role="tabpanel" aria-labelledby="aba-trocas" tabindex="0" hidden>
+        <h2>Swaps</h2>
+        <div class="dev__numeros" id="numeros-trocas"></div>
+        <p class="dev__dica">Devs can read a swap chat only after someone reports it, and each reading is logged.</p>
+      </section>
+
       <p class="dev__dica" id="gerado-em"></p>
       <!-- sem aria-live de propósito: mudaria a cada 30 segundos e o leitor de tela ficaria repetindo -->
       <p class="dev__dica" id="verificado-em"></p>
@@ -95,7 +102,7 @@
   </main>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171546"></script>
-  <script src="js/dev.js?v=202612171546"></script>
+  <script src="js/supabase-config.js?v=202612171646"></script>
+  <script src="js/dev.js?v=202612171646"></script>
 </body>
 </html>

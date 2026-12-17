@@ -14,6 +14,8 @@
     "troca-encerrada": "This swap is already closed.",
     "texto-invalido": "Write a message between 1 and 500 characters.",
     "muitas-mensagens": "You are sending messages too fast. Wait a moment and try again.",
+    "muitas-denuncias": "You have sent several reports today. The team will look at them.",
+    "motivo-invalido": "Pick what happened.",
     "sem-login": "Please log in again."
   };
   var ESTADOS = { combinando: "In progress", concluida: "Done", cancelada: "Cancelled" };
@@ -70,6 +72,9 @@
     estado.textContent = ESTADOS[troca.status] || troca.status;
     estado.className = "troca__estado troca__estado--" + troca.status;
     var aberta = troca.status === "combinando";
+    var denunciar = porId("botao-denunciar");
+    denunciar.textContent = troca.denunciei ? "Reported" : "Report this chat";
+    denunciar.disabled = !!troca.denunciei;
     porId("acoes").hidden = !aberta;
     porId("form-mensagem").hidden = !aberta;
     porId("aviso-privacidade").hidden = !aberta;
@@ -290,6 +295,78 @@
       if (String(err && err.message).indexOf("troca-encerrada") !== -1) {
         atualizarEstado().catch(function () {});
       }
+    }
+  });
+
+  /* ---------- denunciar a conversa ---------- */
+  var dialogoDen = porId("dialogo-denunciar");
+  var formDen = porId("form-denunciar");
+  var detalheDen = porId("denunciar-detalhe");
+  var botaoDen = porId("denunciar-enviar");
+  var enviandoDen = false;
+
+  function fecharDen() {
+    if (!dialogoDen.open || dialogoDen.classList.contains("is-saindo")) return;
+    if (semMovimento()) { dialogoDen.close(); return; }
+    var feito = false;
+    function fim() {
+      if (feito) return;
+      feito = true;
+      dialogoDen.removeEventListener("animationend", aoAcabar);
+      dialogoDen.classList.remove("is-saindo");
+      if (dialogoDen.open) dialogoDen.close();
+    }
+    function aoAcabar(e) { if (e.target === dialogoDen) fim(); }
+    dialogoDen.addEventListener("animationend", aoAcabar);
+    dialogoDen.classList.add("is-saindo");
+    window.setTimeout(fim, 400);
+  }
+  dialogoDen.addEventListener("cancel", function (e) { e.preventDefault(); if (!enviandoDen) fecharDen(); });
+  dialogoDen.addEventListener("click", function (e) { if (e.target === dialogoDen && !enviandoDen) fecharDen(); });
+  porId("denunciar-voltar").addEventListener("click", function () { if (!enviandoDen) fecharDen(); });
+  dialogoDen.addEventListener("close", function () {
+    var b = porId("botao-denunciar");
+    if (!b.disabled) b.focus(); else texto.focus();
+  });
+
+  function atualizarDen() {
+    porId("denunciar-contador").textContent = detalheDen.value.length + " / 300";
+    botaoDen.disabled = enviandoDen || !formDen.querySelector("input[name=motivo]:checked");
+  }
+  formDen.addEventListener("change", atualizarDen);
+  detalheDen.addEventListener("input", atualizarDen);
+
+  porId("botao-denunciar").addEventListener("click", function () {
+    if (dialogoDen.open || !troca || troca.denunciei) return;
+    formDen.reset();
+    porId("denunciar-erro").textContent = "";
+    atualizarDen();
+    dialogoDen.showModal();
+  });
+
+  formDen.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var escolhido = formDen.querySelector("input[name=motivo]:checked");
+    if (enviandoDen || !escolhido) return;
+    enviandoDen = true;
+    atualizarDen();
+    porId("denunciar-erro").textContent = "";
+    try {
+      var r = await window.TROCA_CLIENTE.rpc("denunciar_troca", {
+        p_troca: id,
+        p_motivo: escolhido.value,
+        p_detalhe: detalheDen.value.trim() || null
+      });
+      if (r.error) throw r.error;
+      enviandoDen = false;
+      troca.denunciei = true;
+      mostrarTroca();
+      porId("denuncia-ok").hidden = false;
+      fecharDen();
+    } catch (err) {
+      enviandoDen = false;
+      porId("denunciar-erro").textContent = textoDoErro(err);
+      atualizarDen();
     }
   });
 

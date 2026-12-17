@@ -7,13 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171546">
-  <link rel="stylesheet" href="css/auth.css?v=202612171546">
-  <link rel="stylesheet" href="css/shell.css?v=202612171546">
-  <link rel="stylesheet" href="css/livro.css?v=202612171546">
-  <link rel="stylesheet" href="css/pedidos.css?v=202612171546">
-  <link rel="stylesheet" href="css/troca.css?v=202612171546">
-  <link rel="stylesheet" href="css/motion.css?v=202612171546">
+  <link rel="stylesheet" href="css/style.css?v=202612171646">
+  <link rel="stylesheet" href="css/auth.css?v=202612171646">
+  <link rel="stylesheet" href="css/shell.css?v=202612171646">
+  <link rel="stylesheet" href="css/livro.css?v=202612171646">
+  <link rel="stylesheet" href="css/pedidos.css?v=202612171646">
+  <link rel="stylesheet" href="css/troca.css?v=202612171646">
+  <link rel="stylesheet" href="css/motion.css?v=202612171646">
 </head>
 <body class="app-page" data-page="pedidos">
 
@@ -39,7 +39,10 @@
             <h1 id="titulo">Swap with </h1>
             <p class="troca__livros" id="livros"></p>
           </div>
-          <span class="troca__estado" id="estado"></span>
+          <div class="troca__lado">
+            <span class="troca__estado" id="estado"></span>
+            <button type="button" class="troca__denunciar" id="botao-denunciar">Report this chat</button>
+          </div>
         </header>
 
         <div class="troca__acoes" id="acoes">
@@ -47,8 +50,9 @@
           <button type="button" class="dialogo__alterar" id="botao-cancelar">Cancel swap</button>
         </div>
         <p class="field__error" id="erro-acao" role="alert"></p>
+        <p class="troca__ok" id="denuncia-ok" role="status" hidden>Thanks for telling us. The site team will take a look at this chat.</p>
 
-        <p class="troca__aviso" id="aviso-privacidade">Be kind and keep it about the swap. Don't share personal details, like your address or phone number.</p>
+        <p class="troca__aviso" id="aviso-privacidade">Be kind and keep it about the swap. Don't share personal details, like your address or phone number. If someone reports this chat, the site team can read it.</p>
 
         <div class="troca__mensagens" id="mensagens" role="log" aria-live="polite" aria-label="Messages" tabindex="0">
           <p class="troca__vazio" id="sem-mensagens">No messages yet. Say hi and agree on when and where to swap the books.</p>
@@ -82,9 +86,32 @@
     </form>
   </dialog>
 
+  <!-- Denunciar a conversa (js/troca.js) -->
+  <dialog class="dialogo" id="dialogo-denunciar" aria-labelledby="denunciar-titulo" aria-describedby="denunciar-texto">
+    <form id="form-denunciar" novalidate>
+      <h2 id="denunciar-titulo">Report this chat</h2>
+      <p id="denunciar-texto">The site team will be able to read this conversation. Tell us what is wrong.</p>
+      <fieldset class="denunciar__motivos">
+        <legend class="pedir__legenda">What happened?</legend>
+        <label class="pedido__opcao"><input type="radio" name="motivo" value="rude"><span class="pedido__texto"><strong>Rude or disrespectful messages</strong></span></label>
+        <label class="pedido__opcao"><input type="radio" name="motivo" value="pessoal"><span class="pedido__texto"><strong>Asking for personal information</strong></span></label>
+        <label class="pedido__opcao"><input type="radio" name="motivo" value="spam"><span class="pedido__texto"><strong>Spam or something unrelated to the swap</strong></span></label>
+        <label class="pedido__opcao"><input type="radio" name="motivo" value="outro"><span class="pedido__texto"><strong>Something else</strong></span></label>
+      </fieldset>
+      <label class="troca__rotulo" for="denunciar-detalhe">More details (optional)</label>
+      <textarea id="denunciar-detalhe" class="denunciar__detalhe" maxlength="300" rows="3" autocomplete="off"></textarea>
+      <p class="troca__contador" id="denunciar-contador">0 / 300</p>
+      <p class="field__error" id="denunciar-erro" role="alert"></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="dialogo__alterar" id="denunciar-voltar">Go back</button>
+        <button type="submit" class="dialogo__manter" id="denunciar-enviar" disabled>Send report</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171546"></script>
-  <script src="js/shell.js?v=202612171546"></script>
-  <script src="js/troca.js?v=202612171546"></script>
+  <script src="js/supabase-config.js?v=202612171646"></script>
+  <script src="js/shell.js?v=202612171646"></script>
+  <script src="js/troca.js?v=202612171646"></script>
 </body>
 </html>

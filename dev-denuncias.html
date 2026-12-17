@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Reports | Dev panel | Book Swap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=202612171646">
+  <link rel="stylesheet" href="css/dev.css?v=202612171646">
+  <link rel="stylesheet" href="css/dev-contas.css?v=202612171646">
+  <link rel="stylesheet" href="css/dev-livros.css?v=202612171646">
+  <link rel="stylesheet" href="css/dev-denuncias.css?v=202612171646">
+</head>
+<body class="dev-page" data-page="dev-denuncias">
+
+  <!-- Sem link em nenhuma outra página além do painel dos devs. Quem protege os dados é o banco:
+       dev_denuncias(), dev_conversa_denunciada() e dev_resolver_denuncia() recusam (erro 42501) quem não está na tabela devs. -->
+  <main class="dev dev--largo">
+    <header class="dev__topo">
+      <h1>Reports</h1>
+      <p class="dev__lead">Swap chats that someone reported. Devs can read a chat only after it was reported, and every reading is logged.</p>
+      <p class="dev__trocar"><a href="dev.html#trocas">&larr; Back to the dev panel</a></p>
+    </header>
+
+    <p class="dev__aviso" id="carregando" role="status">Loading...</p>
+    <section class="dev__aviso" id="precisa-login" hidden>
+      <p>To see this page, sign in with your dev account.</p>
+      <a class="dev__botao" href="login.html">Go to Log In</a>
+    </section>
+    <section class="dev__aviso" id="sem-acesso" hidden>
+      <p><strong>Restricted access.</strong> This account is not a dev account.</p>
+    </section>
+    <section class="dev__aviso dev__aviso--erro" id="erro-geral" role="alert" hidden></section>
+
+    <div id="painel" hidden>
+      <div class="planilha__barra">
+        <label class="sr-only" for="filtro">Show</label>
+        <select class="denuncias__filtro" id="filtro">
+          <option value="abertas">Open reports</option>
+          <option value="todas">All reports</option>
+        </select>
+        <p class="dev__dica planilha__resumo" id="resumo" role="status"></p>
+      </div>
+      <p class="dev__aviso dev__aviso--ok" id="aviso-ok" role="status" hidden></p>
+
+      <div class="planilha__rolagem" tabindex="0" role="region" aria-label="Reports spreadsheet">
+        <table class="planilha">
+          <caption class="sr-only">Reports: date, reason, who reported, who the chat was with, messages, status and a View chat button</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Reason</th>
+              <th scope="col">Reported by</th>
+              <th scope="col">Chat with</th>
+              <th scope="col" class="num">Messages</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="corpo"></tbody>
+        </table>
+      </div>
+      <p class="dev__dica" id="vazio" hidden></p>
+    </div>
+  </main>
+
+  <dialog class="planilha__dialogo denuncias__dialogo" id="dialogo-conversa" aria-labelledby="conversa-titulo">
+    <div class="planilha__dialogo-cab">
+      <h2 id="conversa-titulo">Reported chat</h2>
+      <button class="dev__botao dev__botao--leve" type="button" id="conversa-fechar">Close</button>
+    </div>
+    <p class="dev__dica" id="conversa-info"></p>
+    <p class="denuncias__detalhe" id="conversa-detalhe" hidden></p>
+    <div class="denuncias__mensagens" id="conversa-mensagens" tabindex="0" role="log" aria-label="Messages in the reported chat"></div>
+    <div id="conversa-resolver">
+      <label class="planilha__campo" for="conversa-nota">Note (optional, for the team)</label>
+      <textarea id="conversa-nota" maxlength="300" rows="2"></textarea>
+      <p class="dev__aviso dev__aviso--erro" id="conversa-erro" role="alert" hidden></p>
+      <div class="livros__acoes">
+        <button class="dev__botao" type="button" id="conversa-resolvida">Mark as resolved</button>
+      </div>
+    </div>
+    <p class="dev__dica" id="conversa-resolvida-info" hidden></p>
+  </dialog>
+
+  <script src="js/vendor/supabase-js-2.118.0.js"></script>
+  <script src="js/supabase-config.js?v=202612171646"></script>
+  <script src="js/dev-denuncias.js?v=202612171646"></script>
+</body>
+</html>

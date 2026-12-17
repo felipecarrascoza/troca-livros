@@ -136,3 +136,9 @@ Na aba **Books** do painel, o botão **View books** abre uma planilha com **todo
 - **Aviso ao dono:** se o livro foi cadastrado por outra pessoa e algo mudou, ela recebe um aviso ("A developer updated the details of ...") na home e em My books. Se o próprio dev for quem cadastrou o livro, ou nada mudou, não há aviso.
 - **Quem manda é o banco:** `dev_livros()` e `dev_editar_livro()` recusam (erro 42501) quem não está na tabela `devs`. A página só mostra o que o banco devolve.
 - **Privacidade:** devs veem e podem alterar os livros de todos. Vale combinar isso com a escola.
+
+
+## Aba Swaps e denúncias (`dev.html#trocas`, `dev-denuncias.html`)
+
+- A aba **Swaps** mostra: trocas em andamento, concluídas, canceladas, pedidos abertos e denúncias abertas (com o botão **View reports**). Os números vêm de `dev_resumo_trocas()` e atualizam junto com os outros, a cada 30 segundos. Uma bolinha de alerta aparece na aba quando há denúncia aberta.
+- `dev-denuncias.html` lista as denúncias e deixa o dev ler a conversa denunciada e marcá-la como resolvida. Cada leitura fica registrada em `denuncias_leituras`. Detalhes em `docs/TROCAS.md` (fase 4).

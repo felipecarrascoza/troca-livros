@@ -71,3 +71,17 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
 - Com a troca encerrada o histórico continua legível, mas não dá mais para escrever (o banco também recusa).
 - **Testado** no navegador, com 3 contas de teste no banco real (45 de 45): chat entre os dois lados, mensagem chegando sozinha na outra tela, HTML mostrado como texto, estranho barrado, link inválido, concluir e cancelar (com "Go back" e Esc), livro voltando a ficar disponível, avisos e celular de 390 px.
 - **Ainda falta (fase 4):** botão de denúncia, leitura pelos devs só de conversas denunciadas, e acabamentos.
+
+
+## Fase 4: denúncia de conversa (só devs leem as denunciadas)
+
+- **Denunciar:** no chat (`troca.html`), qualquer um dos dois lados pode usar **Report this chat**, mesmo com a troca encerrada. Escolhe o motivo (rude, pedir dados pessoais, spam, outro) e, se quiser, escreve até 300 caracteres. O botão passa a **Reported**. A outra pessoa **não é avisada**. Um aviso no chat diz que, se alguém denunciar, a equipe pode ler.
+- **Limites no banco:** uma denúncia aberta por pessoa e por troca (repetir reaproveita a aberta) e no máximo 5 denúncias por pessoa por dia. Só quem faz parte da troca denuncia.
+- **Devs:** na aba **Swaps** do painel (`dev.html#trocas`) aparecem os números das trocas e das denúncias, com uma bolinha de alerta se houver denúncia aberta, e o botão **View reports** (`dev-denuncias.html`).
+  - A página lista as denúncias (abertas primeiro) com data, motivo, quem denunciou, com quem era a conversa (só primeiro nome) e quantas mensagens.
+  - **View chat** abre a conversa daquela denúncia. Só dá para ler conversas denunciadas, e **cada leitura fica registrada** na tabela `denuncias_leituras` (qual dev, quando).
+  - **Mark as resolved**, com uma nota opcional de até 300 caracteres, fecha a denúncia. Resolver uma já resolvida é recusado.
+- **No banco** (`supabase/migrations/20261220000000_denuncias_troca.sql`): tabelas `denuncias_troca` e `denuncias_leituras` (RLS ligado, sem policy, sem privilégio para o site) e as funções `denunciar_troca`, `dev_resumo_trocas`, `dev_denuncias`, `dev_conversa_denunciada` e `dev_resolver_denuncia`. As de dev recusam quem não está em `devs` (erro 42501). `minhas_trocas()` agora também diz se **você** já denunciou.
+- **Testado** no navegador, com 4 contas de teste no banco real (41 de 41): denunciar, Esc, contagens, reabrir depois de recarregar, estranho barrado, motivo e tamanho inválidos, aluno comum recusado nas 4 funções de dev e nas 2 tabelas, página dos devs, leitura da conversa (HTML como texto, quem é o denunciante), resolver e celular de 390 px.
+- **Privacidade:** os devs só leem conversas denunciadas. Vale combinar com a escola quem pode ser dev e o que fazer com uma denúncia.
+- **Ainda não existe:** bloquear uma pessoa, e avisar quem foi denunciado.
