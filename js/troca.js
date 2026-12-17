@@ -63,6 +63,16 @@
   var buscando = false;
 
   /* ---------- cabeçalho e estado ---------- */
+  // "Not yet": esconde a pergunta nesta aba do navegador (volta se a outra pessoa confirmar de novo)
+  function dispensouPergunta(valor) {
+    var chave = "troca-nao-" + id;
+    try {
+      if (valor === undefined) return window.sessionStorage.getItem(chave) === "1";
+      if (valor) window.sessionStorage.setItem(chave, "1"); else window.sessionStorage.removeItem(chave);
+    } catch (e) { /* sem sessionStorage: a pergunta só volta ao recarregar */ }
+    return false;
+  }
+
   function mostrarTroca() {
     porId("titulo").textContent = "Swap with " + (troca.outra_pessoa || "someone");
     var da = (troca.livro_que_eu_dou && troca.livro_que_eu_dou.titulo) || "a book";
@@ -72,6 +82,18 @@
     estado.textContent = ESTADOS[troca.status] || troca.status;
     estado.className = "troca__estado troca__estado--" + troca.status;
     var aberta = troca.status === "combinando";
+    var euConfirmei = !!troca.eu_confirmei;
+    var outraConfirmou = !!troca.outra_confirmou;
+    var outra = troca.outra_pessoa || "the other person";
+    porId("botao-concluir").hidden = euConfirmei;
+    porId("botao-desfazer").hidden = !euConfirmei;
+    var espera = porId("espera");
+    espera.hidden = !(aberta && euConfirmei);
+    espera.textContent = "You said the swap is done. Waiting for " + outra + " to confirm.";
+    if (!outraConfirmou) dispensouPergunta(false);
+    var pergunta = porId("pergunta");
+    pergunta.hidden = !(aberta && outraConfirmou && !euConfirmei && !dispensouPergunta());
+    porId("pergunta-texto").textContent = outra + " says the swap is done. Did you swap the books?";
     var denunciar = porId("botao-denunciar");
     denunciar.textContent = troca.denunciei ? "Reported" : "Report this chat";
     denunciar.disabled = !!troca.denunciei;
@@ -160,7 +182,7 @@
 
   async function atualizarEstado() {
     var nova = await lerTroca();
-    var mudou = nova.status !== troca.status;
+    var mudou = nova.status !== troca.status || !!nova.eu_confirmei !== !!troca.eu_confirmei || !!nova.outra_confirmou !== !!troca.outra_confirmou;
     troca = nova;
     if (mudou) {
       mostrarTroca();
@@ -168,6 +190,18 @@
         parar();
         await buscarMensagens(false).catch(function () {});
       }
+    }
+  }
+
+  // depois de confirmar, desfazer ou cancelar: relê a troca e ajusta a tela
+  async function recarregarTroca() {
+    troca = await lerTroca();
+    mostrarTroca();
+    if (troca.status !== "combinando") {
+      parar();
+      await buscarMensagens(false).catch(function () {});
+    } else {
+      iniciar();
     }
   }
 
@@ -220,7 +254,7 @@
   var ACOES = {
     concluir: {
       titulo: "Mark this swap as done?",
-      texto: "Do this after you and the other person exchanged the books. The chat will close.",
+      texto: "Do this after you and the other person swapped the books. The swap closes when both of you confirm.",
       botao: "Yes, it's done",
       rpc: "concluir_troca"
     },
@@ -259,7 +293,11 @@
 
   function abrirConfirmar(chave, origem) {
     if (dialogo.open || !troca || troca.status !== "combinando") return;
-    acaoAtual = ACOES[chave];
+    acaoAtual = Object.assign({}, ACOES[chave]);
+    if (chave === "concluir" && troca.outra_confirmou) {
+      acaoAtual.titulo = "Confirm the swap is done?";
+      acaoAtual.texto = (troca.outra_pessoa || "The other person") + " says you already swapped the books. When you confirm, the swap is done and the chat closes.";
+    }
     focoAntes = origem;
     porId("confirmar-titulo").textContent = acaoAtual.titulo;
     porId("confirmar-texto").textContent = acaoAtual.texto;
@@ -268,6 +306,28 @@
     dialogo.showModal();
   }
   porId("botao-concluir").addEventListener("click", function (e) { abrirConfirmar("concluir", e.currentTarget); });
+  porId("pergunta-sim").addEventListener("click", function (e) { abrirConfirmar("concluir", e.currentTarget); });
+  porId("pergunta-nao").addEventListener("click", function () {
+    dispensouPergunta(true);
+    porId("pergunta").hidden = true;
+    texto.focus();
+  });
+  porId("botao-desfazer").addEventListener("click", async function (e) {
+    var botao = e.currentTarget;
+    botao.disabled = true;
+    porId("erro-acao").textContent = "";
+    try {
+      var r = await window.TROCA_CLIENTE.rpc("desfazer_confirmacao", { p_troca: id });
+      if (r.error) throw r.error;
+      await recarregarTroca();
+      porId("botao-concluir").focus();
+    } catch (err) {
+      porId("erro-acao").textContent = textoDoErro(err);
+      if (String(err && err.message).indexOf("troca-encerrada") !== -1) atualizarEstado().catch(function () {});
+    } finally {
+      botao.disabled = false;
+    }
+  });
   porId("botao-cancelar").addEventListener("click", function (e) { abrirConfirmar("cancelar", e.currentTarget); });
 
   porId("form-confirmar").addEventListener("submit", async function (e) {
@@ -284,10 +344,7 @@
       ok.disabled = false;
       focoAntes = null;
       fecharDialogo();
-      troca = await lerTroca();
-      mostrarTroca();
-      parar();
-      await buscarMensagens(false).catch(function () {});
+      await recarregarTroca();
     } catch (err) {
       executando = false;
       ok.disabled = false;

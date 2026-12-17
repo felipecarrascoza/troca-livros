@@ -28,13 +28,14 @@
     return nomes.slice(0, -1).join(", ") + " and " + nomes[nomes.length - 1];
   }
 
-  var TIPOS_DE_TROCA = ["pedido-de-troca", "troca-aceita", "troca-concluida", "troca-cancelada"];
+  var TIPOS_DE_TROCA = ["pedido-de-troca", "troca-aceita", "troca-concluida", "troca-cancelada", "troca-confirmar"];
 
   function textoDoAviso(a) {
     var titulo = a.titulo_livro ? "\u201c" + a.titulo_livro + "\u201d" : "a book";
     if (a.tipo === "pedido-de-troca") return "Someone wants " + titulo + " and offered you a swap.";
     if (a.tipo === "troca-aceita") return "Your request for " + titulo + " was accepted.";
     if (a.tipo === "troca-concluida") return "Your swap for " + titulo + " was marked as done.";
+    if (a.tipo === "troca-confirmar") return "The other person says the swap for " + titulo + " is done. Please confirm.";
     if (a.tipo === "troca-cancelada") return "The swap for " + titulo + " was cancelled.";
     var nomes = (a.campos || []).map(function (k) { return NOMES_DOS_CAMPOS[k]; }).filter(Boolean);
     var quais = nomes.length ? " (" + juntar(nomes) + ")" : "";
@@ -51,7 +52,7 @@
     var r;
     try {
       r = await c.from("avisos")
-        .select("id, tipo, isbn13, titulo_livro, campos, criado_em")
+        .select("id, tipo, isbn13, titulo_livro, campos, criado_em, referencia_id")
         .in("tipo", ["livro-alterado-por-dev"].concat(TIPOS_DE_TROCA))
         .is("lido_em", null)
         .order("criado_em", { ascending: false })
@@ -73,8 +74,9 @@
       linha.setAttribute("role", "status");
       linha.appendChild(el("p", "aviso__texto", textoDoAviso(a)));
       if (TIPOS_DE_TROCA.indexOf(a.tipo) !== -1) {
-        var ver = el("a", "aviso__link", "See requests");
-        ver.href = "pedidos.html";
+        var paraChat = a.tipo === "troca-confirmar" && /^[0-9a-f-]{36}$/i.test(a.referencia_id || "");
+        var ver = el("a", "aviso__link", paraChat ? "Open chat" : "See requests");
+        ver.href = paraChat ? "troca.html?id=" + encodeURIComponent(a.referencia_id) : "pedidos.html";
         linha.appendChild(ver);
       }
       var botao = el("button", "aviso__ok", "Got it");

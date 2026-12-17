@@ -6,7 +6,7 @@
 2. Todos os donos disponíveis desse livro (com oferta "troca" ou "ambos") recebem um **convite** e um aviso. Um convite por dono.
 3. Cada dono vê o solicitante (só o **primeiro nome**) e os livros que ele oferece (`meus_convites`). Pode **recusar** ou **aceitar escolhendo um dos livros** (`responder_convite`).
 4. O **primeiro a aceitar** fecha o pedido: os outros convites viram "encerrado", nasce a **troca** e os dois exemplares ficam indisponíveis.
-5. Os dois combinam por **chat de texto** (`enviar_mensagem`, `mensagens_da_troca`). Qualquer um pode marcar **concluída** (`concluir_troca`) ou **cancelar** (`cancelar_troca`, que devolve os dois exemplares às ofertas).
+5. Os dois combinam por **chat de texto** (`enviar_mensagem`, `mensagens_da_troca`). A troca só é **concluída** quando os **dois** confirmam (`concluir_troca`, uma vez por pessoa; `desfazer_confirmacao` tira a sua). Qualquer um pode **cancelar** (`cancelar_troca`, que devolve os dois exemplares às ofertas), mesmo depois da primeira confirmação.
 
 ## Estado
 
@@ -26,7 +26,9 @@
 | `responder_convite(convite, aceitar, exemplar_escolhido)` | recusa, ou aceita e abre a troca |
 | `cancelar_pedido(pedido)` | o solicitante cancela; convites pendentes se encerram |
 | `enviar_mensagem(troca, texto)` / `mensagens_da_troca(troca)` | chat (500 caracteres, 30 por minuto) |
-| `concluir_troca(troca)` / `cancelar_troca(troca)` | fecha a troca |
+| `concluir_troca(troca)` | registra a **minha** confirmação. Com só uma, a troca segue em andamento e a outra pessoa recebe o aviso `troca-confirmar`. Com as duas, vira `concluida` |
+| `desfazer_confirmacao(troca)` | tira a minha confirmação (só enquanto a troca está em andamento) e apaga o aviso pendente da outra pessoa |
+| `cancelar_troca(troca)` | fecha a troca como cancelada (e apaga avisos de confirmação pendentes) |
 | `meus_convites()` / `meus_pedidos()` / `minhas_trocas()` | leituras para as telas |
 
 Erros voltam como texto curto no `message` (`sem-donos`, `oferta-invalida`, `limite-de-pedidos`, `pedido-encerrado`, `convite-ja-respondido`, `oferta-indisponivel`, `troca-encerrada`, `texto-invalido`, `muitas-mensagens`...). A tela traduz cada um.
@@ -38,7 +40,7 @@ Erros voltam como texto curto no `message` (`sem-donos`, `oferta-invalida`, `lim
 - Se um exemplar deixa de estar disponível, os convites pendentes dele se encerram (gatilho).
 - Duas pessoas aceitando ao mesmo tempo: o banco trava o pedido primeiro, então só uma vence e a outra recebe `pedido-encerrado`.
 - O texto do chat é guardado como texto simples; a tela deve mostrá-lo com `textContent`.
-- Avisos novos (`pedido-de-troca`, `troca-aceita`, `troca-concluida`, `troca-cancelada`) ficam na tabela `avisos`. A home ainda só mostra os avisos de livro alterado por dev; os novos serão mostrados na fase 2.
+- Avisos novos (`pedido-de-troca`, `troca-aceita`, `troca-confirmar`, `troca-concluida`, `troca-cancelada`) ficam na tabela `avisos`. A home ainda só mostra os avisos de livro alterado por dev; os novos serão mostrados na fase 2.
 
 ## Privacidade
 
@@ -66,7 +68,11 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
   - Mensagens só de texto (até 500 caracteres), mostradas como texto simples, nunca como HTML. Enter envia, Shift+Enter quebra a linha.
   - As mensagens novas chegam por consulta a cada 4 segundos enquanto a aba está visível. Não há conexão em tempo real, de propósito, para ficar simples. O estado (concluída ou cancelada pelo outro lado) é conferido a cada 12 segundos.
   - Um aviso lembra de não passar dados pessoais (endereço, telefone).
-- **Swap done:** qualquer um dos dois marca como feita, depois de uma confirmação. O chat fecha e a outra pessoa recebe um aviso. Os exemplares continuam indisponíveis.
+- **Swap done (os dois confirmam):** quem clica em **Swap done** (e confirma na janela) apenas registra a **sua** confirmação. A troca **continua em andamento** e o chat segue aberto. O chat mostra "You said the swap is done. Waiting for <nome> to confirm." e o botão vira **Undo**.
+  - A outra pessoa vê no alto do chat "<nome> says the swap is done. Did you swap the books?", com **Yes, it's done** e **Not yet**, e recebe na home o aviso "…says the swap for “…” is done. Please confirm." com o link **Open chat**. **Not yet** só esconde a pergunta naquela aba (volta se a outra pessoa confirmar de novo).
+  - Quando a segunda pessoa confirma, a troca vira **Done**, o chat fecha e **quem não deu a última confirmação** recebe o aviso de troca concluída. Os exemplares continuam indisponíveis.
+  - **Undo** (`desfazer_confirmacao`) vale até a outra pessoa confirmar. Se a outra pessoa nunca responder, a troca fica em andamento (não fecha sozinha); dá para cancelar a qualquer hora.
+  - Na página Requests, o cartão da troca mostra "waiting for <nome> to confirm" ou "<nome> says it's done, waiting for you".
 - **Cancel swap:** qualquer um dos dois cancela, depois de uma confirmação. Os dois exemplares voltam a ficar disponíveis, o chat fecha e a outra pessoa recebe um aviso.
 - Com a troca encerrada o histórico continua legível, mas não dá mais para escrever (o banco também recusa).
 - **Testado** no navegador, com 3 contas de teste no banco real (45 de 45): chat entre os dois lados, mensagem chegando sozinha na outra tela, HTML mostrado como texto, estranho barrado, link inválido, concluir e cancelar (com "Go back" e Esc), livro voltando a ficar disponível, avisos e celular de 390 px.

@@ -7,13 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171646">
-  <link rel="stylesheet" href="css/auth.css?v=202612171646">
-  <link rel="stylesheet" href="css/shell.css?v=202612171646">
-  <link rel="stylesheet" href="css/livro.css?v=202612171646">
-  <link rel="stylesheet" href="css/pedidos.css?v=202612171646">
-  <link rel="stylesheet" href="css/troca.css?v=202612171646">
-  <link rel="stylesheet" href="css/motion.css?v=202612171646">
+  <link rel="stylesheet" href="css/style.css?v=202612171705">
+  <link rel="stylesheet" href="css/auth.css?v=202612171705">
+  <link rel="stylesheet" href="css/shell.css?v=202612171705">
+  <link rel="stylesheet" href="css/livro.css?v=202612171705">
+  <link rel="stylesheet" href="css/pedidos.css?v=202612171705">
+  <link rel="stylesheet" href="css/troca.css?v=202612171705">
+  <link rel="stylesheet" href="css/motion.css?v=202612171705">
 </head>
 <body class="app-page" data-page="pedidos">
 
@@ -45,8 +45,18 @@
           </div>
         </header>
 
+        <div class="troca__pergunta" id="pergunta" hidden>
+          <p id="pergunta-texto"></p>
+          <div class="troca__acoes">
+            <button type="button" class="dialogo__manter" id="pergunta-sim">Yes, it's done</button>
+            <button type="button" class="dialogo__alterar" id="pergunta-nao">Not yet</button>
+          </div>
+        </div>
+        <p class="troca__espera" id="espera" role="status" hidden></p>
+
         <div class="troca__acoes" id="acoes">
           <button type="button" class="dialogo__manter" id="botao-concluir">Swap done</button>
+          <button type="button" class="dialogo__alterar" id="botao-desfazer" hidden>Undo</button>
           <button type="button" class="dialogo__alterar" id="botao-cancelar">Cancel swap</button>
         </div>
         <p class="field__error" id="erro-acao" role="alert"></p>
@@ -110,8 +120,8 @@
   </dialog>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171646"></script>
-  <script src="js/shell.js?v=202612171646"></script>
-  <script src="js/troca.js?v=202612171646"></script>
+  <script src="js/supabase-config.js?v=202612171705"></script>
+  <script src="js/shell.js?v=202612171705"></script>
+  <script src="js/troca.js?v=202612171705"></script>
 </body>
 </html>

@@ -124,3 +124,11 @@
 @media (max-width: 520px) {
   .troca__lado { flex-direction: row; align-items: center; flex-wrap: wrap; }
 }
+
+.troca__acoes [hidden],
+.troca__pergunta[hidden],
+.troca__espera[hidden] { display: none; }
+.troca__pergunta { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--verde-azul-600); border-left-width: 6px; border-radius: 12px; background: var(--verde-azul-50); }
+.troca__pergunta p { margin: 0 0 10px; font-weight: 600; }
+.troca__pergunta .troca__acoes { margin-bottom: 0; }
+.troca__espera { margin: 0 0 8px; color: var(--texto-suave); font-weight: 600; }

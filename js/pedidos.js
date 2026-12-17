@@ -76,7 +76,13 @@
     var corpo = el("div", "pedido__corpo");
     corpo.appendChild(el("h3", "pedido__titulo", "Swap with " + (t.outra_pessoa || "someone")));
     corpo.appendChild(el("p", "pedido__data", data(t.criado_em)));
-    corpo.appendChild(el("p", "pedido__estado pedido__estado--" + (t.status === "combinando" ? "aceito" : "encerrado"), ROTULO_TROCA[t.status] || t.status));
+    var extra = "";
+    if (t.status === "combinando") {
+      var nome = t.outra_pessoa || "the other person";
+      if (t.eu_confirmei && !t.outra_confirmou) extra = " \u00b7 waiting for " + nome + " to confirm";
+      else if (t.outra_confirmou && !t.eu_confirmei) extra = " \u00b7 " + nome + " says it's done, waiting for you";
+    }
+    corpo.appendChild(el("p", "pedido__estado pedido__estado--" + (t.status === "combinando" ? "aceito" : "encerrado"), (ROTULO_TROCA[t.status] || t.status) + extra));
     corpo.appendChild(el("p", "pedido__dica",
       "You give \u201c" + ((t.livro_que_eu_dou && t.livro_que_eu_dou.titulo) || "a book") + "\u201d \u00b7 You get \u201c" + ((t.livro_que_eu_recebo && t.livro_que_eu_recebo.titulo) || "a book") + "\u201d"));
     var botoes = el("div", "pedido__botoes");
