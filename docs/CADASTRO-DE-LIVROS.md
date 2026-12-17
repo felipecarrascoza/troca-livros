@@ -153,6 +153,7 @@ Salvar grava duas coisas: o **livro** no catálogo (se ainda não existia, ou os
 | O quê | Onde |
 |---|---|
 | Tela | `cadastrar-livro.html`, `css/livro.css` e `js/livros.js` |
+| Tutorial e última etapa do cadastro | `js/tutorial.js`, `primeiro-livro.html` e `js/primeiro-livro.js` |
 | Banco (tabelas `livros` e `exemplares`, regras de acesso) | `supabase/migrations/20261113000000_cria_livros_e_exemplares.sql` |
 | Banco ("sem autor" e `completar_livro()`) | `supabase/migrations/20261213000100_livros_sem_autor_e_completar.sql` |
 | Função que consulta as fontes | `supabase/functions/consultar-isbn/index.ts` (publicada no Supabase) |
@@ -213,3 +214,14 @@ por um adulto responsável), guarde-a como **segredo** do Supabase com o nome `G
 ## Gênero e idioma
 
 Na tela de dados do livro, a pessoa escolhe **1 ou 2 gêneros** de uma lista fixa (`js/generos.js`) e o **idioma**. O idioma vem das fontes quando possível (a função `consultar-isbn` também o estima pelo prefixo do ISBN). Se o livro já está no catálogo com gênero e idioma, os campos ficam travados. Livros antigos sem gênero podem ser completados em **My books → Edit** (`completar_classificacao`, que só preenche o que está vazio).
+
+## Tutorial: "Add your first book" (última etapa do cadastro)
+
+O cadastro do aluno agora tem **3 etapas**: Sign up, Additional information e **Your first book** (`primeiro-livro.html`, `js/primeiro-livro.js`).
+
+- **"Add it now"** abre a tela "Add a book" em modo tutorial (`cadastrar-livro.html?tutorial=1`, `js/tutorial.js`). É um tutorial sobre o formulário de verdade: o primeiro livro é cadastrado de verdade. Um painel no topo mostra 6 dicas, uma por vez, e o campo certo pisca: 1) achar o ISBN (com desenho da contracapa), 2) digitar e buscar, 3) "Is this your book?", 4) conferir os dados (gêneros e idioma), 5) oferta e promessa, 6) "Add book".
+- O tutorial **acompanha a pessoa**: se ela voltar um passo, a dica volta junto. "Skip tutorial" esconde o painel.
+- Ao salvar, aparece "Sign-up complete!" (em vez de "Book added!") e o contador de etapas some.
+- **"Do this later"** termina o cadastro sem cadastrar nada, e leva à home.
+- Para mudar uma dica, edite a lista `PASSOS` no começo de `js/tutorial.js`. As dicas ligadas a um campo usam o seletor (`alvo`) do elemento; se mudar o HTML da tela, confira os seletores.
+- Professores (hoje desligados) teriam 5 etapas; o contador do professor ainda diz "5", mas a tela do tutorial mostra sempre "3 of 3". Ajustar quando os professores voltarem.

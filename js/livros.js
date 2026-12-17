@@ -207,6 +207,18 @@
     }
 
     // livro que está na tela
+    // Modo tutorial (última etapa do cadastro): painel explicativo + marcações piscando (js/tutorial.js)
+    var tutorial = null;
+    if (new URLSearchParams(window.location.search).get("tutorial") === "1") {
+      var etapa = porId("etapa");
+      etapa.textContent = "Step 3 of 3 · Your first book";
+      etapa.hidden = false;
+      tutorial = window.TutorialLivro ? window.TutorialLivro.iniciar() : null;
+    }
+    function avisarTutorial(evento) {
+      if (tutorial) tutorial.evento(evento);
+    }
+
     var atual = { isbn13: "", origem: "manual", fonte: "manual", capa: null, vazios: {}, dados: null, faltando: [], fontes: [], descricao: null };
 
     /* ----- rodinha de espera e check de "livro achado" ----- */
@@ -652,6 +664,7 @@
       porId("sucesso").hidden = nome !== "sucesso";
       porId("cabecalho").hidden = nome === "sucesso";
       porId("lead").hidden = nome !== "isbn";
+      avisarTutorial("passo-" + nome);
     }
 
     /* ----- capa (imagem ou capa de reserva com o título) ----- */
@@ -1373,10 +1386,22 @@
         ocupado(botaoSalvar, false);
       }
 
-      porId("sucesso-texto").textContent = "“" + titulo + "” is now on the site, available for swapping or donating." + notaFinal;
+      if (tutorial) {
+        // fim do cadastro: a pessoa aprendeu o caminho e já tem o primeiro livro no site
+        porId("sucesso-titulo").textContent = "Sign-up complete!";
+        porId("sucesso-texto").textContent = "You've learned how to add a book, and “" + titulo +
+          "” is now on the site, available for swapping or donating. Just repeat whenever you like." + notaFinal;
+        porId("etapa").hidden = true;
+      } else {
+        porId("sucesso-titulo").textContent = "Book added!";
+        porId("sucesso-texto").textContent = "“" + titulo + "” is now on the site, available for swapping or donating." + notaFinal;
+      }
       mostrarPasso("sucesso");
       porId("sucesso-titulo").focus();
     });
+
+    // o tutorial acompanha as escolhas de oferta e o compromisso
+    formLivro.addEventListener("change", function () { avisarTutorial("escolheu"); });
 
     // tudo pronto: agora o botão de buscar pode ser usado
     botaoBuscar.disabled = false;

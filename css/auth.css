@@ -547,3 +547,145 @@ main.auth {
 .field__control.is-reconhecida:focus-within {
   border-bottom-color: #e6b800;
 }
+
+/* ---------- Última etapa: "Add your first book" ---------- */
+.como-vai-ser {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.como-vai-ser li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.como-vai-ser .step-number {
+  flex: none;
+  margin-bottom: 0;
+}
+
+.como-vai-ser strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.como-vai-ser p {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--texto-suave);
+}
+
+.btn-gradient[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ---------- Tutorial de cadastro de livro ---------- */
+.tutorial {
+  margin: 0 0 24px;
+  padding: 16px;
+  border: 2px solid var(--verde-azul-600);
+  border-radius: 14px;
+  background: var(--verde-azul-50);
+}
+
+.tutorial__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--verde-azul-700);
+}
+
+.tutorial__topo .link-button {
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tutorial__pontos {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.tutorial__pontos li {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--verde-azul-100);
+}
+
+.tutorial__pontos li.feito {
+  background: var(--verde-azul-600);
+}
+
+.tutorial__pontos li.atual {
+  background: var(--verde-azul-700);
+}
+
+.tutorial__titulo {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.tutorial__texto {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.tutorial__figura {
+  margin: 0 0 14px;
+}
+
+.tutorial__figura svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.btn-gradient--pequeno {
+  padding: 10px 18px;
+  font-size: 0.85rem;
+}
+
+/* Blocos que o tutorial destaca: um respiro para o contorno não encostar no que vem depois */
+#dados-do-livro,
+#bloco-exemplar {
+  padding-bottom: 6px;
+  margin-bottom: 16px;
+}
+
+/* O que o passo atual manda mexer fica piscando */
+.tutorial-alvo {
+  outline: 3px solid var(--azul-600);
+  outline-offset: 8px;
+  border-radius: 12px;
+  animation: tutorial-pulso 1.4s ease-in-out infinite;
+}
+
+@keyframes tutorial-pulso {
+  0%, 100% { outline-color: var(--azul-600); }
+  50% { outline-color: rgba(8, 145, 178, 0.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-alvo {
+    animation: none;
+  }
+}
