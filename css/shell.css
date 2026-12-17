@@ -366,3 +366,54 @@ a.cartao-home:hover {
     font-size: 0.85rem;
   }
 }
+
+/* ---------- Avisos (um desenvolvedor mudou um livro seu) ---------- */
+.avisos {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--verde-azul-600);
+  border-left-width: 6px;
+  border-radius: 12px;
+  background: var(--verde-azul-50);
+}
+
+.aviso__texto {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.aviso__ok {
+  padding: 7px 18px;
+  border: 2px solid var(--verde-azul-700);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--verde-azul-700);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aviso__ok:hover { background: var(--verde-azul-100); }
+.aviso__ok:disabled { opacity: 0.6; cursor: progress; }
+.aviso__ok:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 2px; }
+
+.aviso__erro {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.82rem;
+  color: #b00020;
+}
+
+.aviso__erro:empty { display: none; }

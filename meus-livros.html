@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171257">
-  <link rel="stylesheet" href="css/auth.css?v=202612171257">
-  <link rel="stylesheet" href="css/shell.css?v=202612171257">
-  <link rel="stylesheet" href="css/livro.css?v=202612171257">
-  <link rel="stylesheet" href="css/meus-livros.css?v=202612171257">
-  <link rel="stylesheet" href="css/motion.css?v=202612171257">
+  <link rel="stylesheet" href="css/style.css?v=202612171320">
+  <link rel="stylesheet" href="css/auth.css?v=202612171320">
+  <link rel="stylesheet" href="css/shell.css?v=202612171320">
+  <link rel="stylesheet" href="css/livro.css?v=202612171320">
+  <link rel="stylesheet" href="css/meus-livros.css?v=202612171320">
+  <link rel="stylesheet" href="css/motion.css?v=202612171320">
 </head>
 <body class="app-page" data-page="meus-livros">
 
@@ -72,6 +72,19 @@
         <span><strong>Available.</strong> Other students can ask for this book. Untick it while you can't give it away.</span>
       </label>
 
+      <fieldset class="field" id="editar-grupo-generos" hidden>
+        <legend>Genre</legend>
+        <p class="generos-dica">This book has no genre yet. Choose 1 or 2 (optional).</p>
+        <div class="generos" id="editar-generos"></div>
+      </fieldset>
+
+      <div class="field" id="editar-grupo-idioma" hidden>
+        <label for="editar-idioma">Language</label>
+        <select id="editar-idioma">
+          <option value="">Choose... (optional)</option>
+        </select>
+      </div>
+
       <div class="field">
         <label for="editar-obs">Note (optional)</label>
         <textarea id="editar-obs" maxlength="200" rows="3" aria-describedby="editar-contagem editar-erro"
@@ -102,8 +115,10 @@
   </dialog>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171257"></script>
-  <script src="js/shell.js?v=202612171257"></script>
-  <script src="js/meus-livros.js?v=202612171257"></script>
+  <script src="js/supabase-config.js?v=202612171320"></script>
+  <script src="js/shell.js?v=202612171320"></script>
+  <script src="js/generos.js?v=202612171320"></script>
+  <script src="js/avisos.js?v=202612171320"></script>
+  <script src="js/meus-livros.js?v=202612171320"></script>
 </body>
 </html>

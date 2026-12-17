@@ -318,15 +318,15 @@ begin
    where l.isbn13 = p_isbn
   returning * into novo;
 
-  if novo.titulo is distinct from antigo.titulo then campos := campos || 'title'; end if;
-  if novo.autores is distinct from antigo.autores then campos := campos || 'author'; end if;
-  if novo.editora is distinct from antigo.editora then campos := campos || 'publisher'; end if;
-  if novo.ano is distinct from antigo.ano then campos := campos || 'year'; end if;
-  if novo.paginas is distinct from antigo.paginas then campos := campos || 'pages'; end if;
-  if novo.capa_url is distinct from antigo.capa_url then campos := campos || 'cover'; end if;
-  if novo.generos is distinct from antigo.generos then campos := campos || 'genre'; end if;
-  if novo.idioma is distinct from antigo.idioma then campos := campos || 'language'; end if;
-  if novo.descricao is distinct from antigo.descricao then campos := campos || 'description'; end if;
+  if novo.titulo is distinct from antigo.titulo then campos := array_append(campos, 'title'); end if;
+  if novo.autores is distinct from antigo.autores then campos := array_append(campos, 'author'); end if;
+  if novo.editora is distinct from antigo.editora then campos := array_append(campos, 'publisher'); end if;
+  if novo.ano is distinct from antigo.ano then campos := array_append(campos, 'year'); end if;
+  if novo.paginas is distinct from antigo.paginas then campos := array_append(campos, 'pages'); end if;
+  if novo.capa_url is distinct from antigo.capa_url then campos := array_append(campos, 'cover'); end if;
+  if novo.generos is distinct from antigo.generos then campos := array_append(campos, 'genre'); end if;
+  if novo.idioma is distinct from antigo.idioma then campos := array_append(campos, 'language'); end if;
+  if novo.descricao is distinct from antigo.descricao then campos := array_append(campos, 'description'); end if;
 
   if cardinality(campos) > 0 and novo.criado_por is not null and novo.criado_por <> (select auth.uid()) then
     insert into public.avisos (user_id, tipo, isbn13, titulo_livro, campos)

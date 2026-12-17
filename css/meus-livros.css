@@ -124,6 +124,31 @@
   color: #555;
 }
 
+.meu-livro__genero,
+.meu-livro__idioma,
+.meu-livro__sem-genero {
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.meu-livro__genero {
+  border: 1px solid var(--verde-azul-600);
+  color: var(--verde-azul-700);
+}
+
+.meu-livro__idioma {
+  background: #eef3f8;
+  color: #3a4f66;
+}
+
+.meu-livro__sem-genero {
+  border: 1px dashed var(--borda);
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
 .meu-livro__obs {
   margin-top: 10px;
   color: var(--texto-suave);
@@ -245,3 +270,17 @@
   .meus-cab__botao { width: 100%; }
   .meus-lista { grid-template-columns: 1fr; }
 }
+
+/* gênero e idioma no pop-up de editar */
+.dialogo--editar .generos { gap: 6px; }
+.dialogo--editar .chip-genero span { padding: 5px 11px; font-size: 0.82rem; }
+.dialogo--editar select {
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid var(--borda);
+  background: transparent;
+  font: inherit;
+  color: var(--texto);
+}
+.dialogo--editar [hidden] { display: none; }

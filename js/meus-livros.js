@@ -122,6 +122,15 @@
     var etiquetas = el("p", "meu-livro__etiquetas");
     etiquetas.appendChild(el("span", "meu-livro__oferta", NOMES_DA_OFERTA[item.oferta] || item.oferta));
     if (item.disponivel === false) etiquetas.appendChild(el("span", "meu-livro__indisponivel", "Not available"));
+    var generos = livro.generos || [];
+    generos.forEach(function (g) {
+      var nomeDoGenero = window.TROCA_GENEROS.nome(g);
+      if (nomeDoGenero) etiquetas.appendChild(el("span", "meu-livro__genero", nomeDoGenero));
+    });
+    if (!generos.length) etiquetas.appendChild(el("span", "meu-livro__sem-genero", "No genre yet"));
+    if (livro.idioma && window.TROCA_IDIOMAS.nome(livro.idioma)) {
+      etiquetas.appendChild(el("span", "meu-livro__idioma", window.TROCA_IDIOMAS.nome(livro.idioma)));
+    }
     corpo.appendChild(etiquetas);
     if (item.observacao) corpo.appendChild(el("p", "meu-livro__obs", item.observacao));
     li.appendChild(corpo);
@@ -177,6 +186,34 @@
   var editarCancelar = porId("editar-cancelar");
   var editando = null;     // { id, foco }
 
+  // gênero e idioma: só aparecem se o livro ainda não tem (quem tem o exemplar pode completar)
+  var grupoGeneros = porId("editar-grupo-generos");
+  var listaGeneros = porId("editar-generos");
+  var grupoIdioma = porId("editar-grupo-idioma");
+  var campoIdioma = porId("editar-idioma");
+  window.TROCA_GENEROS.lista.forEach(function (g) {
+    var rotulo = el("label", "chip-genero");
+    var caixa = document.createElement("input");
+    caixa.type = "checkbox";
+    caixa.value = g.id;
+    rotulo.appendChild(caixa);
+    rotulo.appendChild(el("span", "", g.nome));
+    listaGeneros.appendChild(rotulo);
+  });
+  window.TROCA_IDIOMAS.lista.forEach(function (i) {
+    var opcao = el("option", "", i.nome);
+    opcao.value = i.id;
+    campoIdioma.appendChild(opcao);
+  });
+  function generosMarcados() {
+    return Array.prototype.map.call(listaGeneros.querySelectorAll("input:checked"), function (i) { return i.value; });
+  }
+  function atualizarLimiteDeGeneros() {
+    var cheio = generosMarcados().length >= 2;
+    listaGeneros.querySelectorAll("input").forEach(function (i) { i.disabled = cheio && !i.checked; });
+  }
+  listaGeneros.addEventListener("change", atualizarLimiteDeGeneros);
+
   prepararDialogo(dialogoEditar);
 
   function contarObs() {
@@ -200,6 +237,13 @@
     editarDisp.checked = item.disponivel !== false;
     editarObs.value = item.observacao || "";
     contarObs();
+    var livroDoItem = item.livros || {};
+    var semGenero = !(livroDoItem.generos && livroDoItem.generos.length);
+    var semIdioma = !livroDoItem.idioma;
+    listaGeneros.querySelectorAll("input").forEach(function (i) { i.checked = false; i.disabled = false; });
+    campoIdioma.value = "";
+    grupoGeneros.hidden = !semGenero;
+    grupoIdioma.hidden = !semIdioma;
     editarErro.textContent = "";
     editarSalvar.disabled = false;
     editarCancelar.disabled = false;
@@ -238,8 +282,12 @@
     if (obs.length > 200) { editarErro.textContent = "The note can have at most 200 characters."; return; }
     var disponivel = editarDisp.checked;
     var antes = itens[i];
+    var generosNovos = grupoGeneros.hidden ? [] : generosMarcados();
+    var idiomaNovo = grupoIdioma.hidden ? "" : campoIdioma.value;
+    var mudouClassificacao = generosNovos.length > 0 || Boolean(idiomaNovo);
+    var mudouExemplar = !(oferta === antes.oferta && obs === (antes.observacao || "") && disponivel === (antes.disponivel !== false));
     // nada mudou: só fecha
-    if (oferta === antes.oferta && obs === (antes.observacao || "") && disponivel === (antes.disponivel !== false)) {
+    if (!mudouExemplar && !mudouClassificacao) {
       fecharDialogo(dialogoEditar, "");
       return;
     }
@@ -250,14 +298,33 @@
     editarErro.textContent = "";
     try {
       var c = window.TROCA_CLIENTE;
-      var r = await c.from("exemplares")
-        .update({ oferta: oferta, observacao: obs || null, disponivel: disponivel })
-        .eq("id", id)
-        .eq("dono_id", dono.id)
-        .select("id, oferta, observacao, disponivel");
-      if (r.error) throw r.error;
-      if (!r.data || !r.data.length) throw new Error("nenhuma linha alterada");
-      var novo = r.data[0];
+      // 1) gênero/idioma do livro (a função só preenche o que está vazio e só para quem tem o exemplar)
+      if (mudouClassificacao) {
+        var cl = await c.rpc("completar_classificacao", {
+          p_isbn13: antes.livros.isbn13,
+          p_generos: generosNovos.length ? generosNovos : null,
+          p_idioma: idiomaNovo || null
+        });
+        if (cl.error || !cl.data) throw cl.error || new Error("sem resposta");
+        itens.forEach(function (outro) {
+          if (outro.livros && outro.livros.isbn13 === antes.livros.isbn13) {
+            outro.livros.generos = cl.data.generos || [];
+            outro.livros.idioma = cl.data.idioma || null;
+          }
+        });
+      }
+      // 2) oferta, observação e disponibilidade do exemplar
+      var novo = { oferta: antes.oferta, observacao: antes.observacao, disponivel: antes.disponivel };
+      if (mudouExemplar) {
+        var r = await c.from("exemplares")
+          .update({ oferta: oferta, observacao: obs || null, disponivel: disponivel })
+          .eq("id", id)
+          .eq("dono_id", dono.id)
+          .select("id, oferta, observacao, disponivel");
+        if (r.error) throw r.error;
+        if (!r.data || !r.data.length) throw new Error("nenhuma linha alterada");
+        novo = r.data[0];
+      }
       var j = acharItem(id);
       if (j >= 0) {
         itens[j].oferta = novo.oferta;
@@ -385,7 +452,7 @@
     mostrarSo("carregando");
     try {
       var r = await c.from("exemplares")
-        .select("id, oferta, observacao, disponivel, criado_em, livros(isbn13, titulo, autores, capa_url)")
+        .select("id, oferta, observacao, disponivel, criado_em, livros(isbn13, titulo, autores, capa_url, generos, idioma)")
         .eq("dono_id", dono.id)
         .order("criado_em", { ascending: false });
       if (r.error) throw r.error;
