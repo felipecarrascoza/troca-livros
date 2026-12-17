@@ -7,9 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171320">
-  <link rel="stylesheet" href="css/shell.css?v=202612171320">
-  <link rel="stylesheet" href="css/motion.css?v=202612171320">
+  <link rel="stylesheet" href="css/style.css?v=202612171331">
+  <link rel="stylesheet" href="css/auth.css?v=202612171331">
+  <link rel="stylesheet" href="css/shell.css?v=202612171331">
+  <link rel="stylesheet" href="css/livro.css?v=202612171331">
+  <link rel="stylesheet" href="css/busca.css?v=202612171331">
+  <link rel="stylesheet" href="css/motion.css?v=202612171331">
 </head>
 <body class="app-page" data-page="home">
 
@@ -17,38 +20,113 @@
   <p class="demo-selo" role="note">Demo version</p>
 
   <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
-  <main class="app-main" id="conteudo">
+  <main class="app-main app-main--largo" id="conteudo">
     <section class="home">
-      <h1 id="saudacao">Hi!</h1>
-      <p class="home__lead">What would you like to do today?</p>
+      <header class="home__cab">
+        <h1 id="saudacao">Hi!</h1>
+        <p class="home__lead">Find books that other students are offering.</p>
+      </header>
 
-      <ul class="home__cartoes" aria-label="Where to go">
-        <li>
-          <a class="cartao-home cartao-home--ativo" href="cadastrar-livro.html" data-tour="cartao-adicionar">
-            <h2>Add a book</h2>
-            <p>Type the ISBN, check the details and offer it for swap or donation.</p>
-          </a>
-        </li>
-        <li>
-          <div class="cartao-home cartao-home--breve" aria-disabled="true" data-tour="cartao-buscar">
-            <h2>Search books <span class="etiqueta-breve">Soon</span></h2>
-            <p>Find books that other students are offering.</p>
+      <!-- Busca: barra centralizada, filtros e histórico (js/busca.js) -->
+      <div class="busca" id="busca">
+        <form class="busca__linha" id="form-busca" role="search" novalidate>
+          <div class="busca__caixa">
+            <div class="busca__campo">
+              <svg class="busca__lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="termo" name="termo" type="search" maxlength="100" autocomplete="off"
+                     placeholder="Search by title, author, publisher or ISBN" aria-label="Search books"
+                     role="combobox" aria-expanded="false" aria-controls="historico" aria-autocomplete="list">
+              <button class="busca__ir" type="submit">Search</button>
+            </div>
+            <div class="historico" id="historico">
+              <ul id="historico-lista" role="listbox" aria-label="Recent searches"></ul>
+              <div class="historico__rodape">
+                <button type="button" class="link-button" id="limpar-historico">Clear history</button>
+              </div>
+            </div>
           </div>
-        </li>
-        <li>
-          <a class="cartao-home cartao-home--ativo" href="meus-livros.html" data-tour="cartao-meus-livros">
-            <h2>My books</h2>
-            <p>See the books you have added.</p>
-          </a>
-        </li>
-      </ul>
+          <button class="busca__filtros" type="button" id="botao-filtros" aria-expanded="false" aria-controls="painel-filtros">
+            Filters <span class="busca__contagem" id="contagem-filtros" hidden>0</span>
+          </button>
+        </form>
+
+        <div class="filtros" id="painel-filtros" hidden>
+          <fieldset class="filtros__grupo">
+            <legend>Genre</legend>
+            <div class="chips" id="filtro-generos"></div>
+          </fieldset>
+          <div class="filtros__linha">
+            <fieldset class="filtros__grupo filtros__paginas">
+              <legend>Pages</legend>
+              <div class="filtros__par">
+                <label class="sr-only" for="pag-min">Minimum pages</label>
+                <input id="pag-min" type="text" inputmode="numeric" maxlength="5" placeholder="From">
+                <span aria-hidden="true">&ndash;</span>
+                <label class="sr-only" for="pag-max">Maximum pages</label>
+                <input id="pag-max" type="text" inputmode="numeric" maxlength="5" placeholder="To">
+              </div>
+            </fieldset>
+            <fieldset class="filtros__grupo">
+              <legend>Offer</legend>
+              <div class="chips" id="filtro-oferta">
+                <label class="chip"><input type="radio" name="filtro-oferta" value="" checked><span>Any</span></label>
+                <label class="chip"><input type="radio" name="filtro-oferta" value="troca"><span>Swap</span></label>
+                <label class="chip"><input type="radio" name="filtro-oferta" value="doacao"><span>Donate</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <fieldset class="filtros__grupo">
+            <legend>Language</legend>
+            <div class="chips" id="filtro-idiomas"></div>
+          </fieldset>
+          <p class="filtros__erro" id="filtros-erro" role="alert"></p>
+          <button type="button" class="link-button" id="limpar-filtros">Clear filters</button>
+        </div>
+      </div>
+
+      <p class="home__atalhos">
+        <a class="btn-pequeno" href="cadastrar-livro.html" data-tour="cartao-adicionar">Add a book</a>
+        <a class="btn-pequeno" href="meus-livros.html" data-tour="cartao-meus-livros">My books</a>
+      </p>
+
+      <!-- Ofertas: customizadas (sem filtros) ou resultado da busca -->
+      <section class="ofertas" aria-labelledby="ofertas-titulo" data-tour="ofertas">
+        <div class="ofertas__cab">
+          <h2 id="ofertas-titulo">Offers for you</h2>
+          <button type="button" class="link-button" id="outras-ofertas">Show other offers</button>
+        </div>
+        <p class="ofertas__status" id="ofertas-status" role="status"></p>
+        <ul class="ofertas__grade" id="ofertas-grade"></ul>
+        <div class="ofertas__mais">
+          <button type="button" class="btn-pequeno" id="ver-mais" hidden>Load more</button>
+        </div>
+      </section>
     </section>
   </main>
 
+  <!-- Detalhes de um livro (aberto ao clicar numa caixa de oferta; js/busca.js) -->
+  <dialog class="dialogo dialogo--oferta" id="dialogo-oferta" aria-labelledby="detalhe-titulo">
+    <div class="detalhe">
+      <div class="capa-grande detalhe__capa" id="detalhe-capa"></div>
+      <div class="detalhe__corpo">
+        <h2 id="detalhe-titulo"></h2>
+        <p class="detalhe__autor" id="detalhe-autor"></p>
+        <dl class="detalhe__dados" id="detalhe-dados"></dl>
+        <p class="detalhe__nota" id="detalhe-nota"></p>
+      </div>
+    </div>
+    <div class="dialogo__botoes">
+      <button type="button" class="dialogo__alterar" id="detalhe-fechar">Close</button>
+      <button type="button" class="dialogo__manter" id="detalhe-pedir" disabled>Request this book (coming soon)</button>
+    </div>
+  </dialog>
+
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171320"></script>
-  <script src="js/shell.js?v=202612171320"></script>
-  <script src="js/avisos.js?v=202612171320"></script>
-  <script src="js/home.js?v=202612171320"></script>
+  <script src="js/supabase-config.js?v=202612171331"></script>
+  <script src="js/shell.js?v=202612171331"></script>
+  <script src="js/generos.js?v=202612171331"></script>
+  <script src="js/avisos.js?v=202612171331"></script>
+  <script src="js/busca.js?v=202612171331"></script>
+  <script src="js/home.js?v=202612171331"></script>
 </body>
 </html>

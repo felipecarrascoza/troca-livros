@@ -168,7 +168,7 @@ begin
                       'exemplar', a.exemplar, 'isbn13', a.isbn13, 'titulo', a.titulo, 'autores', a.autores,
                       'paginas', a.paginas, 'capa_url', a.capa_url, 'generos', a.generos,
                       'idioma', a.idioma, 'oferta', a.oferta) order by a.pos)
-                    from achados a where a.pos <= lim), '[]'::jsonb),
+                    from achados a where a.pos <= pul + lim), '[]'::jsonb),
            'mais', (select count(*) from achados) > lim)
     into resultado;
   return resultado;

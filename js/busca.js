@@ -1,0 +1,459 @@
+/* ==========================================================
+   Tela inicial: busca de livros + ofertas (home.html).
+
+   - Sem texto e sem filtros: mostra "Offers for you" (ofertas_para_mim): metade parecida com o
+     que a pessoa já tem, metade de gêneros variados, tudo misturado e SEM etiquetas.
+   - Com texto ou filtros: busca na tabela de todos os outros alunos (buscar_livros).
+     Só entram exemplares disponíveis que NÃO são da própria pessoa.
+   - Histórico: as últimas buscas ficam no banco (tabela buscas, só a própria pessoa vê).
+     Ao clicar na barra ele desliza para baixo mostrando 5; dá para rolar para ver as mais antigas.
+   - Tudo que vem do banco é mostrado com textContent (nunca como HTML).
+   - A moldura (barra de cima, aba lateral) e o login vêm de js/shell.js.
+   ========================================================== */
+(function () {
+  "use strict";
+  if (!window.TROCA_PRONTO) return;
+
+  var POR_PAGINA = 24;
+  var NOMES_DA_OFERTA = { troca: "Swap", doacao: "Donate", ambos: "Either" };
+
+  function porId(id) { return document.getElementById(id); }
+  function el(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function semMovimento() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  var campoTermo = porId("termo");
+  var formBusca = porId("form-busca");
+  var historicoCaixa = porId("historico");
+  var historicoLista = porId("historico-lista");
+  var botaoFiltros = porId("botao-filtros");
+  var contagemFiltros = porId("contagem-filtros");
+  var painelFiltros = porId("painel-filtros");
+  var filtrosErro = porId("filtros-erro");
+  var campoPagMin = porId("pag-min");
+  var campoPagMax = porId("pag-max");
+  var titulo = porId("ofertas-titulo");
+  var status = porId("ofertas-status");
+  var grade = porId("ofertas-grade");
+  var botaoMais = porId("ver-mais");
+  var botaoOutras = porId("outras-ofertas");
+
+  var estado = { termo: "", generos: [], pagMin: null, pagMax: null, idiomas: [], oferta: "" };
+  var itens = [];          // o que está na grade
+  var temMais = false;
+  var pedido = 0;          // número do pedido em andamento (respostas velhas são ignoradas)
+  var historico = [];      // [{ id, termo }], da mais nova para a mais antiga
+
+  /* ---------- filtros ---------- */
+  function montarChips(destino, lista, nome) {
+    lista.forEach(function (g) {
+      var rotulo = el("label", "chip");
+      var caixa = document.createElement("input");
+      caixa.type = "checkbox";
+      caixa.name = nome;
+      caixa.value = g.id;
+      rotulo.appendChild(caixa);
+      rotulo.appendChild(el("span", "", g.nome));
+      destino.appendChild(rotulo);
+    });
+  }
+  montarChips(porId("filtro-generos"), window.TROCA_GENEROS.lista, "filtro-genero");
+  montarChips(porId("filtro-idiomas"), window.TROCA_IDIOMAS.lista, "filtro-idioma");
+
+  function marcados(nome) {
+    return Array.prototype.map.call(painelFiltros.querySelectorAll('input[name="' + nome + '"]:checked'), function (i) { return i.value; });
+  }
+
+  function temFiltro() {
+    return estado.generos.length > 0 || estado.pagMin !== null || estado.pagMax !== null ||
+           estado.idiomas.length > 0 || estado.oferta !== "";
+  }
+
+  function modoBusca() { return estado.termo !== "" || temFiltro(); }
+
+  function atualizarContagem() {
+    var n = (estado.generos.length ? 1 : 0) + (estado.pagMin !== null || estado.pagMax !== null ? 1 : 0) +
+            (estado.idiomas.length ? 1 : 0) + (estado.oferta ? 1 : 0);
+    contagemFiltros.textContent = String(n);
+    contagemFiltros.hidden = n === 0;
+    botaoFiltros.setAttribute("aria-label", n ? "Filters (" + n + " active)" : "Filters");
+  }
+
+  // lê os filtros da tela; devolve false (e mostra o erro) se algo estiver errado
+  function lerFiltros() {
+    filtrosErro.textContent = "";
+    function numero(campo) {
+      var t = campo.value.trim();
+      if (t === "") return { ok: true, valor: null };
+      if (!/^\d{1,5}$/.test(t)) return { ok: false };
+      var n = parseInt(t, 10);
+      return n >= 1 && n <= 20000 ? { ok: true, valor: n } : { ok: false };
+    }
+    var min = numero(campoPagMin);
+    var max = numero(campoPagMax);
+    if (!min.ok || !max.ok) {
+      filtrosErro.textContent = "Pages must be numbers between 1 and 20000.";
+      return false;
+    }
+    if (min.valor !== null && max.valor !== null && min.valor > max.valor) {
+      filtrosErro.textContent = "The minimum can't be above the maximum.";
+      return false;
+    }
+    var oferta = painelFiltros.querySelector('input[name="filtro-oferta"]:checked');
+    estado.generos = marcados("filtro-genero");
+    estado.idiomas = marcados("filtro-idioma");
+    estado.pagMin = min.valor;
+    estado.pagMax = max.valor;
+    estado.oferta = oferta ? oferta.value : "";
+    atualizarContagem();
+    return true;
+  }
+
+  function termoDigitado() { return campoTermo.value.trim().replace(/\s+/g, " "); }
+
+  var relogioDosFiltros = null;
+  function filtrosMudaram(rapido) {
+    window.clearTimeout(relogioDosFiltros);
+    relogioDosFiltros = window.setTimeout(function () {
+      estado.termo = termoDigitado(); // o que está escrito na barra vale junto com os filtros
+      if (lerFiltros()) buscar(true);
+    }, rapido ? 0 : 350);
+  }
+  painelFiltros.addEventListener("change", function () { filtrosMudaram(true); });
+  [campoPagMin, campoPagMax].forEach(function (campo) {
+    campo.addEventListener("input", function () { filtrosMudaram(false); });
+  });
+
+  porId("limpar-filtros").addEventListener("click", function () {
+    painelFiltros.querySelectorAll('input[type="checkbox"]').forEach(function (i) { i.checked = false; });
+    painelFiltros.querySelector('input[name="filtro-oferta"][value=""]').checked = true;
+    campoPagMin.value = "";
+    campoPagMax.value = "";
+    estado.termo = termoDigitado();
+    if (lerFiltros()) buscar(true);
+  });
+
+  botaoFiltros.addEventListener("click", function () {
+    var abrir = painelFiltros.hidden;
+    painelFiltros.hidden = !abrir;
+    botaoFiltros.setAttribute("aria-expanded", abrir ? "true" : "false");
+    if (abrir) fecharHistorico();
+  });
+
+  /* ---------- histórico ---------- */
+  var historicoAberto = false;
+  var devolvendoFoco = false; // true enquanto o código devolve o foco à barra (não deve reabrir o histórico)
+
+  function desenharHistorico() {
+    var digitado = campoTermo.value.trim().toLowerCase();
+    var visiveis = historico.filter(function (h) { return !digitado || h.termo.toLowerCase().indexOf(digitado) !== -1; });
+    historicoLista.textContent = "";
+    visiveis.forEach(function (h, i) {
+      var li = el("li", "historico__item");
+      li.setAttribute("role", "presentation");
+      var usar = el("button", "historico__usar", h.termo);
+      usar.type = "button";
+      usar.setAttribute("role", "option");
+      usar.addEventListener("click", function () {
+        campoTermo.value = h.termo;
+        fecharHistorico();
+        enviarBusca();
+      });
+      var apagar = el("button", "historico__apagar", "\u00d7");
+      apagar.type = "button";
+      apagar.setAttribute("aria-label", "Remove \u201c" + h.termo + "\u201d from the history");
+      apagar.addEventListener("click", function () { apagarDoHistorico(h); });
+      li.appendChild(usar);
+      li.appendChild(apagar);
+      historicoLista.appendChild(li);
+    });
+    return visiveis.length;
+  }
+
+  function abrirHistorico() {
+    if (historicoAberto) return;
+    if (!desenharHistorico()) return;
+    historicoAberto = true;
+    historicoCaixa.classList.add("is-aberto");
+    campoTermo.setAttribute("aria-expanded", "true");
+  }
+
+  function fecharHistorico() {
+    if (!historicoAberto) return;
+    historicoAberto = false;
+    historicoCaixa.classList.remove("is-aberto");
+    campoTermo.setAttribute("aria-expanded", "false");
+  }
+
+  campoTermo.addEventListener("focus", function () { if (!devolvendoFoco) abrirHistorico(); });
+  campoTermo.addEventListener("click", abrirHistorico);
+  campoTermo.addEventListener("input", function () {
+    if (historicoAberto) { if (!desenharHistorico()) fecharHistorico(); } else abrirHistorico();
+  });
+  campoTermo.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { fecharHistorico(); return; }
+    if (e.key === "ArrowDown") {
+      if (!historicoAberto) abrirHistorico();
+      var primeiro = historicoLista.querySelector(".historico__usar");
+      if (primeiro) { e.preventDefault(); primeiro.focus(); }
+    }
+  });
+  historicoCaixa.addEventListener("keydown", function (e) {
+    var botoes = Array.prototype.slice.call(historicoLista.querySelectorAll(".historico__usar"));
+    var i = botoes.indexOf(document.activeElement);
+    if (e.key === "Escape") {
+      fecharHistorico();
+      devolvendoFoco = true;
+      campoTermo.focus();
+      devolvendoFoco = false;
+    }
+    else if (e.key === "ArrowDown" && i >= 0 && i < botoes.length - 1) { e.preventDefault(); botoes[i + 1].focus(); }
+    else if (e.key === "ArrowUp" && i >= 0) { e.preventDefault(); (i === 0 ? campoTermo : botoes[i - 1]).focus(); }
+  });
+  // clicar fora fecha
+  document.addEventListener("click", function (e) {
+    if (historicoAberto && !porId("busca").contains(e.target)) fecharHistorico();
+  });
+  // sair da barra pelo teclado (Tab) para fora também fecha
+  porId("busca").addEventListener("focusout", function (e) {
+    if (historicoAberto && e.relatedTarget && !porId("busca").contains(e.relatedTarget)) fecharHistorico();
+  });
+
+  async function carregarHistorico() {
+    var c = window.TROCA_CLIENTE;
+    try {
+      var r = await c.from("buscas").select("id, termo").order("criado_em", { ascending: false }).limit(30);
+      if (!r.error && r.data) historico = r.data;
+    } catch (e) { /* sem histórico: tudo bem */ }
+  }
+
+  function guardarNoHistorico(termo) {
+    var c = window.TROCA_CLIENTE;
+    historico = historico.filter(function (h) { return h.termo.toLowerCase() !== termo.toLowerCase(); });
+    historico.unshift({ id: null, termo: termo });
+    if (historico.length > 30) historico.length = 30;
+    c.rpc("registrar_busca", { p_termo: termo }).then(function (r) {
+      if (r.error) return;
+      return carregarHistorico(); // pega os ids de verdade
+    }).catch(function () {});
+  }
+
+  async function apagarDoHistorico(h) {
+    var c = window.TROCA_CLIENTE;
+    // compara pelo texto: a lista pode ter sido recarregada do banco (objetos novos) com a janela aberta
+    historico = historico.filter(function (x) { return x.termo.toLowerCase() !== h.termo.toLowerCase(); });
+    if (!desenharHistorico()) fecharHistorico();
+    try {
+      var q = c.from("buscas").delete();
+      await (h.id ? q.eq("id", h.id) : q.ilike("termo", h.termo));
+    } catch (e) { /* a lista na tela já mudou; na próxima visita volta se não apagou */ }
+  }
+
+  porId("limpar-historico").addEventListener("click", async function () {
+    var c = window.TROCA_CLIENTE;
+    historico = [];
+    fecharHistorico();
+    devolvendoFoco = true;
+    campoTermo.focus();
+    devolvendoFoco = false;
+    try { await c.from("buscas").delete().not("id", "is", null); } catch (e) { /* idem */ }
+  });
+
+  /* ---------- resultados ---------- */
+  function capaDaCaixa(item) {
+    var capa = el("div", "capa-grande oferta__capa");
+    var reserva = el("div", "capa-vazia");
+    reserva.appendChild(el("span", "capa-vazia__titulo", item.titulo || ""));
+    if (item.autores) reserva.appendChild(el("span", "capa-vazia__autor", item.autores));
+    if (typeof item.capa_url === "string" && item.capa_url.indexOf("https://") === 0) {
+      var img = document.createElement("img");
+      img.alt = "";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.hidden = true;
+      img.addEventListener("load", function () { img.hidden = false; reserva.hidden = true; });
+      img.addEventListener("error", function () { img.hidden = true; });
+      img.src = item.capa_url;
+      capa.appendChild(img);
+    }
+    capa.appendChild(reserva);
+    return capa;
+  }
+
+  function caixaDeOferta(item) {
+    var li = el("li", "oferta");
+    var botao = el("button", "oferta__botao");
+    botao.type = "button";
+    botao.setAttribute("aria-label", "See details of " + (item.titulo || "this book"));
+    botao.appendChild(capaDaCaixa(item));
+    botao.appendChild(el("h3", "oferta__titulo", item.titulo || "Untitled"));
+    if (item.autores) botao.appendChild(el("p", "oferta__autor", item.autores));
+    if (item.paginas) botao.appendChild(el("p", "oferta__paginas", item.paginas + " pages"));
+    var etiquetas = el("p", "oferta__etiquetas");
+    (item.generos || []).slice(0, 2).forEach(function (g) {
+      var nome = window.TROCA_GENEROS.nome(g);
+      if (nome) etiquetas.appendChild(el("span", "oferta__genero", nome));
+    });
+    etiquetas.appendChild(el("span", "oferta__tipo", NOMES_DA_OFERTA[item.oferta] || item.oferta));
+    botao.appendChild(etiquetas);
+    botao.addEventListener("click", function () { abrirDetalhes(item, botao); });
+    li.appendChild(botao);
+    return li;
+  }
+
+  function desenharGrade(adicionando, desdeIndice) {
+    if (!adicionando) grade.textContent = "";
+    for (var i = desdeIndice || 0; i < itens.length; i++) grade.appendChild(caixaDeOferta(itens[i]));
+    botaoMais.hidden = !(temMais && modoBusca());
+    botaoOutras.hidden = modoBusca();
+  }
+
+  function escreverTitulo() {
+    if (!modoBusca()) { titulo.textContent = "Offers for you"; return; }
+    titulo.textContent = estado.termo ? "Results for \u201c" + estado.termo + "\u201d" : "Results";
+  }
+
+  // novo = recomeçar do zero; senão, "Load more"
+  async function buscar(novo) {
+    var c = window.TROCA_CLIENTE;
+    var meu = ++pedido;
+    escreverTitulo();
+    botaoOutras.hidden = modoBusca();
+    if (novo) {
+      itens = [];
+      temMais = false;
+      grade.textContent = "";
+      botaoMais.hidden = true;
+    }
+    status.textContent = novo ? "Loading\u2026" : "Loading more\u2026";
+    botaoMais.disabled = true;
+    try {
+      var r;
+      if (!modoBusca()) {
+        r = await c.rpc("ofertas_para_mim", { p_limite: POR_PAGINA });
+        if (meu !== pedido) return;
+        if (r.error) throw r.error;
+        itens = r.data || [];
+        temMais = false;
+        status.textContent = itens.length ? "" : "There are no offers from other students yet. Check back soon!";
+        desenharGrade(false);
+      } else {
+        var desde = itens.length;
+        r = await c.rpc("buscar_livros", {
+          p_termo: estado.termo || null,
+          p_generos: estado.generos.length ? estado.generos : null,
+          p_pag_min: estado.pagMin,
+          p_pag_max: estado.pagMax,
+          p_idiomas: estado.idiomas.length ? estado.idiomas : null,
+          p_oferta: estado.oferta || null,
+          p_limite: POR_PAGINA,
+          p_pular: novo ? 0 : desde
+        });
+        if (meu !== pedido) return;
+        if (r.error) throw r.error;
+        var achados = (r.data && r.data.itens) || [];
+        temMais = Boolean(r.data && r.data.mais);
+        itens = novo ? achados : itens.concat(achados);
+        status.textContent = itens.length
+          ? (itens.length === 1 ? "1 book found." : itens.length + (temMais ? "+" : "") + " books found.")
+          : "No books found. Try other words or fewer filters.";
+        desenharGrade(!novo, novo ? 0 : desde);
+      }
+    } catch (e) {
+      if (meu !== pedido) return;
+      status.textContent = "We couldn't load the books. Check your internet and try again.";
+      botaoMais.hidden = true;
+    } finally {
+      if (meu === pedido) botaoMais.disabled = false;
+    }
+  }
+
+  function enviarBusca() {
+    estado.termo = termoDigitado();
+    if (!lerFiltros()) return;
+    if (estado.termo) guardarNoHistorico(estado.termo);
+    buscar(true);
+  }
+
+  formBusca.addEventListener("submit", function (e) {
+    e.preventDefault();
+    fecharHistorico();
+    enviarBusca();
+  });
+  botaoMais.addEventListener("click", function () { buscar(false); });
+  botaoOutras.addEventListener("click", function () { buscar(true); });
+
+  /* ---------- detalhes de um livro ---------- */
+  var dialogo = porId("dialogo-oferta");
+  var focoDoDialogo = null;
+
+  function fecharDialogo() {
+    if (!dialogo.open || dialogo.classList.contains("is-saindo")) return;
+    if (semMovimento()) { dialogo.close(); return; }
+    var feito = false;
+    function fim() {
+      if (feito) return;
+      feito = true;
+      dialogo.removeEventListener("animationend", aoAcabar);
+      dialogo.classList.remove("is-saindo");
+      if (dialogo.open) dialogo.close();
+    }
+    function aoAcabar(e) { if (e.target === dialogo) fim(); }
+    dialogo.addEventListener("animationend", aoAcabar);
+    dialogo.classList.add("is-saindo");
+    window.setTimeout(fim, 400);
+  }
+  dialogo.addEventListener("cancel", function (e) { e.preventDefault(); fecharDialogo(); });
+  dialogo.addEventListener("click", function (e) { if (e.target === dialogo) fecharDialogo(); });
+  porId("detalhe-fechar").addEventListener("click", fecharDialogo);
+  dialogo.addEventListener("close", function () {
+    if (focoDoDialogo && document.body.contains(focoDoDialogo)) focoDoDialogo.focus();
+    focoDoDialogo = null;
+  });
+
+  function linhaDeDado(lista, nome, valor) {
+    if (!valor) return;
+    lista.appendChild(el("dt", "", nome));
+    lista.appendChild(el("dd", "", valor));
+  }
+
+  async function abrirDetalhes(item, foco) {
+    if (dialogo.open) return;
+    focoDoDialogo = foco;
+    var capa = porId("detalhe-capa");
+    capa.textContent = "";
+    var nova = capaDaCaixa(item);
+    while (nova.firstChild) capa.appendChild(nova.firstChild);
+    porId("detalhe-titulo").textContent = item.titulo || "Untitled";
+    porId("detalhe-autor").textContent = item.autores ? "by " + item.autores : "";
+    var dados = porId("detalhe-dados");
+    dados.textContent = "";
+    linhaDeDado(dados, "Pages", item.paginas ? String(item.paginas) : "");
+    linhaDeDado(dados, "Genre", (item.generos || []).map(function (g) { return window.TROCA_GENEROS.nome(g); }).filter(Boolean).join(", "));
+    linhaDeDado(dados, "Language", item.idioma ? window.TROCA_IDIOMAS.nome(item.idioma) : "");
+    linhaDeDado(dados, "Offer", NOMES_DA_OFERTA[item.oferta] || "");
+    var nota = porId("detalhe-nota");
+    nota.textContent = "";
+    dialogo.showModal();
+    porId("detalhe-fechar").focus();
+    // a observação do dono (se houver) chega logo depois
+    try {
+      var r = await window.TROCA_CLIENTE.from("exemplares").select("observacao").eq("id", item.exemplar).maybeSingle();
+      if (!r.error && r.data && r.data.observacao && dialogo.open) nota.textContent = "Owner\u2019s note: " + r.data.observacao;
+    } catch (e) { /* sem nota */ }
+  }
+
+  /* ---------- começo ---------- */
+  window.TROCA_PRONTO.then(async function (conta) {
+    if (!conta) return;
+    atualizarContagem();
+    carregarHistorico();
+    buscar(true);
+  });
+})();

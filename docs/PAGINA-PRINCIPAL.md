@@ -49,6 +49,21 @@ Para criar **uma nova página** dentro da moldura: use `<body class="app-page" d
 `<main class="app-main">`, os arquivos `css/shell.css` e `css/motion.css` e os scripts `supabase`,
 `supabase-config.js` e `shell.js` (nessa ordem). Depois ponha a página na lista `ITENS`.
 
+## Busca, filtros, histórico e ofertas (`home.html`, `js/busca.js`, `css/busca.css`)
+
+A busca de livros **fica dentro da home**; não existe mais a aba "Search books" na barra lateral.
+
+- **Barra de pesquisa** centralizada no topo. Procura por título, autor, editora ou ISBN (sem diferenciar maiúsculas nem acentos). Só aparecem exemplares **disponíveis** e que **não são seus**.
+- **Filtros** (botão "Filters"): gênero (lista fixa de 15, em `js/generos.js`), número de páginas (mínimo e máximo, 1 a 20000), idioma e tipo de oferta (qualquer, troca, doação). Os filtros se aplicam na hora, e um número no botão mostra quantos grupos estão ativos.
+- **Histórico:** ao clicar na barra, ele desliza para baixo com as **5 últimas buscas** visíveis, e dá para rolar para ver as mais antigas (o banco guarda até 30). Dá para apagar uma busca ou limpar tudo. Fica na tabela `buscas`, só visível para o dono.
+- **Ofertas para você** (quando não há busca): 24 livros, **metade com gêneros parecidos com os seus livros** e metade de **outros gêneros**, embaralhados e **sem etiquetas** de "sugerido" ou "descoberta". O algoritmo hoje usa só os gêneros dos seus próprios livros; será refinado depois.
+- **Cartões:** capa, título, autor, páginas, até 2 gêneros e o tipo de oferta. Clicar abre os detalhes. O botão de pedir o livro ainda está desativado ("coming soon").
+- **Banco:** funções `buscar_livros`, `ofertas_para_mim`, `registrar_busca`, todas só para quem está logado.
+
+## Avisos de alteração por um dev
+
+Quando um dev edita um livro que outra pessoa cadastrou, essa pessoa vê, na home e em My books, o aviso "A developer updated the details of “TITLE” (...)" com o botão "Got it". Os avisos ficam na tabela `avisos` (`js/avisos.js`).
+
 ## Tour guiado (próximo passo, ainda NÃO feito)
 Os cartões da página principal já têm marcas `data-tour="..."` para o tour destacar. (A antiga seção "How to add a book" saiu da página: o passo a passo fica na própria tela "Add a book".)
 O item "Take the tour" do menu **Options** está desligado ("Soon") até o tour existir.

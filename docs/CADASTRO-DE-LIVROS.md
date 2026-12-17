@@ -209,3 +209,7 @@ por um adulto responsável), guarde-a como **segredo** do Supabase com o nome `G
 - Livro novo: a descrição vai junto com o livro. Livro que já estava no catálogo **sem descrição**: a tela abre na hora e procura em segundo plano ("Looking for a description..."). Ao salvar, a função `completar_livro` **só preenche se estiver vazio** e nunca troca uma descrição que já existe.
 - Limite de 2000 caracteres, conferido também no banco.
 - Sem a chave do Google Books, o Google costuma recusar por excesso de consultas. Por isso muitos livros ficam sem descrição.
+
+## Gênero e idioma
+
+Na tela de dados do livro, a pessoa escolhe **1 ou 2 gêneros** de uma lista fixa (`js/generos.js`) e o **idioma**. O idioma vem das fontes quando possível (a função `consultar-isbn` também o estima pelo prefixo do ISBN). Se o livro já está no catálogo com gênero e idioma, os campos ficam travados. Livros antigos sem gênero podem ser completados em **My books → Edit** (`completar_classificacao`, que só preenche o que está vazio).
