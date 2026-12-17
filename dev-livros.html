@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Books | Dev panel | Book Swap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=202612171334">
+  <link rel="stylesheet" href="css/dev.css?v=202612171334">
+  <link rel="stylesheet" href="css/dev-contas.css?v=202612171334">
+  <link rel="stylesheet" href="css/dev-livros.css?v=202612171334">
+</head>
+<body class="dev-page" data-page="dev-livros">
+
+  <!-- Sem link em nenhuma outra página além do painel dos devs. Quem protege os dados é o banco:
+       dev_livros() e dev_editar_livro() recusam (erro 42501) quem não está na tabela devs. -->
+  <main class="dev dev--largo">
+    <header class="dev__topo">
+      <h1>Books</h1>
+      <p class="dev__lead">Every book in the catalog. Devs can edit any of them; the person who registered a book is notified.</p>
+      <p class="dev__trocar"><a href="dev.html#livros">&larr; Back to the dev panel</a></p>
+    </header>
+
+    <p class="dev__aviso" id="carregando" role="status">Loading...</p>
+    <section class="dev__aviso" id="precisa-login" hidden>
+      <p>To see this page, sign in with your dev account.</p>
+      <a class="dev__botao" href="login.html">Go to Log In</a>
+    </section>
+    <section class="dev__aviso" id="sem-acesso" hidden>
+      <p><strong>Restricted access.</strong> This account is not a dev account.</p>
+    </section>
+    <section class="dev__aviso dev__aviso--erro" id="erro-geral" role="alert" hidden></section>
+
+    <div id="painel" hidden>
+      <div class="planilha__barra">
+        <input class="livros__busca" id="busca" type="search" placeholder="Filter by title, author or ISBN" aria-label="Filter books" autocomplete="off">
+        <p class="dev__dica planilha__resumo" id="resumo" role="status"></p>
+      </div>
+      <p class="dev__aviso dev__aviso--ok" id="aviso-salvo" role="status" hidden></p>
+
+      <div class="planilha__rolagem" tabindex="0" role="region" aria-label="Books spreadsheet">
+        <table class="planilha">
+          <caption class="sr-only">Books: title, author, genres, language, pages, copies and an Edit button</caption>
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Author</th>
+              <th scope="col">Genres</th>
+              <th scope="col">Lang.</th>
+              <th scope="col" class="num">Pages</th>
+              <th scope="col" class="num">Copies</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="corpo"></tbody>
+        </table>
+      </div>
+      <p class="dev__dica" id="vazio" hidden>No books match this filter.</p>
+    </div>
+  </main>
+
+  <dialog class="planilha__dialogo livros__dialogo" id="dialogo-editar" aria-labelledby="editar-titulo">
+    <form id="form-editar" novalidate>
+      <div class="planilha__dialogo-cab">
+        <h2 id="editar-titulo">Edit book</h2>
+        <button class="dev__botao dev__botao--leve" type="button" id="editar-fechar">Close</button>
+      </div>
+      <p class="dev__dica" id="editar-isbn"></p>
+      <label class="planilha__campo" for="e-titulo">Title</label>
+      <input id="e-titulo" maxlength="200" required>
+      <label class="planilha__campo" for="e-autores">Author</label>
+      <input id="e-autores" maxlength="200">
+      <label class="planilha__campo" for="e-editora">Publisher</label>
+      <input id="e-editora" maxlength="120">
+      <div class="livros__duas">
+        <div><label class="planilha__campo" for="e-ano">Year</label><input id="e-ano" inputmode="numeric" maxlength="4"></div>
+        <div><label class="planilha__campo" for="e-paginas">Pages</label><input id="e-paginas" inputmode="numeric" maxlength="5"></div>
+      </div>
+      <label class="planilha__campo" for="e-idioma">Language</label>
+      <select id="e-idioma"><option value="">(none)</option></select>
+      <fieldset class="livros__generos">
+        <legend class="planilha__campo">Genres (up to 2)</legend>
+        <div id="e-generos"></div>
+      </fieldset>
+      <label class="planilha__campo" for="e-capa">Cover address</label>
+      <input id="e-capa" type="url" maxlength="500" placeholder="https://...">
+      <label class="planilha__campo" for="e-descricao">Description</label>
+      <textarea id="e-descricao" rows="4" maxlength="2000"></textarea>
+      <p class="dev__dica" id="editar-nota">If you change something, the person who registered this book will see a notice.</p>
+      <p class="dev__aviso dev__aviso--erro" id="editar-erro" role="alert" hidden></p>
+      <div class="livros__acoes">
+        <button class="dev__botao" type="submit" id="editar-salvar">Save changes</button>
+        <button class="dev__botao dev__botao--leve" type="button" id="editar-cancelar">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/vendor/supabase-js-2.118.0.js"></script>
+  <script src="js/supabase-config.js?v=202612171334"></script>
+  <script src="js/generos.js?v=202612171334"></script>
+  <script src="js/dev-livros.js?v=202612171334"></script>
+</body>
+</html>

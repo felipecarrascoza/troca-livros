@@ -1,0 +1,18 @@
+/* Página de livros dos devs (dev-livros.html): usa a planilha de css/dev-contas.css */
+.livros__busca { flex: 1 1 260px; min-width: 0; padding: 9px 12px; border: 1px solid var(--borda); border-radius: 10px; font: inherit; }
+.livros__busca:focus-visible { outline: 2px solid var(--verde-escuro, #0f766e); outline-offset: 1px; }
+.livros__dialogo { width: min(560px, calc(100vw - 24px)); }
+.livros__dialogo form { display: flex; flex-direction: column; gap: 6px; }
+.livros__dialogo input, .livros__dialogo select, .livros__dialogo textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 8px; font: inherit; box-sizing: border-box;
+}
+.livros__duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.livros__generos { border: 0; padding: 0; margin: 4px 0; }
+#e-generos { display: flex; flex-wrap: wrap; gap: 6px; }
+.livros__chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--borda); border-radius: 999px; font-size: 0.85rem; cursor: pointer; }
+.livros__chip:has(input:checked) { background: #ccfbf1; border-color: #0f766e; }
+.livros__chip input { width: auto; margin: 0; }
+.livros__acoes { display: flex; gap: 10px; margin-top: 8px; }
+.livros__generos-tag { display: inline-block; margin: 0 4px 2px 0; padding: 1px 8px; border: 1px solid var(--borda); border-radius: 999px; font-size: 0.78rem; white-space: nowrap; }
+.dev__aviso--ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+@media (max-width: 700px) { .livros__duas { grid-template-columns: 1fr; } }

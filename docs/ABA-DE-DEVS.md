@@ -127,3 +127,12 @@ where user_id = (select id from auth.users where email = 'nome.sobrenome@alunos.
 - Ligar **verificação em duas etapas** nas contas de dev.
 - Antes do lançamento: avisar a escola e os responsáveis sobre o monitoramento e escrever na página
   de privacidade o que é medido.
+
+## Livros do catálogo (`dev-livros.html`)
+
+Na aba **Books** do painel, o botão **View books** abre uma planilha com **todos** os livros do catálogo: título, autor, gêneros, idioma, páginas e quantos exemplares existem. Dá para filtrar por título, autor ou ISBN.
+
+- **Edit** abre uma janela para mudar título, autor, editora, ano, páginas, idioma, até 2 gêneros, endereço da capa e descrição. O botão só envia o que está na janela; nada é gravado até clicar em **Save changes**.
+- **Aviso ao dono:** se o livro foi cadastrado por outra pessoa e algo mudou, ela recebe um aviso ("A developer updated the details of ...") na home e em My books. Se o próprio dev for quem cadastrou o livro, ou nada mudou, não há aviso.
+- **Quem manda é o banco:** `dev_livros()` e `dev_editar_livro()` recusam (erro 42501) quem não está na tabela `devs`. A página só mostra o que o banco devolve.
+- **Privacidade:** devs veem e podem alterar os livros de todos. Vale combinar isso com a escola.

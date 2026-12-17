@@ -218,7 +218,7 @@
     grupos("lista-periodo", renomear(r.por_periodo, { Diurno: "Daytime", Integral: "Full-time" }));
 
     atualizarNumeros(porId("numeros-livros"), [
-      { chave: "livros", valor: r.livros, rotulo: "books in the catalog" },
+      { chave: "livros", valor: r.livros, rotulo: "books in the catalog", acao: { texto: "View books", href: "dev-livros.html" } },
       { chave: "exemplares", valor: r.exemplares, rotulo: "copies" },
       { chave: "disponiveis", valor: r.exemplares_disponiveis, rotulo: "available" }
     ]);
