@@ -17,6 +17,17 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-18 (noite, 2) · Claude do dono
+
+- **Home:** "Offers for you" virou **"Books for you"**, e o botão "Show other offers" saiu. Agora é um **carrossel**
+  (5 livros por vez, seta à direita) e, no 10º lugar, a caixa **See all books**, que abre `home.html#all`: tela com
+  todos os livros em ordem alfabética (função nova `todos_os_livros`, migração `20261225000000_todos_os_livros.sql`,
+  **já aplicada**). Em `#all` somem a busca e os atalhos (classe `home--todos`). Mexe só em `js/busca.js`, `home.html`, `css/busca.css`.
+- **Painel cinza:** classe `.painel-cinza` (`css/style.css`) envolve grupos de coisas. Usei na home, em My books
+  e nas seções de Requests (`css/pedidos.css`: `#painel-ongoing` e `#painel-past` ganharam o mesmo fundo).
+  Se criar uma tela nova com listas, use a mesma classe, para o site ficar com a mesma organização.
+- Testado no navegador (33/33 + 46/46 de doações). Aviso: os testes antigos de My books e de Requests (`check_pedidos`) estão defasados.
+
 ### 2026-12-18 (noite) · Claude do dono
 
 - **Barra de busca da home** (`home.html`, `css/busca.css`): agora é uma caixa só com lupa-botão, campo e o **funil**

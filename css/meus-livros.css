@@ -63,6 +63,7 @@
   padding: 0;
 }
 
+.meus-lista.painel-cinza { padding: 20px; }
 .meus-lista[hidden] { display: none; }
 
 .meu-livro {

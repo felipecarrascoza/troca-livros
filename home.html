@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612181300">
-  <link rel="stylesheet" href="css/auth.css?v=202612181300">
-  <link rel="stylesheet" href="css/shell.css?v=202612181300">
-  <link rel="stylesheet" href="css/livro.css?v=202612181300">
-  <link rel="stylesheet" href="css/busca.css?v=202612181300">
-  <link rel="stylesheet" href="css/motion.css?v=202612181300">
+  <link rel="stylesheet" href="css/style.css?v=202612181318">
+  <link rel="stylesheet" href="css/auth.css?v=202612181318">
+  <link rel="stylesheet" href="css/shell.css?v=202612181318">
+  <link rel="stylesheet" href="css/livro.css?v=202612181318">
+  <link rel="stylesheet" href="css/busca.css?v=202612181318">
+  <link rel="stylesheet" href="css/motion.css?v=202612181318">
 </head>
 <body class="app-page" data-page="home">
 
@@ -21,7 +21,7 @@
 
   <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
   <main class="app-main app-main--largo" id="conteudo">
-    <section class="home">
+    <section class="home" id="home-secao">
       <header class="home__cab">
         <h1 id="saudacao">Hi!</h1>
         <p class="home__lead">Find books that other students are offering.</p>
@@ -93,13 +93,21 @@
       </p>
 
       <!-- Ofertas: customizadas (sem filtros) ou resultado da busca -->
-      <section class="ofertas" aria-labelledby="ofertas-titulo" data-tour="ofertas">
+      <section class="ofertas painel-cinza" aria-labelledby="ofertas-titulo" data-tour="ofertas">
         <div class="ofertas__cab">
-          <h2 id="ofertas-titulo">Offers for you</h2>
-          <button type="button" class="link-button" id="outras-ofertas">Show other offers</button>
+          <h2 id="ofertas-titulo">Books for you</h2>
+          <a class="link-button" id="todos-os-livros" href="#all">Show all books</a>
         </div>
         <p class="ofertas__status" id="ofertas-status" role="status"></p>
-        <ul class="ofertas__grade" id="ofertas-grade"></ul>
+        <div class="carrossel" id="carrossel">
+          <ul class="ofertas__grade" id="ofertas-grade"></ul>
+          <button type="button" class="carrossel__seta carrossel__seta--ant" id="seta-ant" aria-label="Previous books" title="Previous books" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <button type="button" class="carrossel__seta carrossel__seta--prox" id="seta-prox" aria-label="Next books" title="Next books" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
         <div class="ofertas__mais">
           <button type="button" class="btn-pequeno" id="ver-mais" hidden>Load more</button>
         </div>
@@ -157,11 +165,11 @@
   </dialog>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612181300"></script>
-  <script src="js/shell.js?v=202612181300"></script>
-  <script src="js/generos.js?v=202612181300"></script>
-  <script src="js/avisos.js?v=202612181300"></script>
-  <script src="js/busca.js?v=202612181300"></script>
-  <script src="js/home.js?v=202612181300"></script>
+  <script src="js/supabase-config.js?v=202612181318"></script>
+  <script src="js/shell.js?v=202612181318"></script>
+  <script src="js/generos.js?v=202612181318"></script>
+  <script src="js/avisos.js?v=202612181318"></script>
+  <script src="js/busca.js?v=202612181318"></script>
+  <script src="js/home.js?v=202612181318"></script>
 </body>
 </html>

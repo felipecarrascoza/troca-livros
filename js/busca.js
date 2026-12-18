@@ -1,8 +1,12 @@
 /* ==========================================================
    Tela inicial: busca de livros + ofertas (home.html).
 
-   - Sem texto e sem filtros: mostra "Offers for you" (ofertas_para_mim): metade parecida com o
+   - Sem texto e sem filtros: mostra "Books for you" (ofertas_para_mim): metade parecida com o
      que a pessoa já tem, metade de gêneros variados, tudo misturado e SEM etiquetas.
+   - "Books for you" é uma fileira de 5 livros por vez (3 ou 2 em telas estreitas), com seta para os próximos
+     (a fileira desliza). Os 9 livros + a caixa "See all books" no 10º lugar; ela leva a home.html#all.
+   - Tela "All books" (home.html#all): tela com TODOS os livros disponíveis, em ordem alfabética
+     (todos_os_livros). Na mesma página; o endereço #all liga e desliga esse modo (hashchange).
    - Com texto ou filtros: busca na tabela de todos os outros alunos (buscar_livros).
      Só entram exemplares disponíveis que NÃO são da própria pessoa.
    - Histórico: as últimas buscas ficam no banco (tabela buscas, só a própria pessoa vê).
@@ -42,7 +46,13 @@
   var status = porId("ofertas-status");
   var grade = porId("ofertas-grade");
   var botaoMais = porId("ver-mais");
-  var botaoOutras = porId("outras-ofertas");
+  var linkTodos = porId("todos-os-livros");
+  var secaoHome = porId("home-secao");
+  var carrossel = porId("carrossel");
+  var setaAnt = porId("seta-ant");
+  var setaProx = porId("seta-prox");
+  var LIVROS_NO_CARROSSEL = 9;   // 9 livros + a caixa "See all books" = 10 lugares
+  var paginaCarrossel = 0;
 
   var estado = { termo: "", generos: [], pagMin: null, pagMax: null, idiomas: [], oferta: "" };
   var itens = [];          // o que está na grade
@@ -76,6 +86,8 @@
   }
 
   function modoBusca() { return estado.termo !== "" || temFiltro(); }
+  // "Show all books": lista de todos os livros, em ordem alfabética (endereço home.html#all)
+  function modoTodos() { return window.location.hash === "#all"; }
 
   function atualizarContagem() {
     var n = (estado.generos.length ? 1 : 0) + (estado.pagMin !== null || estado.pagMax !== null ? 1 : 0) +
@@ -309,13 +321,102 @@
 
   function desenharGrade(adicionando, desdeIndice) {
     if (!adicionando) grade.textContent = "";
-    for (var i = desdeIndice || 0; i < itens.length; i++) grade.appendChild(caixaDeOferta(itens[i]));
-    botaoMais.hidden = !(temMais && modoBusca());
-    botaoOutras.hidden = modoBusca();
+    var carrosselLigado = !modoBusca() && !modoTodos();
+    if (carrosselLigado) {
+      // "Books for you": uma fileira com 5 livros por vez, setas para ver os próximos e, no último lugar, "See all books"
+      itens.slice(0, LIVROS_NO_CARROSSEL).forEach(function (item) { grade.appendChild(caixaDeOferta(item)); });
+      if (itens.length) grade.appendChild(caixaVerTodos());
+    } else {
+      for (var i = desdeIndice || 0; i < itens.length; i++) grade.appendChild(caixaDeOferta(itens[i]));
+    }
+    botaoMais.hidden = !(temMais && (modoBusca() || modoTodos()));
+    atualizarLinkTodos();
+    configurarCarrossel(carrosselLigado);
+  }
+
+  // a caixa do último lugar: leva à tela com todos os livros
+  function caixaVerTodos() {
+    var li = el("li", "oferta oferta--todos");
+    var a = el("a", "oferta__botao oferta__ver-todos");
+    a.setAttribute("href", "#all");
+    var icone = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icone.setAttribute("viewBox", "0 0 24 24");
+    icone.setAttribute("fill", "none");
+    icone.setAttribute("stroke", "currentColor");
+    icone.setAttribute("stroke-width", "2");
+    icone.setAttribute("stroke-linecap", "round");
+    icone.setAttribute("stroke-linejoin", "round");
+    icone.setAttribute("aria-hidden", "true");
+    icone.setAttribute("class", "oferta__ver-todos-icone");
+    icone.innerHTML = '<path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5.5l3.8-1 3 14.6-3.8 1z"/>';
+    a.appendChild(icone);
+    a.appendChild(el("span", "oferta__ver-todos-texto", "See all books"));
+    a.appendChild(el("span", "oferta__ver-todos-seta", "\u2192"));
+    li.appendChild(a);
+    return li;
+  }
+
+  /* ---------- carrossel de "Books for you" ---------- */
+  function livrosPorPagina() {
+    var largura = carrossel.clientWidth || window.innerWidth;
+    return largura >= 820 ? 5 : largura >= 560 ? 3 : 2;
+  }
+
+  function totalDePaginas() {
+    return Math.max(1, Math.ceil(grade.children.length / livrosPorPagina()));
+  }
+
+  // mostra a página n do carrossel: a fileira desliza e só os lugares da página ficam acessíveis ao teclado
+  function irParaPagina(n, semAnimar) {
+    var pp = livrosPorPagina();
+    var total = totalDePaginas();
+    paginaCarrossel = Math.min(Math.max(n, 0), total - 1);
+    grade.style.setProperty("--pp", String(pp));
+    if (semAnimar) grade.style.transition = "none";
+    grade.style.transform = paginaCarrossel ? "translateX(calc(" + (-paginaCarrossel) + " * (100% + 16px)))" : "";
+    if (semAnimar) { void grade.offsetWidth; grade.style.transition = ""; }
+    Array.prototype.forEach.call(grade.children, function (li, i) {
+      var visivel = i >= paginaCarrossel * pp && i < (paginaCarrossel + 1) * pp;
+      if (visivel) li.removeAttribute("inert"); else li.setAttribute("inert", "");
+    });
+    setaAnt.hidden = paginaCarrossel === 0;
+    setaProx.hidden = paginaCarrossel >= total - 1;
+  }
+
+  function configurarCarrossel(ligado) {
+    grade.classList.toggle("ofertas__grade--carrossel", ligado);
+    carrossel.classList.toggle("carrossel--ligado", ligado);
+    if (!ligado) {
+      grade.style.transform = "";
+      grade.style.removeProperty("--pp");
+      setaAnt.hidden = true;
+      setaProx.hidden = true;
+      Array.prototype.forEach.call(grade.children, function (li) { li.removeAttribute("inert"); });
+      return;
+    }
+    irParaPagina(0, true);
+  }
+  setaProx.addEventListener("click", function () { irParaPagina(paginaCarrossel + 1); setaAnt.focus(); });
+  setaAnt.addEventListener("click", function () { irParaPagina(paginaCarrossel - 1); setaProx.hidden ? setaAnt.focus() : setaProx.focus(); });
+  window.addEventListener("resize", function () { if (carrossel.classList.contains("carrossel--ligado")) irParaPagina(paginaCarrossel, true); });
+
+  // O link do alto da lista: "Show all books" (na lista normal), "Back" (na lista de todos), escondido nos resultados.
+  function atualizarLinkTodos() {
+    if (modoTodos()) {
+      linkTodos.hidden = false;
+      linkTodos.textContent = "\u2190 Back to books for you";
+      linkTodos.setAttribute("href", "#");
+    } else {
+      // na lista "Books for you" quem leva a todos os livros é a última caixa; nos resultados da busca não há link
+      linkTodos.hidden = true;
+      linkTodos.textContent = "Show all books";
+      linkTodos.setAttribute("href", "#all");
+    }
   }
 
   function escreverTitulo() {
-    if (!modoBusca()) { titulo.textContent = "Offers for you"; return; }
+    if (modoTodos()) { titulo.textContent = "All books (A\u2013Z)"; return; }
+    if (!modoBusca()) { titulo.textContent = "Books for you"; return; }
     titulo.textContent = estado.termo ? "Results for \u201c" + estado.termo + "\u201d" : "Results";
   }
 
@@ -337,7 +438,7 @@
     var c = window.TROCA_CLIENTE;
     var meu = ++pedido;
     escreverTitulo();
-    botaoOutras.hidden = modoBusca();
+    atualizarLinkTodos();
     if (novo) {
       itens = [];
       temMais = false;
@@ -348,13 +449,23 @@
     botaoMais.disabled = true;
     try {
       var r;
-      if (!modoBusca()) {
-        r = await c.rpc("ofertas_para_mim", { p_limite: POR_PAGINA });
+      if (modoTodos()) {
+        var antes = itens.length;
+        r = await c.rpc("todos_os_livros", { p_limite: POR_PAGINA, p_pular: novo ? 0 : antes });
+        if (meu !== pedido) return;
+        if (r.error) throw r.error;
+        var todos = (r.data && r.data.itens) || [];
+        temMais = Boolean(r.data && r.data.mais);
+        itens = novo ? todos : itens.concat(todos);
+        status.textContent = itens.length ? "" : "There are no books from other students yet. Check back soon!";
+        desenharGrade(!novo, novo ? 0 : antes);
+      } else if (!modoBusca()) {
+        r = await c.rpc("ofertas_para_mim", { p_limite: LIVROS_NO_CARROSSEL });
         if (meu !== pedido) return;
         if (r.error) throw r.error;
         itens = r.data || [];
         temMais = false;
-        status.textContent = itens.length ? "" : "There are no offers from other students yet. Check back soon!";
+        status.textContent = itens.length ? "" : "There are no books from other students yet. Check back soon!";
         desenharGrade(false);
       } else {
         var desde = itens.length;
@@ -400,7 +511,17 @@
     enviarBusca();
   });
   botaoMais.addEventListener("click", function () { buscar(false); });
-  botaoOutras.addEventListener("click", function () { buscar(true); });
+
+  // "Show all books" e "Back": só trocam o endereço (#all); a tela se refaz sozinha
+  function aplicarModoTodos() {
+    secaoHome.classList.toggle("home--todos", modoTodos());
+    if (modoTodos()) { fecharHistorico(); painelFiltros.hidden = true; botaoFiltros.setAttribute("aria-expanded", "false"); }
+  }
+  window.addEventListener("hashchange", function () {
+    aplicarModoTodos();
+    buscar(true);
+    window.scrollTo(0, 0);
+  });
 
   /* ---------- detalhes de um livro ---------- */
   var dialogo = porId("dialogo-oferta");
@@ -678,6 +799,7 @@
     if (!conta) return;
     atualizarContagem();
     carregarHistorico();
+    aplicarModoTodos();
     buscar(true);
   });
 })();

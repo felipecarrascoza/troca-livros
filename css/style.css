@@ -17,6 +17,8 @@
   --texto-suave: #4a6563;
   --borda: #d3e3e1;
   --branco: #ffffff;
+  --painel-cinza: #eef1f1;
+  --painel-cinza-borda: #dde4e3;
 
   --altura-barra: 72px;
   --largura-conteudo: 1120px;
@@ -594,4 +596,13 @@ h3 {
 
 @keyframes roda-gira {
   to { transform: rotate(360deg); }
+}
+
+/* ---------- Painel cinza: fundo cinza claro com bordas arredondadas que envolve um grupo de coisas
+   (a lista de livros, os pedidos...), para dar para ver onde cada parte começa e termina ---------- */
+.painel-cinza {
+  background: var(--painel-cinza);
+  border: 1px solid var(--painel-cinza-borda);
+  border-radius: 20px;
+  padding: 20px;
 }

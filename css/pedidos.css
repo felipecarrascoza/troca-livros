@@ -24,6 +24,7 @@
 .pedidos-vazio .btn-gradient { width: auto; padding-left: 26px; padding-right: 26px; }
 
 .pedidos-bloco { margin-bottom: 34px; }
+.pedidos-bloco.painel-cinza { padding: 20px; }
 .pedidos-bloco h2 { font-size: 1.25rem; margin-bottom: 12px; }
 .pedidos-conta { font-size: 0.9rem; font-weight: 600; color: var(--verde-azul-700); }
 .pedidos-vazio-texto { color: var(--texto-suave); }
@@ -148,6 +149,13 @@
 .subaba__conta[hidden] { display: none; }
 
 .subaba-painel[hidden] { display: none; }
+#painel-ongoing,
+#painel-past {
+  padding: 20px;
+  background: var(--painel-cinza);
+  border: 1px solid var(--painel-cinza-borda);
+  border-radius: 20px;
+}
 .subaba-painel:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 6px; border-radius: 8px; }
 .pedidos-nota { margin-top: 14px; font-size: 0.88rem; color: var(--texto-suave); }
 .pedidos-nota[hidden] { display: none; }
