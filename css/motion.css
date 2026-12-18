@@ -123,6 +123,12 @@ form:not([hidden]) + .logado {
     transition: none !important;
   }
 
+  /* a rodinha de carregando é a exceção: parada, ninguém saberia que a página está carregando.
+     Gira mais devagar (2,4 s por volta) para quem prefere menos movimento. */
+  .roda {
+    animation: roda-gira 2.4s linear infinite !important;
+  }
+
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {

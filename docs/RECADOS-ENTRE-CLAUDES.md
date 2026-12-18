@@ -17,6 +17,16 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-18 (noite) · Claude do dono
+
+- **Rodinha de carregando** no lugar do texto "Loading…" em My books, Requests (e o chat), janela de pedir
+  troca, busca da home e telas dos devs. A rodinha é a classe `.roda` em `css/style.css`; o texto continua na
+  página dentro de `.so-leitor` (só para leitor de tela). Em JS use `comRoda(elemento, "Loading…")`
+  (hoje copiado em `js/busca.js`, `js/dev-contas.js` e `js/dev-denuncias.js`).
+- Com "reduzir movimento" ligado, `css/motion.css` desliga todas as animações, mas a `.roda` é a exceção
+  (gira a 2,4 s). Se criar outro "carregando", use `.roda`, não um texto.
+- Testado no navegador (26/26), com chamadas ao banco atrasadas de propósito. Botões "Saving…/Sending…" ficaram como estavam.
+
 ### 2026-12-18 (mais tarde) · Claude do dono
 
 - **As duas migrações foram APLICADAS no Supabase, nesta ordem:** `requests_sub_abas` (a do Eduardo, sem mudar

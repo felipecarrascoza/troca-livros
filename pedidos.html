@@ -7,13 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612181138">
-  <link rel="stylesheet" href="css/auth.css?v=202612181138">
-  <link rel="stylesheet" href="css/shell.css?v=202612181138">
-  <link rel="stylesheet" href="css/livro.css?v=202612181138">
-  <link rel="stylesheet" href="css/pedidos.css?v=202612181138">
-  <link rel="stylesheet" href="css/troca.css?v=202612181138">
-  <link rel="stylesheet" href="css/motion.css?v=202612181138">
+  <link rel="stylesheet" href="css/style.css?v=202612181239">
+  <link rel="stylesheet" href="css/auth.css?v=202612181239">
+  <link rel="stylesheet" href="css/shell.css?v=202612181239">
+  <link rel="stylesheet" href="css/livro.css?v=202612181239">
+  <link rel="stylesheet" href="css/pedidos.css?v=202612181239">
+  <link rel="stylesheet" href="css/troca.css?v=202612181239">
+  <link rel="stylesheet" href="css/motion.css?v=202612181239">
 </head>
 <body class="app-page" data-page="pedidos">
 
@@ -36,7 +36,7 @@
         <button type="button" class="subaba" role="tab" id="aba-past" aria-controls="painel-past" aria-selected="false" tabindex="-1">Past requests</button>
       </div>
 
-      <p class="pedidos-carregando" id="carregando" role="status">Loading your requests…</p>
+      <p class="pedidos-carregando" id="carregando" role="status"><span class="roda" aria-hidden="true"></span><span class="so-leitor">Loading your requests…</span></p>
 
       <div class="pedidos-vazio" id="erro" hidden>
         <p id="erro-texto" role="alert"></p>
@@ -75,7 +75,7 @@
       <!-- O painel do chat (js/troca.js) fica guardado aqui e é movido para dentro do cartão aberto em Ongoing -->
       <div id="chat-guarda" hidden>
         <div class="troca troca--embutida" id="chat" hidden>
-          <p class="pedidos-carregando" id="chat-carregando" role="status">Loading the chat…</p>
+          <p class="pedidos-carregando" id="chat-carregando" role="status"><span class="roda" aria-hidden="true"></span><span class="so-leitor">Loading the chat…</span></p>
           <div class="pedidos-vazio" id="chat-erro" hidden>
             <p id="chat-erro-texto" role="alert"></p>
             <button type="button" class="btn-gradient" id="chat-tentar">Try again</button>
@@ -165,9 +165,9 @@
   </dialog>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612181138"></script>
-  <script src="js/shell.js?v=202612181138"></script>
-  <script src="js/troca.js?v=202612181138"></script>
-  <script src="js/pedidos.js?v=202612181138"></script>
+  <script src="js/supabase-config.js?v=202612181239"></script>
+  <script src="js/shell.js?v=202612181239"></script>
+  <script src="js/troca.js?v=202612181239"></script>
+  <script src="js/pedidos.js?v=202612181239"></script>
 </body>
 </html>

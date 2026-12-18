@@ -320,6 +320,19 @@
   }
 
   // novo = recomeçar do zero; senão, "Load more"
+  // Mostra a rodinha de carregando no lugar do texto (o texto fica só para leitores de tela).
+  function comRoda(el, texto) {
+    el.textContent = "";
+    var r = document.createElement("span");
+    r.className = "roda";
+    r.setAttribute("aria-hidden", "true");
+    var t = document.createElement("span");
+    t.className = "so-leitor";
+    t.textContent = texto;
+    el.appendChild(r);
+    el.appendChild(t);
+  }
+
   async function buscar(novo) {
     var c = window.TROCA_CLIENTE;
     var meu = ++pedido;
@@ -331,7 +344,7 @@
       grade.textContent = "";
       botaoMais.hidden = true;
     }
-    status.textContent = novo ? "Loading\u2026" : "Loading more\u2026";
+    comRoda(status, novo ? "Loading\u2026" : "Loading more\u2026");
     botaoMais.disabled = true;
     try {
       var r;

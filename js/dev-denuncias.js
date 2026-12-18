@@ -85,12 +85,25 @@
     if (origem && document.body.contains(origem)) origem.focus();
   }
 
+  // Mostra a rodinha de carregando no lugar do texto (o texto fica só para leitores de tela).
+  function comRoda(el, texto) {
+    el.textContent = "";
+    var r = document.createElement("span");
+    r.className = "roda";
+    r.setAttribute("aria-hidden", "true");
+    var t = document.createElement("span");
+    t.className = "so-leitor";
+    t.textContent = texto;
+    el.appendChild(r);
+    el.appendChild(t);
+  }
+
   async function abrirConversa(d, botao) {
     if (dialogo.open) return;
     aberta = d; origem = botao;
     porId("conversa-erro").hidden = true;
     porId("conversa-mensagens").textContent = "";
-    porId("conversa-info").textContent = "Loading the chat…";
+    comRoda(porId("conversa-info"), "Loading the chat…");
     porId("conversa-detalhe").hidden = true;
     porId("conversa-resolver").hidden = true;
     porId("conversa-resolvida-info").hidden = true;

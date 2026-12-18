@@ -372,11 +372,24 @@
     });
   }
 
+  // Mostra a rodinha de carregando no lugar do texto (o texto fica só para leitores de tela).
+  function comRoda(el, texto) {
+    el.textContent = "";
+    var r = document.createElement("span");
+    r.className = "roda";
+    r.setAttribute("aria-hidden", "true");
+    var t = document.createElement("span");
+    t.className = "so-leitor";
+    t.textContent = texto;
+    el.appendChild(r);
+    el.appendChild(t);
+  }
+
   async function carregarLivros(c, mostrarCarregando) {
     var pedido = ++pedidoDeLivros;
     var estado = porId("dialogo-estado");
     if (mostrarCarregando) {
-      estado.textContent = "Loading...";
+      comRoda(estado, "Loading...");
       porId("dialogo-tabela").hidden = true;
     }
     try {

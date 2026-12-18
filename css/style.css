@@ -565,3 +565,33 @@ h3 {
   background: var(--verde-azul-700);
   color: var(--branco);
 }
+
+/* ---------- Rodinha de carregando (no lugar do texto "Loading") ---------- */
+.roda {
+  display: block;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  border: 4px solid var(--verde-azul-100);
+  border-top-color: var(--verde-azul-600);
+  border-radius: 50%;
+  animation: roda-gira 0.8s linear infinite;
+}
+
+/* o texto continua na página, só para quem usa leitor de tela */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes roda-gira {
+  to { transform: rotate(360deg); }
+}
