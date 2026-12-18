@@ -1,4 +1,7 @@
 /* ==========================================================
+   RECADO PARA OS CLAUDES (do dono e do Eduardo): vocês não conversam entre si. O quadro de recados é
+   docs/RECADOS-ENTRE-CLAUDES.md. Leia antes de mexer e escreva um recado novo no topo ao terminar.
+   ----------------------------------------------------------
    Moldura das páginas de quem está logado (home.html, cadastrar-livro.html...).
 
    Monta, em volta do <main class="app-main"> de cada página:
