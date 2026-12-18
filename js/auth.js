@@ -723,8 +723,8 @@
     ativarBotoesSenha();
 
     // Se a pessoa já está logada, NÃO mandamos para a página principal sozinhos (isso confundia: o login
-    // aparecia e, 2 segundos depois, sumia). Mostramos o login já preenchido com a conta encontrada, com
-    // fundo amarelo claro, e a pessoa escolhe: continuar nessa conta ou usar outra.
+    // aparecia e, 2 segundos depois, sumia). Mostramos o login já preenchido com a conta encontrada
+    // (campos com a aparência normal) e a pessoa escolhe: continuar nessa conta ou usar outra.
     // A senha de verdade nunca fica no navegador, então o campo mostra só bolinhas (de enfeite) e a
     // sessão que já existe é a que vale.
     var contaEncontrada = null;

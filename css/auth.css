@@ -517,7 +517,7 @@ main.auth {
   word-break: break-all;
 }
 
-/* ---------- Login: conta já encontrada (campos preenchidos, fundo amarelo claro) ---------- */
+/* ---------- Login: conta já encontrada (campos preenchidos) ---------- */
 .aviso-conta {
   margin: 0 0 14px;
   padding: 10px 12px;
@@ -533,19 +533,9 @@ main.auth {
   display: none;
 }
 
-.field__control.is-reconhecida {
-  padding: 0 10px;
-  border-radius: 8px 8px 0 0;
-  background: #fff7c2;
-  border-bottom-color: #e6b800;
-}
-
+/* Os campos de e-mail e senha ficam com a aparência normal (sem amarelo); só não dá para editar. */
 .field__control.is-reconhecida input {
   cursor: default;
-}
-
-.field__control.is-reconhecida:focus-within {
-  border-bottom-color: #e6b800;
 }
 
 /* ---------- Última etapa: "Add your first book" ---------- */
