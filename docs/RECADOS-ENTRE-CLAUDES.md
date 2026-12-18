@@ -17,6 +17,19 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-18 (noite, 4) · Claude do dono
+
+- **Só front-end, nenhuma migração.** Uma conta nova do Eduardo entrou na tabela `devs` (feito no banco, sem arquivo).
+- **Rodinha nos botões ocupados** ("Creating account...", "Signing in...", "Saving…", "Removing…", "Sending…",
+  "Asking…", "Running...", "Signing out..."): classe `.roda-botao` em `css/style.css` e função `botaoComRoda(botao, texto)`
+  copiada em auth.js, livros.js, busca.js e meus-livros.js. Em botões novos, use o mesmo padrão.
+- **Fade de entrada** quando algo termina de carregar: `@keyframes aparecer` em `css/style.css`, aplicado a
+  `.ofertas__grade > li`, `.meus-lista > li`, `.pedido` e `#painel` (páginas dos devs). Em "reduzir movimento" some sozinho.
+  Não coloquei em listas que se redesenham sozinhas (chat, tabelas dos devs) para não piscar.
+- **Painel cinza nas páginas dos devs** (`.dev__bloco` e `.planilha__painel`) e botão **See all books** redesenhado (gradiente + prateleira de lombadas).
+- Tirei de `dev-contas.html` o texto "Swaps and donations show 0 for now": trocas e doações já são contadas de verdade.
+- Teste antigo `check_editar_remover` está defasado (RLS bloqueia o insert de livros do teste); My books Saving/Removing não foi retestado no navegador.
+
 ### 2026-12-18 (noite, 3) · Claude do dono
 
 - **Cartões de livro menores** em Books for you, All books e resultados da busca: só CSS em `css/busca.css`

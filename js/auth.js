@@ -153,12 +153,22 @@
   }
 
   // Trava o botão enquanto o servidor responde (evita clicar duas vezes)
+  // Botão ocupado: a rodinha pequena vem antes do texto ("Saving…").
+  function botaoComRoda(botao, texto) {
+    botao.textContent = "";
+    var r = document.createElement("span");
+    r.className = "roda-botao";
+    r.setAttribute("aria-hidden", "true");
+    botao.appendChild(r);
+    botao.appendChild(document.createTextNode(texto));
+  }
+
   function ocupado(form, ligado, textoOcupado) {
     var botao = form.querySelector("button[type=submit]");
     if (!botao) return;
     if (ligado) {
       botao.dataset.textoOriginal = botao.textContent;
-      botao.textContent = textoOcupado;
+      botaoComRoda(botao, textoOcupado);
     } else if (botao.dataset.textoOriginal) {
       botao.textContent = botao.dataset.textoOriginal;
     }

@@ -594,6 +594,46 @@ h3 {
   border: 0;
 }
 
+/* ---------- Aparece suave quando termina de carregar ---------- */
+/* Só o que chega depois do carregamento entra com um fade curto, subindo 10 px.
+   Em "reduzir movimento" o motion.css desliga a animação e tudo aparece na hora. */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ofertas__grade > li,
+.meus-lista > li,
+.pedido,
+#painel:not([hidden]) {
+  animation: aparecer 0.4s ease-out backwards;
+}
+
+/* os livros entram em sequência, um pouquinho depois do outro */
+.ofertas__grade > li:nth-child(2) { animation-delay: 0.04s; }
+.ofertas__grade > li:nth-child(3) { animation-delay: 0.08s; }
+.ofertas__grade > li:nth-child(4) { animation-delay: 0.12s; }
+.ofertas__grade > li:nth-child(5) { animation-delay: 0.16s; }
+.ofertas__grade > li:nth-child(6) { animation-delay: 0.2s; }
+.ofertas__grade > li:nth-child(n+7) { animation-delay: 0.24s; }
+.meus-lista > li:nth-child(2) { animation-delay: 0.04s; }
+.meus-lista > li:nth-child(3) { animation-delay: 0.08s; }
+.meus-lista > li:nth-child(n+4) { animation-delay: 0.12s; }
+
+/* rodinha pequena dentro de um botão ocupado ("Saving…", "Sending…") */
+.roda-botao {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5em;
+  vertical-align: -0.15em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: roda-gira 0.8s linear infinite;
+}
+
 @keyframes roda-gira {
   to { transform: rotate(360deg); }
 }

@@ -340,18 +340,21 @@
     var a = el("a", "oferta__botao oferta__ver-todos");
     a.setAttribute("href", "#all");
     var icone = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    icone.setAttribute("viewBox", "0 0 24 24");
-    icone.setAttribute("fill", "none");
-    icone.setAttribute("stroke", "currentColor");
-    icone.setAttribute("stroke-width", "2");
-    icone.setAttribute("stroke-linecap", "round");
-    icone.setAttribute("stroke-linejoin", "round");
+    icone.setAttribute("viewBox", "0 0 96 64");
     icone.setAttribute("aria-hidden", "true");
     icone.setAttribute("class", "oferta__ver-todos-icone");
-    icone.innerHTML = '<path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5.5l3.8-1 3 14.6-3.8 1z"/>';
+    // uma prateleira com lombadas de livros em alturas e tons diferentes
+    icone.innerHTML = '<rect x="6" y="14" width="12" height="42" rx="3" fill="#ffffff"/>' +
+      '<rect x="21" y="6" width="12" height="50" rx="3" fill="#99f6e4"/>' +
+      '<rect x="36" y="18" width="12" height="38" rx="3" fill="#ffffff" fill-opacity="0.8"/>' +
+      '<rect x="51" y="8" width="12" height="48" rx="3" fill="#5eead4"/>' +
+      '<path d="M67 56 L72 14 L84 16 L79 58 Z" fill="#ffffff" fill-opacity="0.9"/>' +
+      '<rect x="2" y="56" width="92" height="4" rx="2" fill="#ffffff" fill-opacity="0.55"/>';
     a.appendChild(icone);
     a.appendChild(el("span", "oferta__ver-todos-texto", "See all books"));
-    a.appendChild(el("span", "oferta__ver-todos-seta", "\u2192"));
+    var seta = el("span", "oferta__ver-todos-seta", "\u2192");
+    seta.setAttribute("aria-hidden", "true");
+    a.appendChild(seta);
     li.appendChild(a);
     return li;
   }
@@ -697,13 +700,23 @@
   }
   porId("detalhe-pedir").addEventListener("click", abrirPedir);
 
+  // Botão ocupado: a rodinha pequena vem antes do texto ("Saving…").
+  function botaoComRoda(botao, texto) {
+    botao.textContent = "";
+    var r = document.createElement("span");
+    r.className = "roda-botao";
+    r.setAttribute("aria-hidden", "true");
+    botao.appendChild(r);
+    botao.appendChild(document.createTextNode(texto));
+  }
+
   formPedir.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (enviando || !itemAberto) return;
     if (!totalOferecido) return;
     enviando = true;
     botaoEnviar.disabled = true;
-    botaoEnviar.textContent = "Sending…";
+    botaoComRoda(botaoEnviar, "Sending…");
     erroPedir.textContent = "";
     try {
       var r = await window.TROCA_CLIENTE.rpc("pedir_troca", { p_isbn: itemAberto.isbn13 });
@@ -767,7 +780,7 @@
     if (enviandoDoacao || !itemAberto || !itemAberto.exemplar) return;
     enviandoDoacao = true;
     botaoDoar.disabled = true;
-    botaoDoar.textContent = "Asking\u2026";
+    botaoComRoda(botaoDoar, "Asking\u2026");
     erroDoar.textContent = "";
     try {
       var r = await window.TROCA_CLIENTE.rpc("pedir_doacao", { p_exemplar: itemAberto.exemplar });

@@ -404,24 +404,65 @@
 .carrossel__seta--prox { right: -8px; }
 .carrossel__seta--ant { left: -8px; }
 
-/* a última caixa: "See all books" (do tamanho de um livro) */
-.oferta__ver-todos {
+/* a última caixa: "See all books" (do tamanho de um livro): cartão colorido com uma prateleira de lombadas */
+.oferta__botao.oferta__ver-todos {
+  position: relative;
+  overflow: hidden;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 150px;
-  border-style: dashed;
-  border-color: var(--verde-azul-600);
-  background: var(--verde-azul-100);
-  color: var(--verde-azul-700);
+  padding: 16px 12px;
+  border: 0;
+  background: linear-gradient(160deg, var(--verde-azul-600) 0%, var(--verde-azul-700) 55%, var(--verde-azul-900) 100%);
+  box-shadow: 0 6px 16px rgba(11, 59, 63, 0.28);
+  color: #ffffff;
   text-align: center;
   text-decoration: none;
   font-weight: 700;
 }
 
-.oferta__ver-todos-icone { width: 38px; height: 38px; }
+/* um brilho suave no canto, só de enfeite */
+.oferta__ver-todos::before {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.oferta__ver-todos > * { position: relative; }
+
+.oferta__ver-todos-icone { width: 72px; height: 48px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25)); }
 .oferta__ver-todos-texto { font-size: 1.05rem; line-height: 1.2; }
-.oferta__ver-todos-seta { font-size: 1.4rem; line-height: 1; }
+
+.oferta__ver-todos-seta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: transform 0.18s, background 0.18s;
+}
+
+.oferta__botao.oferta__ver-todos:hover {
+  box-shadow: 0 10px 22px rgba(11, 59, 63, 0.36);
+}
+
+.oferta__ver-todos:hover .oferta__ver-todos-seta {
+  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.oferta__botao.oferta__ver-todos:focus-visible { outline-color: var(--verde-azul-900); }
 
 .oferta__botao {
   display: flex;

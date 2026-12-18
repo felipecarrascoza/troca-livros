@@ -135,7 +135,12 @@
 
     botaoSair.addEventListener("click", async function () {
       botaoSair.disabled = true;
-      botaoSair.textContent = "Signing out...";
+      botaoSair.textContent = "";
+      var rodaSair = document.createElement("span");
+      rodaSair.className = "roda-botao";
+      rodaSair.setAttribute("aria-hidden", "true");
+      botaoSair.appendChild(rodaSair);
+      botaoSair.appendChild(document.createTextNode("Signing out..."));
       try {
         if (cliente) await cliente.auth.signOut();
       } finally {

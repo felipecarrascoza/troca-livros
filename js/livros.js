@@ -68,10 +68,20 @@
     return p;
   }
 
+  // Botão ocupado: a rodinha pequena vem antes do texto ("Saving…").
+  function botaoComRoda(botao, texto) {
+    botao.textContent = "";
+    var r = document.createElement("span");
+    r.className = "roda-botao";
+    r.setAttribute("aria-hidden", "true");
+    botao.appendChild(r);
+    botao.appendChild(document.createTextNode(texto));
+  }
+
   function ocupado(botao, ligado, textoOcupado) {
     if (ligado) {
       botao.dataset.textoOriginal = botao.textContent;
-      botao.textContent = textoOcupado;
+      botaoComRoda(botao, textoOcupado);
     } else if (botao.dataset.textoOriginal) {
       botao.textContent = botao.dataset.textoOriginal;
     }

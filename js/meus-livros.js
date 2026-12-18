@@ -38,6 +38,16 @@
   var titulo = porId("titulo");
   var dono = null;
   var itens = [];          // os exemplares na tela, do mais novo para o mais antigo
+  // Botão ocupado: a rodinha pequena vem antes do texto ("Saving…").
+  function botaoComRoda(botao, texto) {
+    botao.textContent = "";
+    var r = document.createElement("span");
+    r.className = "roda-botao";
+    r.setAttribute("aria-hidden", "true");
+    botao.appendChild(r);
+    botao.appendChild(document.createTextNode(texto));
+  }
+
   var ocupado = false;     // true enquanto um pedido ao banco está em andamento
 
   function semMovimento() {
@@ -294,7 +304,7 @@
     ocupado = true;
     editarSalvar.disabled = true;
     editarCancelar.disabled = true;
-    editarSalvar.textContent = "Saving…";
+    botaoComRoda(editarSalvar, "Saving…");
     editarErro.textContent = "";
     try {
       var c = window.TROCA_CLIENTE;
@@ -413,7 +423,7 @@
     ocupado = true;
     removerConfirmar.disabled = true;
     removerManter.disabled = true;
-    removerConfirmar.textContent = "Removing…";
+    botaoComRoda(removerConfirmar, "Removing…");
     removerErro.textContent = "";
     try {
       var c = window.TROCA_CLIENTE;

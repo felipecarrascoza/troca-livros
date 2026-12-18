@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612181328">
-  <link rel="stylesheet" href="css/dev.css?v=202612181328">
-  <link rel="stylesheet" href="css/dev-contas.css?v=202612181328">
-  <link rel="stylesheet" href="css/dev-livros.css?v=202612181328">
+  <link rel="stylesheet" href="css/style.css?v=202612181501">
+  <link rel="stylesheet" href="css/dev.css?v=202612181501">
+  <link rel="stylesheet" href="css/dev-contas.css?v=202612181501">
+  <link rel="stylesheet" href="css/dev-livros.css?v=202612181501">
 </head>
 <body class="dev-page" data-page="dev-livros">
 
@@ -35,6 +35,7 @@
     <section class="dev__aviso dev__aviso--erro" id="erro-geral" role="alert" hidden></section>
 
     <div id="painel" hidden>
+      <div class="painel-cinza planilha__painel">
       <div class="planilha__barra">
         <input class="livros__busca" id="busca" type="search" placeholder="Filter by title, author or ISBN" aria-label="Filter books" autocomplete="off">
         <p class="dev__dica planilha__resumo" id="resumo" role="status"></p>
@@ -57,6 +58,7 @@
           </thead>
           <tbody id="corpo"></tbody>
         </table>
+      </div>
       </div>
       <p class="dev__dica" id="vazio" hidden>No books match this filter.</p>
     </div>
@@ -99,8 +101,8 @@
   </dialog>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612181328"></script>
-  <script src="js/generos.js?v=202612181328"></script>
-  <script src="js/dev-livros.js?v=202612181328"></script>
+  <script src="js/supabase-config.js?v=202612181501"></script>
+  <script src="js/generos.js?v=202612181501"></script>
+  <script src="js/dev-livros.js?v=202612181501"></script>
 </body>
 </html>

@@ -87,6 +87,8 @@
 }
 
 /* ---------- A planilha ---------- */
+.planilha__painel { margin: 0 0 20px; }
+.planilha__painel .planilha__barra { margin-top: 0; }
 .planilha__rolagem {
   max-height: 70vh;
   overflow: auto;

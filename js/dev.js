@@ -349,7 +349,12 @@
     var botao = porId("rodar-checagens");
     var lista = porId("lista-checagens");
     botao.disabled = true;
-    botao.textContent = "Running...";
+    botao.textContent = "";
+    var rodaChecagem = document.createElement("span");
+    rodaChecagem.className = "roda-botao";
+    rodaChecagem.setAttribute("aria-hidden", "true");
+    botao.appendChild(rodaChecagem);
+    botao.appendChild(document.createTextNode("Running..."));
     limpar(lista);
     porId("alerta-checagens").hidden = true;
     var resposta = await cliente.rpc("dev_checagens");
