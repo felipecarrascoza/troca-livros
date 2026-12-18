@@ -79,11 +79,15 @@
       linha.setAttribute("role", "status");
       linha.appendChild(el("p", "aviso__texto", textoDoAviso(a)));
       if (TIPOS_DE_TROCA.indexOf(a.tipo) !== -1) {
-        var paraChat = (a.tipo === "troca-confirmar" || a.tipo === "doacao-pedida" || a.tipo === "doacao-confirmar") && /^[0-9a-f-]{36}$/i.test(a.referencia_id || "");
-        // pedido recebido vai para Requests; troca aceita, concluída ou cancelada vai para Chats
-        var paraRequests = a.tipo === "pedido-de-troca";
-        var ver = el("a", "aviso__link", paraChat ? "Open chat" : (paraRequests ? "See requests" : "See chats"));
-        ver.href = paraChat ? "troca.html?id=" + encodeURIComponent(a.referencia_id) : (paraRequests ? "pedidos.html" : "chats.html");
+        // cada aviso abre a sub-aba certa da página Requests (#new, #ongoing/<troca>, #past)
+        var idOk = /^[0-9a-f-]{36}$/i.test(a.referencia_id || "");
+        var paraChat = (a.tipo === "troca-confirmar" || a.tipo === "troca-aceita" || a.tipo === "doacao-pedida" || a.tipo === "doacao-confirmar") && idOk;
+        var destino = a.tipo === "pedido-de-troca" ? "pedidos.html#new"
+          : paraChat ? "pedidos.html#ongoing/" + encodeURIComponent(a.referencia_id)
+          : (a.tipo === "troca-concluida" || a.tipo === "doacao-concluida") ? "pedidos.html#past"
+          : "pedidos.html#ongoing";
+        var ver = el("a", "aviso__link", paraChat ? "Open chat" : "See requests");
+        ver.href = destino;
         linha.appendChild(ver);
       }
       var botao = el("button", "aviso__ok", "Got it");

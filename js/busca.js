@@ -640,7 +640,7 @@
       if (r.error) throw r.error;
       var id = r.data && r.data.troca_id;
       if (!id || !/^[0-9a-f-]{36}$/i.test(id)) throw new Error("sem id");
-      window.location.href = "troca.html?id=" + encodeURIComponent(id);
+      window.location.href = "pedidos.html#ongoing/" + encodeURIComponent(id);
     } catch (err) {
       enviandoDoacao = false;
       botaoDoar.textContent = "Yes, ask for it";

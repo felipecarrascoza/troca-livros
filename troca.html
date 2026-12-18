@@ -4,124 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Swap chat | Book Swap</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171745">
-  <link rel="stylesheet" href="css/auth.css?v=202612171745">
-  <link rel="stylesheet" href="css/shell.css?v=202612171745">
-  <link rel="stylesheet" href="css/livro.css?v=202612171745">
-  <link rel="stylesheet" href="css/pedidos.css?v=202612171745">
-  <link rel="stylesheet" href="css/troca.css?v=202612171745">
-  <link rel="stylesheet" href="css/motion.css?v=202612171745">
+  <!-- O chat agora fica dentro da página Requests (sub-aba Ongoing). Esta página só leva links antigos para lá. -->
+  <script>
+    (function () {
+      var id = new URLSearchParams(window.location.search).get("id") || "";
+      var ok = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+      window.location.replace("pedidos.html#ongoing" + (ok ? "/" + id : ""));
+    })();
+  </script>
 </head>
-<body class="app-page" data-page="chats">
-
-  <!-- DEMO: selo de demonstração. Remover esta linha (e o bloco .demo-selo do css/style.css) na versão final -->
-  <p class="demo-selo" role="note">Demo version</p>
-
-  <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
-  <main class="app-main app-main--largo" id="conteudo">
-    <section class="livro-pagina troca" aria-labelledby="titulo">
-
-      <p class="troca__voltar"><a href="chats.html" id="voltar">&larr; Back to Chats</a></p>
-
-      <p class="pedidos-carregando" id="carregando" role="status">Loading the swap…</p>
-
-      <div class="pedidos-vazio" id="erro" hidden>
-        <p id="erro-texto" role="alert"></p>
-        <button type="button" class="btn-gradient" id="tentar-de-novo">Try again</button>
-      </div>
-
-      <div id="tela" hidden>
-        <header class="troca__cab">
-          <div>
-            <h1 id="titulo">Swap with </h1>
-            <p class="troca__livros" id="livros"></p>
-          </div>
-          <div class="troca__lado">
-            <span class="troca__estado" id="estado"></span>
-            <button type="button" class="troca__denunciar" id="botao-denunciar">Report this chat</button>
-          </div>
-        </header>
-
-        <div class="troca__pergunta" id="pergunta" hidden>
-          <p id="pergunta-texto"></p>
-          <div class="troca__acoes">
-            <button type="button" class="dialogo__manter" id="pergunta-sim">Yes, it's done</button>
-            <button type="button" class="dialogo__alterar" id="pergunta-nao">Not yet</button>
-          </div>
-        </div>
-        <p class="troca__espera" id="espera" role="status" hidden></p>
-
-        <div class="troca__acoes" id="acoes">
-          <button type="button" class="dialogo__manter" id="botao-concluir">Swap done</button>
-          <button type="button" class="dialogo__alterar" id="botao-desfazer" hidden>Undo</button>
-          <button type="button" class="dialogo__alterar" id="botao-cancelar">Cancel swap</button>
-        </div>
-        <p class="field__error" id="erro-acao" role="alert"></p>
-        <p class="troca__ok" id="denuncia-ok" role="status" hidden>Thanks for telling us. The site team will take a look at this chat.</p>
-
-        <p class="troca__aviso" id="aviso-privacidade">Be kind and keep it about the swap. Don't share personal details, like your address or phone number. If someone reports this chat, the site team can read it.</p>
-
-        <div class="troca__mensagens" id="mensagens" role="log" aria-live="polite" aria-label="Messages" tabindex="0">
-          <p class="troca__vazio" id="sem-mensagens">No messages yet. Say hi and agree on when and where to swap the books.</p>
-        </div>
-
-        <form class="troca__form" id="form-mensagem" novalidate>
-          <label class="troca__rotulo" for="texto">Your message</label>
-          <textarea id="texto" maxlength="500" rows="2" placeholder="Write a message…" autocomplete="off"></textarea>
-          <div class="troca__linha">
-            <span class="troca__contador" id="contador">0 / 500</span>
-            <button type="submit" class="dialogo__manter" id="botao-enviar" disabled>Send</button>
-          </div>
-          <p class="field__error" id="erro-envio" role="alert"></p>
-        </form>
-        <p class="troca__fechada" id="fechada" hidden></p>
-      </div>
-
-    </section>
-  </main>
-
-  <!-- Confirmação antes de concluir ou cancelar a troca -->
-  <dialog class="dialogo" id="dialogo-confirmar" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
-    <form id="form-confirmar" novalidate>
-      <h2 id="confirmar-titulo"></h2>
-      <p id="confirmar-texto"></p>
-      <p class="field__error" id="confirmar-erro" role="alert"></p>
-      <div class="dialogo__botoes">
-        <button type="button" class="dialogo__manter" id="confirmar-voltar" autofocus>Go back</button>
-        <button type="submit" class="dialogo__alterar" id="confirmar-ok"></button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Denunciar a conversa (js/troca.js) -->
-  <dialog class="dialogo" id="dialogo-denunciar" aria-labelledby="denunciar-titulo" aria-describedby="denunciar-texto">
-    <form id="form-denunciar" novalidate>
-      <h2 id="denunciar-titulo">Report this chat</h2>
-      <p id="denunciar-texto">The site team will be able to read this conversation. Tell us what is wrong.</p>
-      <fieldset class="denunciar__motivos">
-        <legend class="pedir__legenda">What happened?</legend>
-        <label class="pedido__opcao"><input type="radio" name="motivo" value="rude"><span class="pedido__texto"><strong>Rude or disrespectful messages</strong></span></label>
-        <label class="pedido__opcao"><input type="radio" name="motivo" value="pessoal"><span class="pedido__texto"><strong>Asking for personal information</strong></span></label>
-        <label class="pedido__opcao"><input type="radio" name="motivo" value="spam"><span class="pedido__texto"><strong>Spam or something unrelated to the swap</strong></span></label>
-        <label class="pedido__opcao"><input type="radio" name="motivo" value="outro"><span class="pedido__texto"><strong>Something else</strong></span></label>
-      </fieldset>
-      <label class="troca__rotulo" for="denunciar-detalhe">More details (optional)</label>
-      <textarea id="denunciar-detalhe" class="denunciar__detalhe" maxlength="300" rows="3" autocomplete="off"></textarea>
-      <p class="troca__contador" id="denunciar-contador">0 / 300</p>
-      <p class="field__error" id="denunciar-erro" role="alert"></p>
-      <div class="dialogo__botoes">
-        <button type="button" class="dialogo__alterar" id="denunciar-voltar">Go back</button>
-        <button type="submit" class="dialogo__manter" id="denunciar-enviar" disabled>Send report</button>
-      </div>
-    </form>
-  </dialog>
-
-  <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612171745"></script>
-  <script src="js/shell.js?v=202612171745"></script>
-  <script src="js/troca.js?v=202612171745"></script>
+<body>
+  <p>The swap chat moved. <a href="pedidos.html#ongoing">Go to Requests</a>.</p>
 </body>
 </html>

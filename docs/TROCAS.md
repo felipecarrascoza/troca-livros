@@ -54,7 +54,7 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
 ## Telas da fase 2 (pedir e responder)
 
 - **Pedir:** na home, ao abrir os detalhes de um livro, o botão **Request a swap** abre uma janela que **mostra** (sem caixas de marcar) todos os seus livros disponíveis para troca (oferta "Swap" ou "Either"): "These 12 books will be offered in exchange". É só clicar em **Send request** (`pedir_troca`). Se você não tem nenhum livro assim, a janela diz para cadastrar um antes. A lista é a do **momento do pedido**: livros cadastrados depois não entram nesse pedido, e um livro que ficar indisponível some da lista de quem recebe. Pedir o mesmo livro de novo reaproveita o pedido aberto. Erros conhecidos (sem donos, limite de 5 pedidos abertos, oferta inválida) viram mensagens em inglês.
-- **Aba Requests** (`pedidos.html`, `js/pedidos.js`, `css/pedidos.css`), na aba lateral (**mudou:** agora só mostra o que espera ação; veja "Abas Requests e Chats" no fim):
+- **Aba Requests** (`pedidos.html`, `js/pedidos.js`, `css/pedidos.css`), na aba lateral:
   - **Received:** convites para você (`meus_convites`). Você vê o primeiro nome de quem pediu e só os livros que a pessoa marcou. Escolha um e clique **Accept**, ou **Decline**. Convites já respondidos ou encerrados aparecem sem botões.
   - **Sent:** seus pedidos (`meus_pedidos`), com quantas pessoas receberam, quantas ainda não responderam e quantas recusaram. **Cancel request** encerra todos os convites pendentes. Quando alguém aceita, o pedido aparece como **Accepted**.
 - **Avisos na home e em My books:** pedido recebido, pedido aceito, troca concluída e troca cancelada aparecem com o link **See requests**.
@@ -63,7 +63,7 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
 
 ## Telas da fase 3 (chat e conclusão)
 
-- **Bloco Swaps** na página Requests (**mudou:** agora é a aba **Chats**, veja "Abas Requests e Chats" no fim): lista as suas trocas (em andamento primeiro), com o nome de quem está do outro lado, o que você dá e o que recebe, e o botão **Open chat** (ou **See chat**, se já terminou). Os cartões de convite aceito e de pedido aceito também levam ao chat.
+- **Bloco Swaps** na página Requests: lista as suas trocas (em andamento primeiro), com o nome de quem está do outro lado, o que você dá e o que recebe, e o botão **Open chat** (ou **See chat**, se já terminou). Os cartões de convite aceito e de pedido aceito também levam ao chat.
 - **Chat** (`troca.html?id=...`, `js/troca.js`, `css/troca.css`): só os dois lados da troca entram. Quem não é parte vê "This swap isn't available", e o banco recusa mensagem de estranho.
   - Mensagens só de texto (até 500 caracteres), mostradas como texto simples, nunca como HTML. Enter envia, Shift+Enter quebra a linha.
   - As mensagens novas chegam por consulta a cada 4 segundos enquanto a aba está visível. Não há conexão em tempo real, de propósito, para ficar simples. O estado (concluída ou cancelada pelo outro lado) é conferido a cada 12 segundos.
@@ -93,23 +93,28 @@ Com contas simuladas no banco: pedido, convites, recusa, aceite, oferta inválid
 - **Ainda não existe:** bloquear uma pessoa, e avisar quem foi denunciado.
 
 
-## Abas Requests e Chats (separadas)
+## Página Requests com 3 sub-abas (New · Ongoing · Past requests)
 
-A antiga página Requests tinha tudo junto. Agora são **duas abas** na aba lateral, uma depois da outra:
+A aba **Requests** da aba lateral agora tem **3 sub-abas lado a lado**. Clicar numa sub-aba troca tudo o que está abaixo dela (sem recarregar a página). A sub-aba aberta fica no endereço: `pedidos.html#new`, `#ongoing`, `#ongoing/<id da troca>` (abre o chat daquela troca) e `#past`. Setas ←/→, Home e End trocam de sub-aba pelo teclado. O número ao lado de New e Ongoing é quantos itens há em cada uma.
 
-- **Requests** (`pedidos.html`, `js/pedidos.js`): só o que **espera uma ação**.
-  - **Received:** convites pendentes (escolher um livro e **Accept**, ou **Decline**).
-  - **Sent:** pedidos abertos (**Cancel request**).
-  - **Past requests:** seção **fechada** no fim (abre ao clicar), com o histórico: convites aceitos, recusados ou encerrados e pedidos aceitos ou cancelados, do mais novo para o mais antigo. Some quando está vazia. Os aceitos têm o botão **Go to Chats**.
-  - Ao aceitar um convite, o cartão sai de Received e vai para Past requests; a troca aparece em Chats.
-- **Chats** (`chats.html`, `js/chats.js`): as trocas (`minhas_trocas`).
-  - **Ongoing:** trocas em andamento, com "waiting for … to confirm" e **Open chat**. Sem nenhuma, aparece um texto explicando.
-  - **Finished:** concluídas e canceladas, com **See chat**. Some quando está vazia.
-- **Chat da troca** (`troca.html`): o link de cima virou **"← Back to Chats"** e a aba acesa na lateral é Chats.
-- **Avisos** (`js/avisos.js`): pedido recebido continua com **See requests**; troca aceita, concluída e cancelada agora têm **See chats**; o pedido de confirmação continua com **Open chat**.
-- Peças comuns das duas telas (capa, data, link do chat, ordem) ficam em `js/trocas-comum.js`. Os estilos continuam em `css/pedidos.css`.
-- Nada mudou no banco.
-- **Testado:** só com dados simulados (sem login, fora do navegador de verdade): separação entre pendentes e "Past requests", contadores, telas vazias, links para Chats e títulos com HTML mostrados como texto. **Não testado** ainda no site com contas de verdade: pedir, aceitar e ver a troca aparecer em Chats, e a aparência no celular.
+- **New:** convites **recebidos que esperam resposta** (escolher um livro e Accept, ou Decline) e, embaixo, os pedidos que **você enviou** e ainda estão abertos (Cancel request). Ao aceitar, a página vai sozinha para Ongoing com o chat da troca aberto.
+- **Ongoing:** cada troca em andamento é um cartão (livros, "waiting for … to confirm"). **Open chat** abre o chat **dentro do cartão**; só um chat fica aberto por vez (cada chat aberto consulta o banco a cada 4 s). Dentro do chat continuam Swap done, Undo, Cancel swap e Report this chat. Quando a troca termina, depois de 2,5 s o cartão sai de Ongoing e (se foi concluída) aparece em Past requests.
+- **Past requests:** trocas **concluídas**, só com os livros ("You got … / You gave …"), com quem e a data. Sem chat. **Trocas canceladas não aparecem** (nenhum livro foi trocado). Durante **7 dias** depois do fim ainda aparece **Report this chat**, porque o chat só é apagado depois disso.
+- **Chat:** o código continua em `js/troca.js`, agora como `window.TROCA_CHAT` (abrir, fechar, denunciar). O painel do chat e as duas janelas (confirmar, denunciar) estão no `pedidos.html`. O `troca.html` virou só um redirecionamento para `pedidos.html#ongoing/<id>` (para links antigos).
+- **Avisos** (`js/avisos.js`): pedido recebido → `#new`; troca aceita e pedido de confirmação → `#ongoing/<id>` (Open chat); troca concluída → `#past`; troca cancelada → `#ongoing`.
+
+### Banco: migração `supabase/migrations/20261223000000_requests_sub_abas.sql`
+
+**Atenção: escrita, mas AINDA NÃO APLICADA no Supabase.** Precisa ser rodada no SQL Editor (ou pelo conector do Supabase). Sem ela, o site funciona, mas Decline ainda marca "recusado" (a tela esconde do mesmo jeito) e nenhum chat é apagado.
+1. **Decline apaga o convite** (e o aviso "pedido-de-troca" dele) em vez de marcar `recusado`. Um pedido vai para todos os donos: só o convite de quem recusou some. **Se não sobrar nenhum convite pendente, o pedido inteiro é apagado** (sem aviso para quem pediu; ele só some da lista Sent).
+2. **Chat apagado 7 dias depois do fim da troca** (concluída ou cancelada), por `apagar_chats_antigos()`, agendada no `pg_cron` (`apagar-chats-antigos`, todo dia 06:30 UTC). **Trocas com denúncia nunca têm o chat apagado.** A função não pode ser chamada pelo site (só o agendamento).
+3. Coluna nova `trocas.encerrada_em`, preenchida por um gatilho quando a troca sai de "combinando". `minhas_trocas()` devolve também `concluida_em`, `encerrada_em` e `tem_denuncia`.
+4. **Só daqui para frente:** convites já recusados e trocas que terminaram **antes** da migração (sem `encerrada_em`) **não são apagados**. Apagar o que já existe exige um pedido explícito.
+
+### Testado
+- **Telas:** com dados simulados (jsdom, sem login nem navegador de verdade): troca de sub-abas por clique e setas, endereço `#…`, link direto para um chat, chat abrindo dentro do cartão e fechando, enviar mensagem, concluir e o cartão indo para Past, denunciar pela Past, Decline sumindo da New, canceladas fora de Past, texto com HTML mostrado como texto.
+- **Banco:** todas as migrações rodadas num Postgres 16 local (com `auth` e `cron` imitados), com 4 contas de teste: Decline apaga convite e aviso, último Decline apaga o pedido e as ofertas, aceitar/conversar/concluir, `encerrada_em` preenchido, limpeza não apaga antes de 7 dias, apaga depois, não apaga conversa denunciada, e o site não consegue chamar a limpeza.
+- **Não testado:** no Supabase de verdade, no site publicado com contas reais, e a aparência no celular.
 
 ## Doações (sem aceitar nem recusar)
 
@@ -118,7 +123,7 @@ Accept/Decline: a conversa abre na hora.
 
 - **Pedir:** na home, nos detalhes de um exemplar com oferta **Donate**, aparece **Request this book**. Com **Either** aparecem os dois
   botões, **Request a swap** e **Request as a donation**. Uma janela explica que o dono não pode dizer não e que o exemplar fica reservado.
-  Ao confirmar (`pedir_doacao(exemplar)`), a pessoa vai direto para o chat (`troca.html?id=...`).
+  Ao confirmar (`pedir_doacao(exemplar)`), a pessoa vai direto para o chat (**Requests → Ongoing**, `pedidos.html#ongoing/<id>`).
 - **O que o banco faz:** trava o exemplar, marca `disponivel = false` (**reserva**), cria o pedido já como `atendido` com `tipo = 'doacao'`, o convite já
   como `aceito` e a troca sem exemplar do solicitante, e avisa o doador (`doacao-pedida`, com link **Open chat**).
 - **Dois pedidos para o mesmo exemplar:** só o primeiro vence. O outro recebe `exemplar-indisponivel`.
@@ -128,9 +133,8 @@ Accept/Decline: a conversa abre na hora.
 - **Chat, confirmação dos dois, cancelar e denunciar:** iguais aos da troca, com textos próprios ("Donation done", "Cancel donation",
   "Did you hand over the book?"). **Cancelar** (qualquer um dos dois) devolve o exemplar às ofertas.
 - **Avisos:** `doacao-pedida`, `doacao-confirmar`, `doacao-concluida`, `doacao-cancelada` (sem a palavra "swap").
-- **Onde aparece:** só em **Chats** (cartão "Donation with …"). Não aparece em **Requests**, porque não há nada a responder
-  (`meus_convites` e `meus_pedidos` listam só pedidos do tipo `troca`).
-- **Banco:** migrações `20261223000000_doacoes.sql` e `20261223000100_doacoes_fora_de_requests.sql`. `pedidos_troca` ganhou `tipo` (`troca` | `doacao`);
+- **Onde aparece:** em **Requests → Ongoing** (cartão "Donation with …", chat dentro do cartão) e, depois de concluída, em **Past requests** ("You got …" / "You gave …"). Não aparece em **New**, porque não há nada a responder (`meus_convites` e `meus_pedidos` listam só pedidos do tipo `troca`).
+- **Banco:** migrações `20261223100000_doacoes.sql`, `20261223100100_doacoes_fora_de_requests.sql` e `20261224000000_minhas_trocas_com_tipo.sql` (esta última deve rodar DEPOIS da `20261223000000_requests_sub_abas.sql`, porque junta os campos dela com o `tipo`). `pedidos_troca` ganhou `tipo` (`troca` | `doacao`);
   `concluir_troca`, `desfazer_confirmacao`, `cancelar_troca` e `minhas_trocas` (que agora devolve `tipo`) conhecem os dois tipos.
 - **Painel dos devs:** a aba "Swaps and donations" conta trocas e doações separadas. Na planilha de contas, **Swaps** = trocas concluídas de que a pessoa
   participou e **Donations** = doações concluídas que ela **fez** (como doadora). Quem recebeu não ganha ponto.
