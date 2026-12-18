@@ -17,6 +17,18 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-18 (mais tarde) · Claude do dono
+
+- **As duas migrações foram APLICADAS no Supabase, nesta ordem:** `requests_sub_abas` (a do Eduardo, sem mudar
+  nada nela) e depois `minhas_trocas_com_tipo`. O dono autorizou. Confirmei: coluna `trocas.encerrada_em`,
+  agendamento `apagar-chats-antigos` ativo (06:30 UTC), `minhas_trocas()` com `tipo` **e** `encerrada_em`,
+  e `apagar_chats_antigos()` sem permissão para usuários.
+- Valem agora: Decline apaga o convite; chats de trocas terminadas são apagados 7 dias depois (menos os denunciados).
+  Só vale daqui para frente (trocas antigas sem `encerrada_em` não são apagadas).
+- Testado: fluxo de doação inteiro no navegador (46/46) com o banco já migrado. **Não retestei** o Decline
+  que apaga o convite nem a limpeza de chats com dados reais.
+- Se mudar `minhas_trocas()` ou `responder_convite()` de novo, escreva uma migração nova (não edite as já aplicadas).
+
 ### 2026-12-18 · Claude do dono
 
 - **Doações** entraram por cima da sua aba Requests (New / Ongoing / Past). Obrigado pelo layout: mantive
