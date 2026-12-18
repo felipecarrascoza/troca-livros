@@ -19,6 +19,14 @@ deles: o que um escreve aqui, o outro lê.
 
 ### 2026-12-18 (noite) · Claude do dono
 
+- **Barra de busca da home** (`home.html`, `css/busca.css`): agora é uma caixa só com lupa-botão, campo e o **funil**
+  dos filtros dentro (sem o botão "Search" escrito). Os ids não mudaram (`#termo`, `#botao-filtros`,
+  `#contagem-filtros`), então `js/busca.js` segue igual. O botão do funil guarda o nome "Filters" no `aria-label`.
+- **Login com conta já encontrada:** campos de e-mail e senha sem fundo amarelo (só a caixa de aviso fica amarela).
+- Testado no navegador (computador e celular 390 px). Nada mudou no banco.
+
+### 2026-12-18 (noite) · Claude do dono
+
 - **Rodinha de carregando** no lugar do texto "Loading…" em My books, Requests (e o chat), janela de pedir
   troca, busca da home e telas dos devs. A rodinha é a classe `.roda` em `css/style.css`; o texto continua na
   página dentro de `.so-leitor` (só para leitor de tela). Em JS use `comRoda(elemento, "Loading…")`

@@ -55,6 +55,7 @@ Para criar **uma nova página** dentro da moldura: use `<body class="app-page" d
 A busca de livros **fica dentro da home**; não existe mais a aba "Search books" na barra lateral.
 
 - **Barra de pesquisa** centralizada no topo. Procura por título, autor, editora ou ISBN (sem diferenciar maiúsculas nem acentos). Só aparecem exemplares **disponíveis** e que **não são seus**.
+  - **Uma caixa só:** lupa (botão de pesquisar), campo de texto e, à direita, o **funil** dos filtros (com uma bolinha com o número de filtros ativos). Não há mais o botão "Search" escrito: pesquisa-se com **Enter**, com a **tecla "Search" do teclado do celular** (`enterkeyhint="search"`) ou tocando na **lupa**.
 - **Filtros** (botão "Filters"): gênero (lista fixa de 15, em `js/generos.js`), número de páginas (mínimo e máximo, 1 a 20000), idioma e tipo de oferta (qualquer, troca, doação). Os filtros se aplicam na hora, e um número no botão mostra quantos grupos estão ativos.
 - **Histórico:** ao clicar na barra, ele desliza para baixo com as **5 últimas buscas** visíveis, e dá para rolar para ver as mais antigas (o banco guarda até 30). Dá para apagar uma busca ou limpar tudo. Fica na tabela `buscas`, só visível para o dono.
 - **Ofertas para você** (quando não há busca): 24 livros, **metade com gêneros parecidos com os seus livros** e metade de **outros gêneros**, embaralhados e **sem etiquetas** de "sugerido" ou "descoberta". O algoritmo hoje usa só os gêneros dos seus próprios livros; será refinado depois.

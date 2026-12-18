@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612181255">
-  <link rel="stylesheet" href="css/auth.css?v=202612181255">
-  <link rel="stylesheet" href="css/shell.css?v=202612181255">
-  <link rel="stylesheet" href="css/livro.css?v=202612181255">
-  <link rel="stylesheet" href="css/busca.css?v=202612181255">
-  <link rel="stylesheet" href="css/motion.css?v=202612181255">
+  <link rel="stylesheet" href="css/style.css?v=202612181300">
+  <link rel="stylesheet" href="css/auth.css?v=202612181300">
+  <link rel="stylesheet" href="css/shell.css?v=202612181300">
+  <link rel="stylesheet" href="css/livro.css?v=202612181300">
+  <link rel="stylesheet" href="css/busca.css?v=202612181300">
+  <link rel="stylesheet" href="css/motion.css?v=202612181300">
 </head>
 <body class="app-page" data-page="home">
 
@@ -32,11 +32,17 @@
         <form class="busca__linha" id="form-busca" role="search" novalidate>
           <div class="busca__caixa">
             <div class="busca__campo">
-              <svg class="busca__lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input id="termo" name="termo" type="search" maxlength="100" autocomplete="off"
+              <button class="busca__lupa-botao" type="submit" aria-label="Search" title="Search">
+                <svg class="busca__lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </button>
+              <input id="termo" name="termo" type="search" enterkeyhint="search" maxlength="100" autocomplete="off"
                      placeholder="Search by title, author, publisher or ISBN" aria-label="Search books"
                      role="combobox" aria-expanded="false" aria-controls="historico" aria-autocomplete="list">
-              <button class="busca__ir" type="submit">Search</button>
+              <span class="busca__traco" aria-hidden="true"></span>
+              <button class="busca__filtros" type="button" id="botao-filtros" aria-label="Filters" title="Filters" aria-expanded="false" aria-controls="painel-filtros">
+                <svg class="busca__funil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></svg>
+                <span class="busca__contagem" id="contagem-filtros" hidden>0</span>
+              </button>
             </div>
             <div class="historico" id="historico">
               <ul id="historico-lista" role="listbox" aria-label="Recent searches"></ul>
@@ -45,9 +51,6 @@
               </div>
             </div>
           </div>
-          <button class="busca__filtros" type="button" id="botao-filtros" aria-expanded="false" aria-controls="painel-filtros">
-            Filters <span class="busca__contagem" id="contagem-filtros" hidden>0</span>
-          </button>
         </form>
 
         <div class="filtros" id="painel-filtros" hidden>
@@ -154,11 +157,11 @@
   </dialog>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612181255"></script>
-  <script src="js/shell.js?v=202612181255"></script>
-  <script src="js/generos.js?v=202612181255"></script>
-  <script src="js/avisos.js?v=202612181255"></script>
-  <script src="js/busca.js?v=202612181255"></script>
-  <script src="js/home.js?v=202612181255"></script>
+  <script src="js/supabase-config.js?v=202612181300"></script>
+  <script src="js/shell.js?v=202612181300"></script>
+  <script src="js/generos.js?v=202612181300"></script>
+  <script src="js/avisos.js?v=202612181300"></script>
+  <script src="js/busca.js?v=202612181300"></script>
+  <script src="js/home.js?v=202612181300"></script>
 </body>
 </html>
