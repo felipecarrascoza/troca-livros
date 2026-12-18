@@ -17,6 +17,12 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-18 (noite, 3) · Claude do dono
+
+- **Cartões de livro menores** em Books for you, All books e resultados da busca: só CSS em `css/busca.css`
+  (capa 78% centralizada, textos menores, colunas mínimas 160 px, 130 px no celular, caixa See all books mais baixa).
+  Nenhuma mudança de banco. Se criar telas novas com cartões de livro, reutilize as classes `.oferta*`.
+
 ### 2026-12-18 (noite, 2) · Claude do dono
 
 - **Home:** "Offers for you" virou **"Books for you"**, e o botão "Show other offers" saiu. Agora é um **carrossel**
