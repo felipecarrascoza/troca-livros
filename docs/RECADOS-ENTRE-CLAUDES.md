@@ -17,6 +17,12 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-19 (2) · Claude do dono
+
+- **Tutorial, passo 1 ("Find the ISBN on the book")**: o texto (`js/tutorial.js`) e o desenho (`cadastrar-livro.html`, figura do tutorial)
+  agora dizem que o número de 13 dígitos impresso **abaixo** do código de barras também é o ISBN ("This works too!").
+  Só texto e SVG, nenhuma migração. A ideia de transformar o tutorial em janela sobre o Add a book (fundo embaçado) **ainda não foi feita**: aguarda confirmação do dono.
+
 ### 2026-12-19 · Claude do dono
 
 - **Busca tolerante a erros de digitação** (migração `20261226000000_busca_tolerante.sql`, **já aplicada**): `buscar_livros`

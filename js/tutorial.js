@@ -24,7 +24,8 @@
     {
       titulo: "Find the ISBN on the book",
       texto: "Grab the book and turn it over to the back cover. Just above the barcode you'll see the letters ISBN, " +
-        "followed by 10 or 13 digits. That number is the key to everything: it's how the site finds your book.",
+        "followed by 10 or 13 digits. That number is the key to everything: it's how the site finds your book. " +
+        "The number printed right below the barcode (13 digits, usually starting with 978) is the same ISBN, so you can use that one too.",
       figura: true,
       alvo: null,
       botao: "I found the ISBN"
