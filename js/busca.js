@@ -378,9 +378,13 @@
       linkTodos.hidden = false;
       linkTodos.textContent = "\u2190 Back to books for you";
       linkTodos.setAttribute("href", "#");
+      linkTodos.classList.remove("link-button");
+      linkTodos.classList.add("botao-voltar");
     } else {
       // na lista "Books for you" quem leva a todos os livros é a última caixa; nos resultados da busca não há link
       linkTodos.hidden = true;
+      linkTodos.classList.remove("botao-voltar");
+      linkTodos.classList.add("link-button");
       linkTodos.textContent = "Show all books";
       linkTodos.setAttribute("href", "#all");
     }

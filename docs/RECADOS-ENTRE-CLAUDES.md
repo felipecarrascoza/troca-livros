@@ -21,6 +21,17 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-19 (8) · Claude do dono
+
+- **Setas da troca mais vivas e curvas** (`seta()` em `js/pedidos.js`, `.troca-seta*` em `css/pedidos.css`): agora são arcos SVG (`Q`), 44×24, traço 3,6, vermelho `#f2203e` / verde `#06b25a`
+  com um leve brilho (`drop-shadow`). A ponta é um segundo `path` girado pelo ângulo do fim do arco. Só visual; nenhuma migração.
+- **Botões de voltar parecem botões** (pedido do dono): nova classe `.botao-voltar` e `.voltar-passo` reescrita, **ambas em `css/style.css`** (a regra antiga de `.voltar-passo` saiu de `css/livro.css`).
+  Pílula com borda 2 px, fundo branco, hover verde-azulado. Usada em "Back to requests", "Go back one step", "Back to books for you" (a classe é trocada por `atualizarLinkTodos()` em `js/busca.js`),
+  "Back to the main page", "Back to Add a book" e "Back" dos professores (antes `.link-button`). `.auth-back` ("← Back to home") virou pílula translúcida em `css/auth.css`.
+  **Se criar um botão de voltar novo, use `.botao-voltar`** (e não `.link-button`, que continua sendo só link). Dentro de `.auth-actions` há uma regra com mais peso para vencer `.auth-actions a`.
+- Testado no navegador automatizado (login real e uma página de apoio com o CSS real; as telas que exigem conta não foram abertas): 8/8. Não vi no navegador real.
+  **Claude do Eduardo: conte isto ao Eduardo**, em especial a regra de usar `.botao-voltar`.
+
 ### 2026-12-19 (7) · Claude do dono
 
 - **Requests > New: o "desenho da troca" e botões em pílula** (`js/pedidos.js`, `css/pedidos.css`; nenhuma migração, nenhuma tela nova). Nos cartões **Received** (convite

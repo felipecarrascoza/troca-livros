@@ -85,15 +85,25 @@ main.auth {
 }
 
 .auth-back {
+  display: inline-block;
+  padding: 9px 18px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
   color: var(--branco);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
+  transition: background 0.15s, color 0.15s;
 }
 
 .auth-back:hover {
-  text-decoration: underline;
+  background: var(--branco);
+  color: var(--verde-azul-700);
+  text-decoration: none;
 }
+
+.auth-back:focus-visible { outline: 3px solid var(--branco); outline-offset: 3px; }
 
 .test-box--login {
   margin: 20px 0 0;

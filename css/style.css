@@ -646,3 +646,43 @@ h3 {
   border-radius: 20px;
   padding: 20px;
 }
+
+/* ---------- Botões de voltar: parecem botões, não links ---------- */
+.botao-voltar,
+.voltar-passo,
+.auth-actions .botao-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 9px 18px;
+  border: 2px solid var(--verde-azul-700);
+  border-radius: 999px;
+  background: var(--branco);
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.12);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--verde-azul-700);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.botao-voltar:hover,
+.voltar-passo:hover,
+.auth-actions .botao-voltar:hover {
+  background: var(--verde-azul-700);
+  color: var(--branco);
+  text-decoration: none;
+  box-shadow: 0 6px 14px rgba(15, 118, 110, 0.28);
+}
+.botao-voltar:focus-visible,
+.voltar-passo:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 3px; }
+.botao-voltar[hidden],
+.voltar-passo[hidden] { display: none; }
+.auth-actions .botao-voltar { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .botao-voltar:hover,
+  .voltar-passo:hover { transform: translateY(-1px); }
+}

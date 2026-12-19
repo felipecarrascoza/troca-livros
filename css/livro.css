@@ -722,27 +722,6 @@
   .busca-check { animation: none; }
 }
 
-/* ---------- "Go back one step" ---------- */
-.voltar-passo {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 12px;
-  padding: 6px 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--verde-azul-700);
-  cursor: pointer;
-}
-
-.voltar-passo:hover {
-  color: var(--verde-azul-900);
-  text-decoration: underline;
-}
-
 /* ---------- Link "See sources" e página fontes.html ---------- */
 .livro-confirma__fonte a {
   font-weight: 600;

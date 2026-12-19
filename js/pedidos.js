@@ -230,20 +230,31 @@
   /* ---------- o desenho da troca: [livro que você dá] ⇄ [livro que você recebe] ---------- */
   var NS_SVG = "http://www.w3.org/2000/svg";
   function seta(paraDireita, classe) {
+    /* uma seta bem curvada (um arco com a ponta no fim): a de cima sobe e desce para a direita, a de baixo é o espelho dela */
     var svg = document.createElementNS(NS_SVG, "svg");
-    svg.setAttribute("viewBox", "0 0 40 16");
-    svg.setAttribute("width", "40");
-    svg.setAttribute("height", "16");
+    svg.setAttribute("viewBox", "0 0 44 24");
+    svg.setAttribute("width", "44");
+    svg.setAttribute("height", "24");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("class", "troca-seta " + classe);
-    var traco = document.createElementNS(NS_SVG, "path");
-    traco.setAttribute("d", paraDireita ? "M3 8 H36 M29 2 L37 8 L29 14" : "M37 8 H4 M11 2 L3 8 L11 14");
-    traco.setAttribute("fill", "none");
-    traco.setAttribute("stroke", "currentColor");
-    traco.setAttribute("stroke-width", "3");
-    traco.setAttribute("stroke-linecap", "round");
-    traco.setAttribute("stroke-linejoin", "round");
-    svg.appendChild(traco);
+    var x0 = paraDireita ? 4 : 40, y0 = paraDireita ? 18 : 6;
+    var cx = 22, cy = paraDireita ? -9 : 33;
+    var x1 = paraDireita ? 39 : 5, y1 = paraDireita ? 14 : 10;
+    var arco = document.createElementNS(NS_SVG, "path");
+    arco.setAttribute("d", "M" + x0 + " " + y0 + " Q" + cx + " " + cy + " " + x1 + " " + y1);
+    /* a ponta acompanha a direção em que o arco chega ao fim */
+    var ang = Math.atan2(y1 - cy, x1 - cx) * 180 / Math.PI;
+    var ponta = document.createElementNS(NS_SVG, "path");
+    ponta.setAttribute("d", "M-8 -6 L0 0 L-8 6");
+    ponta.setAttribute("transform", "translate(" + x1 + " " + y1 + ") rotate(" + ang.toFixed(1) + ")");
+    [arco, ponta].forEach(function (t) {
+      t.setAttribute("fill", "none");
+      t.setAttribute("stroke", "currentColor");
+      t.setAttribute("stroke-width", "3.6");
+      t.setAttribute("stroke-linecap", "round");
+      t.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(t);
+    });
     return svg;
   }
 
