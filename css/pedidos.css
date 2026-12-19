@@ -85,8 +85,11 @@
 
 .pedido__link {
   display: inline-block;
-  padding: 10px 18px;
-  border-radius: 12px;
+  padding: 11px 24px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
   background: var(--verde-azul-700);
   color: var(--branco);
   font-weight: 700;
@@ -287,3 +290,41 @@
   .pedido--troca .pedido__botoes { flex-direction: column-reverse; align-items: stretch; width: 100%; }
   .pedido--troca .pedido__botoes button { flex: none; width: 100%; }
 }
+
+/* ---------- Todos os botões de Requests e do chat: pílulas ---------- */
+/* os botões dos cartões (Cancel request…), das ações do chat e do envio de mensagem
+   não tinham base própria e ficavam com canto reto: aqui eles ganham o mesmo formato. */
+.pedido__botoes button,
+.troca__acoes button,
+.troca__linha button {
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pedido__botoes .dialogo__alterar,
+.troca__acoes .dialogo__alterar,
+.troca__linha .dialogo__alterar { border: 2px solid var(--borda); background: var(--branco); color: var(--texto); }
+.pedido__botoes .dialogo__manter,
+.troca__acoes .dialogo__manter,
+.troca__linha .dialogo__manter { border: 0; background: var(--verde-azul-700); color: var(--branco); }
+.pedido__botoes .dialogo__manter:hover:not(:disabled),
+.troca__acoes .dialogo__manter:hover:not(:disabled),
+.troca__linha .dialogo__manter:hover:not(:disabled),
+.dialogo__botoes .dialogo__manter:hover:not(:disabled) { background: var(--verde-azul-900); }
+.pedido__botoes .dialogo__alterar:hover:not(:disabled),
+.troca__acoes .dialogo__alterar:hover:not(:disabled),
+.troca__linha .dialogo__alterar:hover:not(:disabled),
+.dialogo__botoes .dialogo__alterar:hover:not(:disabled) { border-color: var(--verde-azul-600); background: var(--verde-azul-50); }
+.pedido__botoes button:focus-visible,
+.troca__acoes button:focus-visible,
+.troca__linha button:focus-visible,
+.dialogo__botoes button:focus-visible,
+.pedido__link:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 2px; }
+.pedido__botoes button:disabled,
+.troca__acoes button:disabled,
+.troca__linha button:disabled { opacity: 0.55; cursor: not-allowed; }
+.pedido__botoes .troca__denunciar { min-height: 0; padding: 0; border-radius: 4px; font-weight: 400; }

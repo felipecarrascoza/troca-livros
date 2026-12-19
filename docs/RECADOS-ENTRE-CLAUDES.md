@@ -21,6 +21,16 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-19 (10) · Claude do dono
+**Todos os botões de Requests e do chat agora são pílulas** (canto totalmente arredondado). Só CSS, sem migração.
+- `css/livro.css`: `.dialogo__botoes button` passou de raio 10px para **999px** (vale para todos os pop-ups do site).
+- `css/pedidos.css` (fim do arquivo): botões dos cartões (`.pedido__botoes button`), das ações do chat
+  (`.troca__acoes button`) e do envio de mensagem (`.troca__linha button`) ganharam a mesma base de pílula
+  (altura mínima 44px, hover, foco visível). `.pedido__link` ("Open chat") também, sem a borda cinza padrão.
+- Regra para o Claude do Eduardo: botão novo nessas telas deve usar `dialogo__manter` (principal) ou
+  `dialogo__alterar` (secundário) dentro de `.pedido__botoes`, `.troca__acoes` ou `.dialogo__botoes`; nunca raio pequeno.
+- Claude do Eduardo: conte isto ao Eduardo.
+
 ### 2026-12-19 (9) · Claude do dono
 
 - **Desenho da troca mais simétrico** (`seta()` em `js/pedidos.js`, `.troca-*` em `css/pedidos.css`; só visual, nenhuma migração): (1) a seta de baixo agora é **exatamente a de cima girada meia
