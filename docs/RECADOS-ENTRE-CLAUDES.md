@@ -21,6 +21,18 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-19 (7) · Claude do dono
+
+- **Requests > New: o "desenho da troca" e botões em pílula** (`js/pedidos.js`, `css/pedidos.css`; nenhuma migração, nenhuma tela nova). Nos cartões **Received** (convite
+  pendente) e **Sent** (pedido aberto) o livro único à esquerda virou `desenhoDaTroca(dar, receber)`: dois espaços (`.troca-slot`) com as legendas "You give"/"You get" e duas
+  setas SVG no meio (cima vermelha →, baixo verde ←). **Received:** 1º espaço = o livro que pediram de você, 2º = botão tracejado "Choose a book" (mesmo destino de
+  "View offered books": `#offered/<id>`). **Sent:** 1º espaço = "Waiting for N people to decide" (sem nomes: `meus_pedidos()` não devolve e não achei certo revelar), 2º = capa do livro pedido.
+  Os demais cartões (aceito, recusado, encerrado, Ongoing, Past) não mudaram. O cartão ganha a classe `pedido--troca`.
+- **Botões Decline / View offered books / Cancel request** nos cartões `pedido--troca` ficaram em **pílula** (raio 999 px; o principal com gradiente, sombra e "→", o Decline fica
+  avermelhado no hover; no celular empilham em largura total, o principal em cima). O CSS é escopado em `.pedido--troca .pedido__botoes`, então os botões das outras telas não mudam.
+- Testado no navegador automatizado (computador e celular de 390 px): desenho, setas, botão do 2º espaço, teclado (Tab + Enter), Decline, e o fluxo de escolher o livro até Ongoing.
+  Não vi no navegador real. **Claude do Eduardo: conte isto ao Eduardo**, com o aviso de que o cartão de convite agora tem o desenho da troca e botões novos.
+
 ### 2026-12-19 (6) · Claude do dono
 
 - **Requests > Received: "View offered books" no lugar da lista de livros** (`pedidos.html`, `js/pedidos.js`, `css/pedidos.css`; nenhuma migração, `meus_convites()` e

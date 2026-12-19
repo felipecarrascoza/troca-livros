@@ -227,6 +227,51 @@
     return li;
   }
 
+  /* ---------- o desenho da troca: [livro que você dá] ⇄ [livro que você recebe] ---------- */
+  var NS_SVG = "http://www.w3.org/2000/svg";
+  function seta(paraDireita, classe) {
+    var svg = document.createElementNS(NS_SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 40 16");
+    svg.setAttribute("width", "40");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "troca-seta " + classe);
+    var traco = document.createElementNS(NS_SVG, "path");
+    traco.setAttribute("d", paraDireita ? "M3 8 H36 M29 2 L37 8 L29 14" : "M37 8 H4 M11 2 L3 8 L11 14");
+    traco.setAttribute("fill", "none");
+    traco.setAttribute("stroke", "currentColor");
+    traco.setAttribute("stroke-width", "3");
+    traco.setAttribute("stroke-linecap", "round");
+    traco.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(traco);
+    return svg;
+  }
+
+  function slotLivro(livro) {
+    var s = el("div", "troca-slot");
+    s.appendChild(capa(livro));
+    return s;
+  }
+
+  /* dar = o que sai da sua mão (seta vermelha para a direita); receber = o que chega até você (seta verde para a esquerda) */
+  function desenhoDaTroca(dar, receber) {
+    var v = el("div", "troca-visual");
+    var c1 = el("div", "troca-coluna");
+    c1.appendChild(dar);
+    c1.appendChild(el("span", "troca-rotulo", "You give"));
+    var meio = el("div", "troca-setas");
+    meio.setAttribute("aria-hidden", "true");
+    meio.appendChild(seta(true, "troca-seta--dar"));
+    meio.appendChild(seta(false, "troca-seta--receber"));
+    var c2 = el("div", "troca-coluna");
+    c2.appendChild(receber);
+    c2.appendChild(el("span", "troca-rotulo", "You get"));
+    v.appendChild(c1);
+    v.appendChild(meio);
+    v.appendChild(c2);
+    return v;
+  }
+
   /* ---------- recebidos ---------- */
   var ROTULO_CONVITE = {
     aceito: "You accepted this swap.",
@@ -236,7 +281,7 @@
 
   function cartaoRecebido(c) {
     var li = el("li", "pedido");
-    li.appendChild(capa(c.livro));
+    if (c.status !== "pendente") li.appendChild(capa(c.livro));
     var corpo = el("div", "pedido__corpo");
     var nome = c.solicitante || "Someone";
     corpo.appendChild(el("h3", "pedido__titulo", nome + " wants \u201c" + ((c.livro && c.livro.titulo) || "a book") + "\u201d"));
@@ -252,6 +297,21 @@
       } else {
         corpo.appendChild(el("p", "pedido__estado", nome + " offers " + (lista.length === 1 ? "1 book" : lista.length + " books") + " in exchange."));
       }
+      li.classList.add("pedido--troca");
+      var irParaOsLivros = function () { window.location.hash = "#offered/" + c.id; };
+      var escolher;
+      if (lista.length) {
+        escolher = el("button", "troca-slot troca-slot--escolher");
+        escolher.type = "button";
+        escolher.setAttribute("aria-label", "Choose which of " + nome + "\u2019s books you want in exchange");
+        escolher.appendChild(el("span", "troca-slot__mais", "+"));
+        escolher.appendChild(el("span", "troca-slot__texto", "Choose a book"));
+        escolher.addEventListener("click", irParaOsLivros);
+      } else {
+        escolher = el("div", "troca-slot troca-slot--vazio");
+        escolher.appendChild(el("span", "troca-slot__texto", "No books available"));
+      }
+      li.appendChild(desenhoDaTroca(slotLivro(c.livro), escolher));
       var botoes = el("div", "pedido__botoes");
       var recusar = el("button", "dialogo__alterar", "Decline");
       recusar.type = "button";
@@ -259,7 +319,7 @@
       if (lista.length) {
         var ver = el("button", "dialogo__manter", "View offered books (" + lista.length + ")");
         ver.type = "button";
-        ver.addEventListener("click", function () { window.location.hash = "#offered/" + c.id; });
+        ver.addEventListener("click", irParaOsLivros);
         botoes.appendChild(ver);
       }
       corpo.appendChild(botoes);
@@ -423,7 +483,7 @@
   /* ---------- enviados ---------- */
   function cartaoEnviado(p) {
     var li = el("li", "pedido");
-    li.appendChild(capa(p.livro));
+    if (p.status !== "aberto") li.appendChild(capa(p.livro));
     var corpo = el("div", "pedido__corpo");
     corpo.appendChild(el("h3", "pedido__titulo", "\u201c" + ((p.livro && p.livro.titulo) || "A book") + "\u201d"));
     corpo.appendChild(el("p", "pedido__data", "Requested on " + data(p.criado_em)));
@@ -436,6 +496,13 @@
       if (p.pendentes) det.push(p.pendentes + " waiting");
       if (p.recusados) det.push(p.recusados + " declined");
       corpo.appendChild(el("p", "pedido__estado", resumo + (det.length ? " \u00b7 " + det.join(", ") : "") + "."));
+      li.classList.add("pedido--troca");
+      var esperando = p.pendentes || p.convites || 0;
+      var espera = el("div", "troca-slot troca-slot--espera");
+      espera.appendChild(el("span", "troca-slot__texto", esperando
+        ? "Waiting for " + (esperando === 1 ? "1 person" : esperando + " people") + " to decide"
+        : "Waiting for a decision"));
+      li.appendChild(desenhoDaTroca(espera, slotLivro(p.livro)));
       var botoes = el("div", "pedido__botoes");
       var cancelar = el("button", "dialogo__alterar", "Cancel request");
       cancelar.type = "button";
