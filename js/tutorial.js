@@ -27,6 +27,7 @@
         "followed by 10 or 13 digits. That number is the key to everything: it's how the site finds your book. " +
         "The number printed right below the barcode (13 digits, usually starting with 978) is the same ISBN, so you can use that one too.",
       figura: true,
+      corpo: false,     // só explicação: o formulário ainda não entra na janela
       alvo: null,
       botao: "I found the ISBN"
     },
@@ -35,6 +36,7 @@
       texto: "Type the number in the highlighted box (numbers only; the hyphens appear by themselves) and click " +
         "“Search for book”. The site looks up the title, the author and the cover for you.",
       figura: false,
+      corpo: true,      // o formulário de verdade aparece dentro da janela
       alvo: "#form-isbn",
       botao: null
     },
@@ -43,6 +45,7 @@
       texto: "Compare the cover, the title and the author with the book in your hands. If it's the one, click Yes. " +
         "If not, click No and try the ISBN again.",
       figura: false,
+      corpo: true,      // o formulário de verdade aparece dentro da janela
       alvo: "#passo-confirmar .livro-confirma",
       botao: null
     },
@@ -52,6 +55,7 @@
         "pick 1 or 2 genres and the language, and fix anything that's wrong. Green boxes were filled in by the site; " +
         "white boxes are for you to fill in.",
       figura: false,
+      corpo: true,      // o formulário de verdade aparece dentro da janela
       alvo: "#form-livro .livro-campos",
       botao: "Looks good"
     },
@@ -60,6 +64,7 @@
       texto: "Choose Swap, Donate or Either, and tick the promise that your book is in good condition. " +
         "The site won't let you save without these.",
       figura: false,
+      corpo: true,      // o formulário de verdade aparece dentro da janela
       alvo: "#grupo-oferta",
       botao: null
     },
@@ -68,6 +73,7 @@
       texto: "If you like, write a note, for example if the book has underlining. Then click “Add book”. " +
         "That's it: your first book is on the site!",
       figura: false,
+      corpo: true,      // o formulário de verdade aparece dentro da janela
       alvo: "#botao-salvar",
       botao: null
     }
@@ -80,6 +86,8 @@
 
   function iniciar() {
     var painel = porId("tutorial");
+    var fundo = porId("tutorial-fundo");
+    var corpo = porId("tutorial-corpo");
     if (!painel) return null;
 
     var passoEl = porId("tutorial-passo");
@@ -96,6 +104,34 @@
     PASSOS.forEach(function () {
       pontos.appendChild(document.createElement("li"));
     });
+
+    // A página de trás fica embaçada E inacessível (nem o teclado entra nela). Janelas <dialog> (aviso de
+    // "mudar informação") ficam de fora: elas abrem por cima de tudo e precisam funcionar.
+    function bloquearPagina(ligado) {
+      Array.prototype.forEach.call(document.body.children, function (el) {
+        if (el === painel || el === fundo || el.tagName === "SCRIPT" || el.tagName === "DIALOG") return;
+        if (ligado) el.setAttribute("inert", ""); else el.removeAttribute("inert");
+      });
+    }
+
+    // As etapas reais do Add a book vão para dentro da janela e voltam para o lugar quando o tutorial acaba.
+    var MOVIDAS = ["passo-isbn", "passo-confirmar", "passo-dados"];
+    var origem = [];
+    function levarEtapasParaAJanela() {
+      MOVIDAS.forEach(function (id) {
+        var el = porId(id);
+        if (!el) return;
+        origem.push({ el: el, pai: el.parentNode, depois: el.nextSibling });
+      });
+      origem.forEach(function (o) { corpo.appendChild(o.el); });
+    }
+    function devolverEtapas() {
+      for (var k = origem.length - 1; k >= 0; k--) {
+        var o = origem[k];
+        o.pai.insertBefore(o.el, o.depois);
+      }
+      origem = [];
+    }
 
     function limparDestaque() {
       document.querySelectorAll(".tutorial-alvo").forEach(function (el) {
@@ -122,6 +158,13 @@
       proximo.hidden = !passo.botao;
       if (passo.botao) proximo.textContent = passo.botao;
 
+      corpo.hidden = !passo.corpo;
+      if (!passo.corpo && proximo.offsetParent !== null) proximo.focus({ preventScroll: true });
+      if (n === 2) {
+        var campoIsbn = porId("isbn");
+        if (campoIsbn) campoIsbn.focus({ preventScroll: true });
+      }
+
       limparDestaque();
       var alvo = passo.alvo ? document.querySelector(passo.alvo) : null;
       if (alvo && !alvo.hidden) {
@@ -134,6 +177,9 @@
       encerrado = true;
       atual = 0;
       limparDestaque();
+      bloquearPagina(false);
+      devolverEtapas();
+      fundo.hidden = true;
       painel.hidden = true;
     }
 
@@ -147,7 +193,11 @@
     });
     porId("tutorial-pular").addEventListener("click", encerrar);
 
+    levarEtapasParaAJanela();
     painel.hidden = false;
+    painel.setAttribute("aria-modal", "true");
+    fundo.hidden = false;
+    bloquearPagina(true);
     irPara(1);
 
     return {

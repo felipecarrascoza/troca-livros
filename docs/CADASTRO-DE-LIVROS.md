@@ -220,6 +220,7 @@ Na tela de dados do livro, a pessoa escolhe **1 ou 2 gêneros** de uma lista fix
 O cadastro do aluno agora tem **3 etapas**: Sign up, Additional information e **Your first book** (`primeiro-livro.html`, `js/primeiro-livro.js`).
 
 - **"Add it now"** abre a tela "Add a book" em modo tutorial (`cadastrar-livro.html?tutorial=1`, `js/tutorial.js`). É um tutorial sobre o formulário de verdade: o primeiro livro é cadastrado de verdade. Um painel no topo mostra 6 dicas, uma por vez, e o campo certo pisca: 1) achar o ISBN (com desenho da contracapa), 2) digitar e buscar, 3) "Is this your book?", 4) conferir os dados (gêneros e idioma), 5) oferta e promessa, 6) "Add book".
+- **Janela:** o tutorial é uma janela fixa no meio da tela, com o fundo da página embaçado e travado (`inert`). Ela tem sempre o mesmo tamanho. No passo 1 mostra a explicação e o desenho; do passo 2 em diante o formulário de verdade (só a parte da esquerda) é levado para dentro dela, e ao terminar ou pular volta ao lugar original.
 - O tutorial **acompanha a pessoa**: se ela voltar um passo, a dica volta junto. "Skip tutorial" esconde o painel.
 - Ao salvar, aparece "Sign-up complete!" (em vez de "Book added!") e o contador de etapas some.
 - **"Do this later"** termina o cadastro sem cadastrar nada, e leva à home.

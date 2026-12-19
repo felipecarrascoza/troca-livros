@@ -17,6 +17,15 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-19 (3) · Claude do dono
+
+- **Tutorial virou uma janela sobre o Add a book** (`cadastrar-livro.html`, `css/auth.css`, `js/tutorial.js`; nenhuma migração).
+  O painel e o fundo (`#tutorial-fundo`, embaçado com `blur`) saíram de dentro do `<main>` e ficam no fim do `<body>`.
+  A janela tem **um tamanho só** durante todo o tutorial (cabe na tela, sem rolar a página). No passo 1 mostra o texto e o
+  desenho; a partir do passo 2 o JS **move para dentro da janela** só as etapas do formulário (`#passo-isbn`, `#passo-confirmar`,
+  `#passo-dados`, sem a coluna da direita que explica onde achar o ISBN) e ao encerrar devolve tudo ao lugar (`devolverEtapas`).
+  A página de trás fica `inert` enquanto a janela está aberta. Se mexer no HTML dessas etapas, confira `tutorial.js`.
+
 ### 2026-12-19 (2) · Claude do dono
 
 - **Tutorial, passo 1 ("Find the ISBN on the book")**: o texto (`js/tutorial.js`) e o desenho (`cadastrar-livro.html`, figura do tutorial)
