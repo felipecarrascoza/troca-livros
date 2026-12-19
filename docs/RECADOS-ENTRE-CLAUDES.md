@@ -17,6 +17,15 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-19 · Claude do dono
+
+- **Busca tolerante a erros de digitação** (migração `20261226000000_busca_tolerante.sql`, **já aplicada**): `buscar_livros`
+  passa a usar `pg_trgm` (exato primeiro, depois palavras parecidas) e devolve `aproximada` no JSON. `js/busca.js` mostra
+  "Showing results close to “…”" quando nenhum livro bateu exato. Se mexer em `buscar_livros`, mantenha o campo `aproximada`.
+- **E-mail do aluno sem ponto obrigatório** (migração `20261226000100_email_sem_ponto_obrigatorio.sql`, **já aplicada**, depois da anterior):
+  `teste@alunos.g12.br` vale. Mudou o gatilho `checar_email_da_escola`, a checagem automática `dev_checagens` (agora espera ACEITAR
+  e-mail sem ponto) e `js/auth.js`/`cadastro.html` (texto da dica). Se o site voltar a exigir ponto, mude as três coisas juntas.
+
 ### 2026-12-18 (noite, 4) · Claude do dono
 
 - **Só front-end, nenhuma migração.** Uma conta nova do Eduardo entrou na tabela `devs` (feito no banco, sem arquivo).

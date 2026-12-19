@@ -58,14 +58,14 @@ números de novo (`dev_resumo()`), e a tela é tratada assim:
 
 - **Servidor:** se o login responde e quanto o banco demora. Links para os logs e alertas do Supabase.
 - **Checagens automáticas (9):** o servidor testa as próprias regras (RLS ligada, ninguém sem login
-  acessa tabela, e-mail de aluno aceito, e-mail de professor/gmail/sem sobrenome recusados,
+  acessa tabela, e-mail de aluno aceito (com ou sem ponto, ex.: `teste@alunos.g12.br`), e-mail de professor/gmail recusados,
   Noturno recusado, lista de devs fechada...). Os testes de cadastro são **feitos e desfeitos**.
 - **Contas:** quantas, quantas terminaram o perfil, cadastros por dia (14 dias), por ano, programa e período.
 - **Livros:** livros, exemplares, de onde vieram os dados (BrasilAPI, Open Library, Google Books,
   manual) e exemplares por tipo de oferta.
 
 ## Ir e voltar entre o site normal e o painel
-Os devs usam **contas de aluno normais** (`nome.sobrenome@alunos.g12.br`), para também trocar livros.
+Os devs usam **contas de aluno normais** (`nome.sobrenome@alunos.g12.br` ou `nome@alunos.g12.br`), para também trocar livros.
 - **Site normal → painel:** quem é dev vê um botão **"Painel dos devs →"** no canto inferior esquerdo
   (páginas: início, login, informações e cadastrar livro). Quem **não** é dev não vê nada.
   Código: `js/atalho-painel-devs.js`. Ele pergunta ao servidor "eu sou dev?" (`sou_dev()`) e só

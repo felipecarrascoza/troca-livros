@@ -268,9 +268,7 @@
     if (!/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(usuario)) {
       return { ok: false, mensagem: "The email has invalid characters or misplaced dots." };
     }
-    if (papel === "aluno" && usuario.indexOf(".") === -1) {
-      return { ok: false, mensagem: "For a student email, use the format name.surname@alunos.g12.br." };
-    }
+    // o ponto é opcional: name.surname@alunos.g12.br e name@alunos.g12.br valem
     return { ok: true, papel: papel, email: email };
   }
 

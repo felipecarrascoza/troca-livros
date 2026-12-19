@@ -57,6 +57,7 @@
   var estado = { termo: "", generos: [], pagMin: null, pagMax: null, idiomas: [], oferta: "" };
   var itens = [];          // o que está na grade
   var temMais = false;
+  var buscaAproximada = false; // true quando os resultados são só parecidos com o texto digitado (erro de digitação)
   var pedido = 0;          // número do pedido em andamento (respostas velhas são ignoradas)
   var historico = [];      // [{ id, termo }], da mais nova para a mais antiga
 
@@ -487,8 +488,13 @@
         var achados = (r.data && r.data.itens) || [];
         temMais = Boolean(r.data && r.data.mais);
         itens = novo ? achados : itens.concat(achados);
+        // a busca aceita erros de digitação: se nenhum livro bateu exato, avisa que são resultados parecidos
+        if (novo) buscaAproximada = Boolean(r.data && r.data.aproximada) && Boolean(estado.termo);
+        var contagem = itens.length === 1 ? "1 book" : itens.length + (temMais ? "+" : "") + " books";
         status.textContent = itens.length
-          ? (itens.length === 1 ? "1 book found." : itens.length + (temMais ? "+" : "") + " books found.")
+          ? (buscaAproximada
+              ? "Showing results close to \u201c" + estado.termo + "\u201d: " + contagem + "."
+              : contagem + " found.")
           : "No books found. Try other words or fewer filters.";
         desenharGrade(!novo, novo ? 0 : desde);
       }
