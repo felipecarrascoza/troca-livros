@@ -21,6 +21,14 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-19 (5) · Claude do dono
+
+- **Câmera do ISBN, ajuste pedido pelo dono depois de testar num celular** (`js/escanear.js`, `js/livros.js`, `css/livro.css`; nenhuma migração):
+  (1) só conta o código que está **dentro da moldura** da tela (recorte do vídeo, com a conta do `object-fit: cover`); (2) ao ler, **não aparece
+  aviso nenhum**: a imagem congela, a busca roda por trás (`buscaDaCamera` em `livros.js`: sem rodinha, sem "Book found!", sem a pausa de 900 ms)
+  e a janela só fecha, via `fecharCamera()` dentro de `mostrarPasso`, quando a tela do livro já está pronta. O evento `troca:isbn-lido` agora leva
+  `detail.fechar()` e `detail.tratado`. Se mexer no fluxo de busca do ISBN, mantenha esses pontos. **Claude do Eduardo: conte isto ao Eduardo.**
+
 ### 2026-12-19 (4) · Claude do dono
 
 - **Combinado novo entre os Claudes** (pedido do dono): a cada alteração, o Claude escreve aqui o que fez, e o outro

@@ -4,9 +4,11 @@
    - Pede a câmera (precisa de HTTPS; o GitHub Pages já é) e mostra o vídeo numa janela.
    - Lê com o BarcodeDetector do navegador, quando existe; senão usa a biblioteca ZXing
      guardada em js/vendor (carregada só na primeira vez que alguém escaneia).
+   - Só olha o que está DENTRO da moldura da tela (o retângulo com a linha animada): um código fora dela não conta.
    - Só aceita código com 13 dígitos, começando em 978/979, com o dígito verificador certo.
-   - Quando acha, desliga a câmera, fecha a janela e avisa o js/livros.js com o evento
-     "troca:isbn-lido" ({ detail: { isbn13 } }); ele preenche o campo e procura o livro.
+   - Quando acha, congela a imagem (sem aviso nenhum), mantém a janela aberta e avisa o js/livros.js com o evento
+     "troca:isbn-lido" ({ detail: { isbn13, fechar } }). Ele preenche o campo, procura o livro por trás e chama
+     detail.fechar() no instante em que a tela do livro está pronta: a pessoa vai direto para a página do livro.
    Nada do vídeo sai do aparelho: a leitura acontece no próprio navegador.
    ========================================================== */
 (function () {
@@ -28,6 +30,11 @@
   var botaoFechar = document.getElementById("camera-fechar");
   var BIBLIOTECA = "js/vendor/zxing-library-0.21.3.min.js";
   var DICA_DEPOIS_DE_MS = 12000;
+
+  var guia = dialogo.querySelector(".camera__guia");
+  var recorte = document.createElement("canvas"); // só a parte do vídeo que está dentro da moldura
+  var contexto = recorte.getContext("2d", { willReadFrequently: true });
+  var INTERVALO_MS = 120;
 
   var stream = null;
   var ativo = false;        // a janela está aberta e lendo
@@ -67,10 +74,7 @@
     ativo = false;
     window.clearTimeout(relogioDica);
     window.clearTimeout(relogioLeitura);
-    if (leitorZxing) {
-      try { leitorZxing.reset(); } catch (e) { /* já parado */ }
-      leitorZxing = null;
-    }
+    leitorZxing = null;
     if (stream) {
       stream.getTracks().forEach(function (t) { t.stop(); });
       stream = null;
@@ -92,34 +96,85 @@
       }
       return;
     }
-    parar();
-    dialogo.close();
-    document.dispatchEvent(new CustomEvent("troca:isbn-lido", { detail: { isbn13: isbn } }));
+    // achou: para de ler e congela a imagem, sem mensagem nenhuma. A janela só fecha quando a tela do livro estiver pronta.
+    ativo = false;
+    window.clearTimeout(relogioDica);
+    window.clearTimeout(relogioLeitura);
+    video.pause();
+    quadro.classList.add("is-lido");
+    var detalhe = {
+      isbn13: isbn,
+      tratado: false,
+      fechar: function () {
+        parar();
+        if (dialogo.open) dialogo.close();
+      }
+    };
+    document.dispatchEvent(new CustomEvent("troca:isbn-lido", { detail: detalhe }));
+    if (!detalhe.tratado) detalhe.fechar(); // ninguém assumiu a busca: não deixa a janela presa
   }
 
-  function lerComDetector(detector) {
-    function quadroSeguinte() {
-      if (!ativo) return;
-      detector.detect(video).then(function (achados) {
-        if (!ativo) return;
-        if (achados && achados.length) tratarLeitura(achados[0].rawValue);
-      }).catch(function () { /* quadro sem imagem ainda: tenta de novo */ }).then(function () {
-        if (ativo) relogioLeitura = window.setTimeout(quadroSeguinte, 150);
-      });
+  // A parte do vídeo que está dentro da moldura (.camera__guia), em pixels do vídeo.
+  // O vídeo é mostrado com object-fit: cover, então o que aparece na tela é um recorte centralizado do quadro.
+  function recorteDaMoldura() {
+    var vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh || !guia) return null;
+    var q = quadro.getBoundingClientRect();
+    var g = guia.getBoundingClientRect();
+    if (!q.width || !q.height) return null;
+    var escala = Math.max(q.width / vw, q.height / vh);
+    var ox = (q.width - vw * escala) / 2;
+    var oy = (q.height - vh * escala) / 2;
+    var x0 = Math.max(0, (g.left - q.left - ox) / escala);
+    var y0 = Math.max(0, (g.top - q.top - oy) / escala);
+    var x1 = Math.min(vw, (g.right - q.left - ox) / escala);
+    var y1 = Math.min(vh, (g.bottom - q.top - oy) / escala);
+    if (x1 - x0 < 40 || y1 - y0 < 40) return null;
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+
+  function lerComZxing(canvas) {
+    try {
+      var fonte = new window.ZXing.HTMLCanvasElementLuminanceSource(canvas);
+      var mapa = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(fonte));
+      return leitorZxing.decode(mapa).getText();
+    } catch (e) {
+      return null; // nenhum código nesta imagem
     }
-    quadroSeguinte();
   }
 
-  function lerComZxing() {
-    return carregarBiblioteca().then(function () {
+  // Um ciclo: recorta a moldura, lê, e agenda o próximo. detector é o do navegador (ou null: usa a ZXing).
+  function iniciarLeitura(detector) {
+    function agendar() {
+      if (ativo) relogioLeitura = window.setTimeout(ciclo, INTERVALO_MS);
+    }
+    function ciclo() {
       if (!ativo) return;
+      var r = recorteDaMoldura();
+      if (!r) return agendar();
+      recorte.width = Math.round(r.w);
+      recorte.height = Math.round(r.h);
+      contexto.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, recorte.width, recorte.height);
+      if (detector) {
+        detector.detect(recorte).then(function (achados) {
+          if (ativo && achados && achados.length) tratarLeitura(achados[0].rawValue);
+        }).catch(function () { /* quadro sem imagem ainda */ }).then(agendar);
+      } else {
+        var texto = lerComZxing(recorte);
+        if (ativo && texto) tratarLeitura(texto);
+        agendar();
+      }
+    }
+    ciclo();
+  }
+
+  function prepararZxing() {
+    return carregarBiblioteca().then(function () {
       var hints = new Map();
       hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [window.ZXing.BarcodeFormat.EAN_13]);
-      // sem TRY_HARDER: com ele a leitura do EAN-13 falhava nos testes (e a leitura normal já basta para o código de livro)
-      leitorZxing = new window.ZXing.BrowserMultiFormatReader(hints, 200);
-      leitorZxing.decodeFromStream(stream, video, function (resultado) {
-        if (resultado) tratarLeitura(resultado.getText());
-      }).catch(function () { /* a leitura parou junto com a janela */ });
+      // sem TRY_HARDER: com ele a leitura do EAN-13 falhava nos testes
+      leitorZxing = new window.ZXing.MultiFormatReader();
+      leitorZxing.setHints(hints);
     });
   }
 
@@ -152,7 +207,7 @@
 
   async function abrir() {
     ultimoAviso = "";
-    quadro.classList.remove("is-parado");
+    quadro.classList.remove("is-parado", "is-lido");
     escrever("Starting the camera...", false);
     dialogo.showModal();
     ativo = true;
@@ -168,7 +223,7 @@
       video.muted = true;
       try { await video.play(); } catch (e) { /* alguns navegadores só tocam depois de metadados */ }
       if (!ativo) return;
-      escrever("Point the camera at the barcode on the back of the book and hold it steady.", false);
+      escrever("Put the barcode inside the frame and hold it steady.", false);
       relogioDica = window.setTimeout(function () {
         if (ativo && !status.classList.contains("is-erro")) {
           escrever("Still looking... Use good light and keep the whole barcode inside the frame. You can also type the ISBN.", false);
@@ -176,8 +231,9 @@
       }, DICA_DEPOIS_DE_MS);
       var detector = await detectorDoNavegador();
       if (!ativo) return;
-      if (detector) lerComDetector(detector);
-      else await lerComZxing();
+      if (!detector) await prepararZxing();
+      if (!ativo) return;
+      iniciarLeitura(detector);
     } catch (e) {
       if (!ativo) return;
       parar();

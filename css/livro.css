@@ -1097,6 +1097,7 @@
   background: #5eead4;
   animation: camera-linha 1.8s ease-in-out infinite alternate;
 }
+.camera__quadro.is-lido .camera__linha { animation-play-state: paused; }
 .camera__quadro.is-parado .camera__guia,
 .camera__quadro.is-parado .camera__linha { display: none; }
 .camera__status { margin: 14px 0 16px; min-height: 2.8em; font-size: 0.92rem; line-height: 1.45; }

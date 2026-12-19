@@ -233,6 +233,8 @@ O cadastro do aluno agora tem **3 etapas**: Sign up, Additional information e **
 ## Escanear o código de barras com a câmera
 
 - Na tela "Add a book" o botão **Scan with my camera** (acima do Search) abre uma janela com a câmera (`js/escanear.js`). Só funciona em HTTPS (o GitHub Pages já é) e depois que a pessoa permite a câmera; sem câmera, o botão some.
+- **Só conta o que está dentro da moldura** (o retângulo com a linha animada): o `js/escanear.js` recorta essa parte do vídeo a cada ~120 ms e lê só o recorte. Um código fora da moldura é ignorado.
+- **Sem aviso e sem espera:** ao ler um ISBN válido a imagem congela, a janela continua aberta e a busca roda por trás (sem rodinha, sem "Book found!" e sem a pausa do check). No instante em que a tela do livro está pronta, a janela fecha e a pessoa já está na página do livro (`mostrarPasso` chama `fecharCamera()` em `js/livros.js`). Se der erro, a janela fecha e o aviso aparece na tela do ISBN.
 - Lê só código EAN-13 de livro: 13 números, começando em 978 ou 979, com o dígito verificador certo. Outro código gera o aviso "That barcode is not a book ISBN" e continua procurando.
 - Usa o `BarcodeDetector` do navegador quando existe; senão, a biblioteca ZXing em `js/vendor/` (carregada só na primeira vez). **Não ligue `TRY_HARDER`** na ZXing.
-- Ao ler, o `js/escanear.js` dispara o evento `troca:isbn-lido` (`detail.isbn13`); o `js/livros.js` preenche o campo e procura o livro, como se a pessoa tivesse digitado. O vídeo não sai do aparelho.
+- Ao ler, o `js/escanear.js` dispara o evento `troca:isbn-lido` (`detail.isbn13`, `detail.fechar()`, e `detail.tratado` que o `js/livros.js` marca como `true`); o `js/livros.js` preenche o campo e procura o livro como se a pessoa tivesse digitado. Quem não marcar `tratado` faz a janela fechar sozinha. O vídeo não sai do aparelho.
