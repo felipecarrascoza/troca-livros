@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://covers.openlibrary.org">
   <link rel="dns-prefetch" href="https://books.google.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612191519">
-  <link rel="stylesheet" href="css/auth.css?v=202612191519">
-  <link rel="stylesheet" href="css/shell.css?v=202612191519">
-  <link rel="stylesheet" href="css/livro.css?v=202612191519">
-  <link rel="stylesheet" href="css/motion.css?v=202612191519">
+  <link rel="stylesheet" href="css/style.css?v=202612191537">
+  <link rel="stylesheet" href="css/auth.css?v=202612191537">
+  <link rel="stylesheet" href="css/shell.css?v=202612191537">
+  <link rel="stylesheet" href="css/livro.css?v=202612191537">
+  <link rel="stylesheet" href="css/motion.css?v=202612191537">
 </head>
 <body class="app-page" data-page="cadastrar-livro">
 
@@ -298,7 +298,7 @@
     </aside>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612191519"></script>
+  <script src="js/supabase-config.js?v=202612191537"></script>
   <!-- Aviso ao tentar mudar uma informação que a fonte já forneceu (aberto por js/livros.js) -->
   <dialog class="dialogo" id="aviso-edicao" aria-labelledby="aviso-edicao-titulo" aria-describedby="aviso-edicao-texto">
     <form method="dialog">
@@ -317,6 +317,11 @@
     <div class="camera__quadro">
       <video id="camera-video" playsinline muted></video>
       <span class="camera__guia" aria-hidden="true"><span class="camera__linha"></span></span>
+      <!-- Quando o código é lido: rodinha por 3 segundos por cima da imagem congelada, e então a página do livro -->
+      <div class="camera__espera" id="camera-espera" hidden>
+        <span class="roda" aria-hidden="true"></span>
+        <span class="so-leitor">Looking up your book…</span>
+      </div>
     </div>
     <p class="camera__status" id="camera-status" role="status" aria-live="polite">Starting the camera...</p>
     <div class="dialogo__botoes">
@@ -324,11 +329,11 @@
     </div>
   </dialog>
 
-  <script src="js/shell.js?v=202612191519"></script>
-  <script src="js/tutorial.js?v=202612191519"></script>
-  <script src="js/generos.js?v=202612191519"></script>
-  <script src="js/fontes-dos-livros.js?v=202612191519"></script>
-  <script src="js/escanear.js?v=202612191519"></script>
-  <script src="js/livros.js?v=202612191519"></script>
+  <script src="js/shell.js?v=202612191537"></script>
+  <script src="js/tutorial.js?v=202612191537"></script>
+  <script src="js/generos.js?v=202612191537"></script>
+  <script src="js/fontes-dos-livros.js?v=202612191537"></script>
+  <script src="js/escanear.js?v=202612191537"></script>
+  <script src="js/livros.js?v=202612191537"></script>
 </body>
 </html>

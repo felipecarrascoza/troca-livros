@@ -1,6 +1,8 @@
 /* ==========================================================
    Tela "Requests" (pedidos.html), com 3 sub-abas lado a lado:
-     - New: convites recebidos que esperam resposta + pedidos enviados ainda abertos;
+     - New: convites recebidos que esperam resposta + pedidos enviados ainda abertos. Num convite, "View offered books"
+       abre a tela #offered/<id do convite> com os livros de quem pediu (caixas como as de "Books for you"); clicar num
+       livro mostra todas as informações e, embaixo, o botão que pergunta se a pessoa quer esse livro na troca;
      - Ongoing: trocas em andamento, cada uma com o chat dentro do cartão (js/troca.js, um chat por vez);
      - Past requests: trocas concluídas, só os livros e a data.
    A sub-aba aberta fica no endereço: #new, #ongoing, #ongoing/<id da troca> (abre o chat) ou #past.
@@ -83,8 +85,9 @@
   function lerEndereco() {
     var h = (window.location.hash || "").replace(/^#/, "");
     var partes = h.split("/");
+    if (partes[0] === "offered" && partes[1]) return { aba: "new", troca: "", oferecidos: partes[1] };
     var aba = ABAS.indexOf(partes[0]) !== -1 ? partes[0] : "new";
-    return { aba: aba, troca: aba === "ongoing" && partes[1] ? partes[1] : "" };
+    return { aba: aba, troca: aba === "ongoing" && partes[1] ? partes[1] : "", oferecidos: "" };
   }
   function gravarEndereco(aba, trocaId) {
     var novo = "#" + aba + (trocaId ? "/" + trocaId : "");
@@ -119,6 +122,8 @@
   });
   window.addEventListener("hashchange", function () {
     var end = lerEndereco();
+    if (end.oferecidos) { if (mostrarOferecidos(end.oferecidos, true)) return; }
+    else sairDeOferecidos(false);
     mostrarAba(end.aba, false);
     if (end.troca) abrirChatDe(end.troca);
   });
@@ -245,76 +250,175 @@
       if (!lista.length) {
         corpo.appendChild(el("p", "pedido__estado", "None of the books offered is available anymore."));
       } else {
-        var conj = el("fieldset", "pedido__oferecidos");
-        conj.appendChild(el("legend", "pedido__legenda", "Pick the book you would take in exchange:"));
-        var nomeGrupo = "oferta-" + c.id;
-        lista.forEach(function (o) {
-          var rotulo = el("label", "pedido__opcao");
-          var radio = document.createElement("input");
-          radio.type = "radio";
-          radio.name = nomeGrupo;
-          radio.value = o.exemplar_id;
-          var t = el("span", "pedido__texto");
-          t.appendChild(el("strong", "", o.titulo || "Untitled"));
-          var extra = [o.autores, o.paginas ? o.paginas + " pages" : "", o.estado ? "Condition: " + o.estado : ""].filter(Boolean).join(" \u00b7 ");
-          if (extra) t.appendChild(el("small", "", extra));
-          if (o.observacao) t.appendChild(el("small", "pedido__nota", "\u201c" + o.observacao + "\u201d"));
-          rotulo.appendChild(radio);
-          rotulo.appendChild(t);
-          conj.appendChild(rotulo);
-        });
-        corpo.appendChild(conj);
+        corpo.appendChild(el("p", "pedido__estado", nome + " offers " + (lista.length === 1 ? "1 book" : lista.length + " books") + " in exchange."));
       }
       var botoes = el("div", "pedido__botoes");
       var recusar = el("button", "dialogo__alterar", "Decline");
       recusar.type = "button";
-      var aceitar = el("button", "dialogo__manter", "Accept");
-      aceitar.type = "button";
-      aceitar.disabled = true;
       botoes.appendChild(recusar);
-      botoes.appendChild(aceitar);
+      if (lista.length) {
+        var ver = el("button", "dialogo__manter", "View offered books (" + lista.length + ")");
+        ver.type = "button";
+        ver.addEventListener("click", function () { window.location.hash = "#offered/" + c.id; });
+        botoes.appendChild(ver);
+      }
       corpo.appendChild(botoes);
       corpo.appendChild(erro);
 
-      corpo.addEventListener("change", function () {
-        aceitar.disabled = !corpo.querySelector("input:checked");
-      });
-
-      async function responder(aceitarPedido) {
-        var escolhido = corpo.querySelector("input:checked");
-        if (aceitarPedido && !escolhido) return;
+      recusar.addEventListener("click", async function () {
         recusar.disabled = true;
-        aceitar.disabled = true;
         erro.textContent = "";
         try {
-          var r = await window.TROCA_CLIENTE.rpc("responder_convite", {
-            p_convite: c.id,
-            p_aceitar: aceitarPedido,
-            p_exemplar_escolhido: aceitarPedido ? escolhido.value : null
-          });
+          var r = await window.TROCA_CLIENTE.rpc("responder_convite", { p_convite: c.id, p_aceitar: false, p_exemplar_escolhido: null });
           if (r.error) throw r.error;
-          var trocaNova = aceitarPedido && r.data && r.data.troca_id;
           await carregar(true);
-          // aceitou: vai direto para a troca nova, com o chat aberto
-          if (trocaNova) { mostrarAba("ongoing", false); abrirChatDe(trocaNova); }
         } catch (e) {
           erro.textContent = textoDoErro(e);
           if (String(e && e.message).indexOf("pedido-encerrado") !== -1 || String(e && e.message).indexOf("convite-ja-respondido") !== -1) {
             window.setTimeout(function () { carregar(true); }, 1800);
           } else {
             recusar.disabled = false;
-            aceitar.disabled = !corpo.querySelector("input:checked");
           }
         }
-      }
-      recusar.addEventListener("click", function () { responder(false); });
-      aceitar.addEventListener("click", function () { responder(true); });
+      });
     } else {
       corpo.appendChild(el("p", "pedido__estado pedido__estado--" + c.status, ROTULO_CONVITE[c.status] || ""));
     }
     li.appendChild(corpo);
     return li;
   }
+
+  /* ---------- "View offered books": a tela com os livros de quem pediu ---------- */
+  var paginaPedidos = porId("pagina-pedidos");
+  var telaOferecidos = porId("tela-oferecidos");
+  var gradeOferecidos = porId("oferecidos-grade");
+  var convitesPendentes = [];   // os convites esperando resposta (preenchido em carregar)
+  var conviteAberto = "";       // id do convite cuja tela de livros está aberta
+
+  function mostrarOferecidos(id, focar) {
+    var c = convitesPendentes.filter(function (x) { return x.id === id; })[0];
+    if (!c || !(c.oferecidos || []).length) {
+      // convite que não existe mais (respondido, cancelado) ou sem livros disponíveis: volta para a lista
+      sairDeOferecidos(false);
+      if (window.location.hash.indexOf("#offered/") === 0) history.replaceState(null, "", "#new");
+      return false;
+    }
+    var jaAberta = conviteAberto === id && !telaOferecidos.hidden;
+    conviteAberto = id;
+    var quem = c.solicitante || "Someone";
+    porId("oferecidos-titulo").textContent = quem + " offers these books";
+    porId("oferecidos-texto").textContent = "Pick the book you would take in exchange for \u201c" + ((c.livro && c.livro.titulo) || "your book") +
+      "\u201d. Click a book to see all its details.";
+    gradeOferecidos.textContent = "";
+    c.oferecidos.forEach(function (o) {
+      gradeOferecidos.appendChild(window.TROCA_CARTAO.caixa(o, function (item, foco) { abrirDetalhesOferecido(c, item, foco); }));
+    });
+    paginaPedidos.classList.add("pedidos--oferecidos");
+    telaOferecidos.hidden = false;
+    if (!jaAberta) {
+      window.scrollTo(0, 0);
+      if (focar) porId("oferecidos-titulo").focus({ preventScroll: true });
+    }
+    return true;
+  }
+
+  function sairDeOferecidos() {
+    conviteAberto = "";
+    telaOferecidos.hidden = true;
+    paginaPedidos.classList.remove("pedidos--oferecidos");
+  }
+
+  /* detalhes de um livro oferecido: todas as informações e, embaixo, o botão de escolher */
+  var dialogoDetalhe = porId("dialogo-oferta");
+  var focoDoDetalhe = null;
+  var escolha = null;   // { convite, item }
+
+  dialogoDetalhe.addEventListener("cancel", function (e) { e.preventDefault(); window.TROCA_CARTAO.fecharComAnimacao(dialogoDetalhe); });
+  dialogoDetalhe.addEventListener("click", function (e) { if (e.target === dialogoDetalhe) window.TROCA_CARTAO.fecharComAnimacao(dialogoDetalhe); });
+  porId("detalhe-fechar").addEventListener("click", function () { window.TROCA_CARTAO.fecharComAnimacao(dialogoDetalhe); });
+  dialogoDetalhe.addEventListener("close", function () {
+    if (focoDoDetalhe && document.body.contains(focoDoDetalhe)) focoDoDetalhe.focus();
+    focoDoDetalhe = null;
+  });
+
+  async function abrirDetalhesOferecido(c, item, foco) {
+    if (dialogoDetalhe.open) return;
+    focoDoDetalhe = foco;
+    escolha = { convite: c, item: item };
+    window.TROCA_CARTAO.preencherDetalhes(item, null, { condicao: true });
+    var nota = porId("detalhe-nota");
+    nota.textContent = item.observacao ? "Owner\u2019s note: " + item.observacao : "";
+    dialogoDetalhe.showModal();
+    porId("detalhe-fechar").focus();
+    // editora, ano, idioma e a descrição (se houver) chegam logo depois, do catálogo do site
+    try {
+      var r = await window.TROCA_CLIENTE.from("livros").select("editora, ano, idioma, descricao").eq("isbn13", item.isbn13).maybeSingle();
+      if (!r.error && r.data && dialogoDetalhe.open && escolha && escolha.item === item) {
+        window.TROCA_CARTAO.preencherDetalhes(item, r.data, { condicao: true });
+      }
+    } catch (e) { /* sem os dados extras */ }
+  }
+
+  /* confirmação: aceitar é definitivo (os outros convites se encerram), então pergunta antes */
+  var dialogoEscolher = porId("dialogo-escolher");
+  var erroEscolher = porId("escolher-erro");
+  var botaoEscolherOk = porId("escolher-ok");
+  var botaoEscolherVoltar = porId("escolher-voltar");
+  var escolhendo = false;
+
+  porId("detalhe-escolher").addEventListener("click", function () {
+    if (!escolha) return;
+    var c = escolha.convite;
+    erroEscolher.textContent = "";
+    botaoEscolherOk.disabled = false;
+    botaoEscolherOk.textContent = "Yes, swap for this book";
+    porId("escolher-texto").textContent = "You will give \u201c" + ((c.livro && c.livro.titulo) || "your book") + "\u201d and get \u201c" +
+      (escolha.item.titulo || "this book") + "\u201d from " + (c.solicitante || "someone") + ". The other requests for your book will be closed.";
+    dialogoEscolher.showModal();
+    botaoEscolherVoltar.focus();
+  });
+  dialogoEscolher.addEventListener("cancel", function (e) { e.preventDefault(); if (!escolhendo) window.TROCA_CARTAO.fecharComAnimacao(dialogoEscolher); });
+  dialogoEscolher.addEventListener("click", function (e) { if (e.target === dialogoEscolher && !escolhendo) window.TROCA_CARTAO.fecharComAnimacao(dialogoEscolher); });
+  botaoEscolherVoltar.addEventListener("click", function () { if (!escolhendo) window.TROCA_CARTAO.fecharComAnimacao(dialogoEscolher); });
+
+  porId("form-escolher").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!escolha || escolhendo) return;
+    var c = escolha.convite, item = escolha.item;
+    escolhendo = true;
+    botaoEscolherOk.disabled = true;
+    botaoEscolherVoltar.disabled = true;
+    botaoEscolherOk.textContent = "Swapping\u2026";
+    erroEscolher.textContent = "";
+    try {
+      var r = await window.TROCA_CLIENTE.rpc("responder_convite", { p_convite: c.id, p_aceitar: true, p_exemplar_escolhido: item.exemplar_id });
+      if (r.error) throw r.error;
+      var trocaNova = r.data && r.data.troca_id;
+      dialogoEscolher.close();
+      dialogoDetalhe.close();
+      sairDeOferecidos();
+      escolha = null;
+      await carregar(true);
+      // aceitou: vai direto para a troca nova, com o chat aberto
+      if (trocaNova) { mostrarAba("ongoing", false); abrirChatDe(trocaNova); } else mostrarAba("new", false);
+    } catch (erro) {
+      erroEscolher.textContent = textoDoErro(erro);
+      botaoEscolherOk.textContent = "Yes, swap for this book";
+      var m = String(erro && erro.message);
+      if (m.indexOf("pedido-encerrado") !== -1 || m.indexOf("convite-ja-respondido") !== -1 || m.indexOf("convite-nao-encontrado") !== -1) {
+        window.setTimeout(function () {
+          dialogoEscolher.close();
+          dialogoDetalhe.close();
+          carregar(true);
+        }, 1800);
+      } else {
+        botaoEscolherOk.disabled = false;
+      }
+    } finally {
+      escolhendo = false;
+      botaoEscolherVoltar.disabled = false;
+    }
+  });
 
   /* ---------- enviados ---------- */
   function cartaoEnviado(p) {
@@ -390,6 +494,7 @@
         return function (a, b) { return String(campo(b)).localeCompare(String(campo(a))); };
       }
       convites.sort(porData(function (x) { return x.criado_em; }));
+      convitesPendentes = convites;
       pedidos.sort(porData(function (x) { return x.criado_em; }));
       ongoing.sort(porData(function (x) { return x.criado_em; }));
       past.sort(porData(function (x) { return x.concluida_em || x.encerrada_em || x.criado_em; }));
@@ -426,8 +531,13 @@
       if (primeiraVez) {
         primeiraVez = false;
         var end = lerEndereco();
-        mostrarAba(end.aba, false);
-        if (end.troca) abrirChatDe(end.troca);
+        if (!(end.oferecidos && mostrarOferecidos(end.oferecidos, false))) {
+          mostrarAba(end.aba, false);
+          if (end.troca) abrirChatDe(end.troca);
+        }
+      } else if (conviteAberto) {
+        // recarregou com a tela de livros aberta: atualiza, ou volta à lista se o convite acabou
+        if (!mostrarOferecidos(conviteAberto, false)) mostrarAba("new", false);
       } else if (chatAberto && botoesDoChat[chatAberto] && abaAtual === "ongoing") {
         abrirChatDe(chatAberto);
       }

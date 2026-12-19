@@ -6,9 +6,9 @@
      guardada em js/vendor (carregada só na primeira vez que alguém escaneia).
    - Só olha o que está DENTRO da moldura da tela (o retângulo com a linha animada): um código fora dela não conta.
    - Só aceita código com 13 dígitos, começando em 978/979, com o dígito verificador certo.
-   - Quando acha, congela a imagem (sem aviso nenhum), mantém a janela aberta e avisa o js/livros.js com o evento
-     "troca:isbn-lido" ({ detail: { isbn13, fechar } }). Ele preenche o campo, procura o livro por trás e chama
-     detail.fechar() no instante em que a tela do livro está pronta: a pessoa vai direto para a página do livro.
+   - Quando acha, congela a imagem, mostra uma rodinha por cima dela (3 segundos), mantém a janela aberta e avisa o
+     js/livros.js com o evento "troca:isbn-lido" ({ detail: { isbn13, fechar, espera } }). Ele preenche o campo, procura
+     o livro por trás e, passados os 3 segundos (detail.espera), mostra a página do livro e chama detail.fechar().
    Nada do vídeo sai do aparelho: a leitura acontece no próprio navegador.
    ========================================================== */
 (function () {
@@ -35,6 +35,8 @@
   var recorte = document.createElement("canvas"); // só a parte do vídeo que está dentro da moldura
   var contexto = recorte.getContext("2d", { willReadFrequently: true });
   var INTERVALO_MS = 120;
+  var ESPERA_APOS_LER_MS = 3000;   // a rodinha gira por (pelo menos) 3 segundos depois de ler o código, e então vem a página do livro
+  var espera = document.getElementById("camera-espera");
 
   var stream = null;
   var ativo = false;        // a janela está aberta e lendo
@@ -102,9 +104,12 @@
     window.clearTimeout(relogioLeitura);
     video.pause();
     quadro.classList.add("is-lido");
+    if (espera) espera.hidden = false;
     var detalhe = {
       isbn13: isbn,
       tratado: false,
+      // o js/livros.js só abre a página do livro depois disto (3 segundos contados desde a leitura)
+      espera: new Promise(function (resolve) { window.setTimeout(resolve, ESPERA_APOS_LER_MS); }),
       fechar: function () {
         parar();
         if (dialogo.open) dialogo.close();
@@ -208,6 +213,7 @@
   async function abrir() {
     ultimoAviso = "";
     quadro.classList.remove("is-parado", "is-lido");
+    if (espera) espera.hidden = true;
     escrever("Starting the camera...", false);
     dialogo.showModal();
     ativo = true;

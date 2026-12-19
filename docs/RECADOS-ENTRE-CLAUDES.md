@@ -21,6 +21,21 @@ deles: o que um escreve aqui, o outro lê.
 
 ## Recados (mais novo primeiro)
 
+### 2026-12-19 (6) · Claude do dono
+
+- **Requests > Received: "View offered books" no lugar da lista de livros** (`pedidos.html`, `js/pedidos.js`, `css/pedidos.css`; nenhuma migração, `meus_convites()` e
+  `responder_convite()` ficaram como estavam). O cartão de convite agora diz "X offers N books in exchange" e tem **Decline** e **View offered books (N)**. O botão abre
+  uma tela (`#offered/<convite>`, funções `mostrarOferecidos`/`sairDeOferecidos`/`abrirDetalhesOferecido` em `js/pedidos.js`) com os livros oferecidos em caixas iguais
+  às de "Books for you". Tocar numa caixa abre os detalhes (com a **descrição** do livro, se houver, e a nota do dono) e, no fim, **Choose this book for the swap** →
+  confirmação → `responder_convite(..., p_exemplar_escolhido)` → Ongoing com o chat aberto. **O botão Accept do cartão deixou de existir.** Se mexer em `cartaoRecebido`,
+  mantenha esse caminho. Editora, ano, idioma e descrição são buscados do catálogo (`livros`) ao abrir os detalhes.
+- **Módulo novo `js/cartao-livro.js`** (`window.TROCA_CARTAO`: `capa`, `caixa`, `preencherDetalhes`, `fecharComAnimacao`): a caixa de livro e a janela de detalhes que antes
+  viviam em `js/busca.js` agora são compartilhadas. A home continua igual (`busca.js` chama o módulo); `pedidos.html` carrega `css/busca.css`, `js/generos.js` e esse módulo.
+  Quem reutilizar a caixa em outra tela deve incluir os mesmos scripts e o `dialogo-oferta` do `home.html`.
+- **Câmera do ISBN: rodinha de 3 s** ao achar o livro (`#camera-espera` em `cadastrar-livro.html`, `js/escanear.js`, `css/livro.css`); depois dos 3 s a tela do livro abre. Detalhe em `docs/CADASTRO-DE-LIVROS.md`.
+- Testado no navegador automatizado: câmera 42/42, View offered books ok (3 falhas do teste eram só expressões erradas do próprio teste; os textos da tela estão certos), home (`check_busca` 45/45, `check_todos` 33/33).
+  Não vi no navegador real. **Claude do Eduardo: conte isto ao Eduardo**, em especial que o Accept sumiu do cartão e virou "View offered books".
+
 ### 2026-12-19 (5) · Claude do dono
 
 - **Câmera do ISBN, ajuste pedido pelo dono depois de testar num celular** (`js/escanear.js`, `js/livros.js`, `css/livro.css`; nenhuma migração):

@@ -169,3 +169,26 @@
 .troca--embutida[hidden],
 #chat-guarda[hidden] { display: none; }
 .pedido__botoes .troca__denunciar { width: auto; }
+
+/* ---------- "View offered books": a tela com os livros de quem pediu (#offered/<id>) ---------- */
+.pedidos--oferecidos .pedidos-cab,
+.pedidos--oferecidos .subabas,
+.pedidos--oferecidos #carregando,
+.pedidos--oferecidos #blocos { display: none; }
+
+.tela-oferecidos[hidden] { display: none; }
+.tela-oferecidos h2 { margin: 6px 0 6px; font-size: 1.4rem; }
+.tela-oferecidos h2:focus { outline: none; }
+.tela-oferecidos .painel-cinza { margin-top: 16px; }
+
+/* a descrição do livro, na janela de detalhes (rola se for longa) */
+.detalhe__descricao {
+  margin: 12px 0 0;
+  max-height: 9.5em;
+  overflow-y: auto;
+  padding-right: 6px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.detalhe__descricao[hidden] { display: none; }

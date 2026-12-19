@@ -279,45 +279,13 @@
   });
 
   /* ---------- resultados ---------- */
+  // a caixa de um livro e a capa ficam em js/cartao-livro.js (a página Requests usa as mesmas)
   function capaDaCaixa(item) {
-    var capa = el("div", "capa-grande oferta__capa");
-    var reserva = el("div", "capa-vazia");
-    reserva.appendChild(el("span", "capa-vazia__titulo", item.titulo || ""));
-    if (item.autores) reserva.appendChild(el("span", "capa-vazia__autor", item.autores));
-    if (typeof item.capa_url === "string" && item.capa_url.indexOf("https://") === 0) {
-      var img = document.createElement("img");
-      img.alt = "";
-      img.decoding = "async";
-      img.referrerPolicy = "no-referrer";
-      img.hidden = true;
-      img.addEventListener("load", function () { img.hidden = false; reserva.hidden = true; });
-      img.addEventListener("error", function () { img.hidden = true; });
-      img.src = item.capa_url;
-      capa.appendChild(img);
-    }
-    capa.appendChild(reserva);
-    return capa;
+    return window.TROCA_CARTAO.capa(item);
   }
 
   function caixaDeOferta(item) {
-    var li = el("li", "oferta");
-    var botao = el("button", "oferta__botao");
-    botao.type = "button";
-    botao.setAttribute("aria-label", "See details of " + (item.titulo || "this book"));
-    botao.appendChild(capaDaCaixa(item));
-    botao.appendChild(el("h3", "oferta__titulo", item.titulo || "Untitled"));
-    if (item.autores) botao.appendChild(el("p", "oferta__autor", item.autores));
-    if (item.paginas) botao.appendChild(el("p", "oferta__paginas", item.paginas + " pages"));
-    var etiquetas = el("p", "oferta__etiquetas");
-    (item.generos || []).slice(0, 2).forEach(function (g) {
-      var nome = window.TROCA_GENEROS.nome(g);
-      if (nome) etiquetas.appendChild(el("span", "oferta__genero", nome));
-    });
-    etiquetas.appendChild(el("span", "oferta__tipo", NOMES_DA_OFERTA[item.oferta] || item.oferta));
-    botao.appendChild(etiquetas);
-    botao.addEventListener("click", function () { abrirDetalhes(item, botao); });
-    li.appendChild(botao);
-    return li;
+    return window.TROCA_CARTAO.caixa(item, abrirDetalhes);
   }
 
   function desenharGrade(adicionando, desdeIndice) {
@@ -561,28 +529,11 @@
     focoDoDialogo = null;
   });
 
-  function linhaDeDado(lista, nome, valor) {
-    if (!valor) return;
-    lista.appendChild(el("dt", "", nome));
-    lista.appendChild(el("dd", "", valor));
-  }
-
   async function abrirDetalhes(item, foco) {
     if (dialogo.open) return;
     focoDoDialogo = foco;
     itemAberto = item;
-    var capa = porId("detalhe-capa");
-    capa.textContent = "";
-    var nova = capaDaCaixa(item);
-    while (nova.firstChild) capa.appendChild(nova.firstChild);
-    porId("detalhe-titulo").textContent = item.titulo || "Untitled";
-    porId("detalhe-autor").textContent = item.autores ? "by " + item.autores : "";
-    var dados = porId("detalhe-dados");
-    dados.textContent = "";
-    linhaDeDado(dados, "Pages", item.paginas ? String(item.paginas) : "");
-    linhaDeDado(dados, "Genre", (item.generos || []).map(function (g) { return window.TROCA_GENEROS.nome(g); }).filter(Boolean).join(", "));
-    linhaDeDado(dados, "Language", item.idioma ? window.TROCA_IDIOMAS.nome(item.idioma) : "");
-    linhaDeDado(dados, "Offer", NOMES_DA_OFERTA[item.oferta] || "");
+    window.TROCA_CARTAO.preencherDetalhes(item);
     var nota = porId("detalhe-nota");
     nota.textContent = "";
     // troca, doação ou os dois, conforme a oferta deste exemplar

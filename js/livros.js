@@ -241,8 +241,9 @@
     var textoBusca = porId("busca-texto");
     var TEMPO_DO_CHECK_MS = 900; // quanto o check fica na tela antes de ir para o próximo passo
 
-    // Busca que veio da câmera (js/escanear.js): a janela da câmera continua aberta, sem rodinha, sem "Book found!" e
-    // sem pausa. A busca roda por trás e, no instante em que a tela seguinte está pronta, a janela fecha e a tela já está lá.
+    // Busca que veio da câmera (js/escanear.js): a janela da câmera continua aberta com a rodinha dela (sem o check nem o
+    // "Book found!" daqui). A busca roda por trás; quando o livro é achado e já passaram 3 segundos desde a leitura,
+    // a tela do livro abre e a janela fecha no mesmo instante.
     var buscaDaCamera = null; // { fechar }
     function fecharCamera() {
       if (!buscaDaCamera) return;
@@ -260,7 +261,7 @@
     }
     // O livro foi achado: a rodinha some, o check aparece (com animação) e espera um instante para a pessoa ver
     function mostrarAchou() {
-      if (buscaDaCamera) return Promise.resolve(); // pela câmera não há check nem pausa: vai direto à tela do livro
+      if (buscaDaCamera) return buscaDaCamera.espera || Promise.resolve(); // pela câmera: a rodinha da janela gira 3 segundos (desde a leitura) e a tela do livro vem
       rodaBusca.hidden = true;
       checkBusca.removeAttribute("hidden");
       // reinicia a animação caso o check já tenha aparecido antes
@@ -1159,7 +1160,7 @@
       var isbn = e.detail && e.detail.isbn13;
       if (!isbn || botaoBuscar.disabled) return;
       e.detail.tratado = true;
-      buscaDaCamera = { fechar: e.detail.fechar };
+      buscaDaCamera = { fechar: e.detail.fechar, espera: e.detail.espera };
       aplicarMascara(isbn, isbn.length);
       mostrarErro(campoIsbn, "");
       if (formIsbn.requestSubmit) formIsbn.requestSubmit(botaoBuscar); else botaoBuscar.click();

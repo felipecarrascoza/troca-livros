@@ -1105,3 +1105,24 @@
 
 @keyframes camera-linha { from { top: 8%; } to { top: 88%; } }
 @media (prefers-reduced-motion: reduce) { .camera__linha { animation: none; top: 50%; } }
+
+/* rodinha que aparece por cima da imagem congelada quando o código de barras é lido */
+.camera__espera {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 47, 51, 0.5);
+  animation: camera-espera-entra 0.2s ease-out both;
+}
+.camera__espera[hidden] { display: none; }
+.camera__espera .roda {
+  width: 52px;
+  height: 52px;
+  border-width: 6px;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+}
+@keyframes camera-espera-entra { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .camera__espera { animation: none; } }

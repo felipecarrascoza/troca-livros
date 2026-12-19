@@ -7,13 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612191519">
-  <link rel="stylesheet" href="css/auth.css?v=202612191519">
-  <link rel="stylesheet" href="css/shell.css?v=202612191519">
-  <link rel="stylesheet" href="css/livro.css?v=202612191519">
-  <link rel="stylesheet" href="css/pedidos.css?v=202612191519">
-  <link rel="stylesheet" href="css/troca.css?v=202612191519">
-  <link rel="stylesheet" href="css/motion.css?v=202612191519">
+  <link rel="stylesheet" href="css/style.css?v=202612191537">
+  <link rel="stylesheet" href="css/auth.css?v=202612191537">
+  <link rel="stylesheet" href="css/shell.css?v=202612191537">
+  <link rel="stylesheet" href="css/livro.css?v=202612191537">
+  <link rel="stylesheet" href="css/busca.css?v=202612191537">
+  <link rel="stylesheet" href="css/pedidos.css?v=202612191537">
+  <link rel="stylesheet" href="css/troca.css?v=202612191537">
+  <link rel="stylesheet" href="css/motion.css?v=202612191537">
 </head>
 <body class="app-page" data-page="pedidos">
 
@@ -22,7 +23,7 @@
 
   <!-- A barra de cima e a aba lateral são montadas por js/shell.js -->
   <main class="app-main app-main--largo" id="conteudo">
-    <section class="livro-pagina" aria-labelledby="titulo">
+    <section class="livro-pagina" id="pagina-pedidos" aria-labelledby="titulo">
 
       <header class="pedidos-cab">
         <h1 id="titulo">Requests</h1>
@@ -35,6 +36,16 @@
         <button type="button" class="subaba" role="tab" id="aba-ongoing" aria-controls="painel-ongoing" aria-selected="false" tabindex="-1">Ongoing <span class="subaba__conta" id="conta-ongoing"></span></button>
         <button type="button" class="subaba" role="tab" id="aba-past" aria-controls="painel-past" aria-selected="false" tabindex="-1">Past requests</button>
       </div>
+
+      <!-- "View offered books": os livros que quem pediu oferece, em caixas como as de "Books for you" (js/pedidos.js; endereço #offered/<id>) -->
+      <section class="tela-oferecidos" id="tela-oferecidos" aria-labelledby="oferecidos-titulo" hidden>
+        <a class="voltar-passo" href="#new" id="oferecidos-voltar">&larr; Back to requests</a>
+        <h2 id="oferecidos-titulo" tabindex="-1"></h2>
+        <p class="livro-lead" id="oferecidos-texto"></p>
+        <div class="painel-cinza">
+          <ul class="ofertas__grade" id="oferecidos-grade"></ul>
+        </div>
+      </section>
 
       <p class="pedidos-carregando" id="carregando" role="status"><span class="roda" aria-hidden="true"></span><span class="so-leitor">Loading your requests…</span></p>
 
@@ -128,6 +139,37 @@
     </section>
   </main>
 
+  <!-- Detalhes de um livro oferecido (js/pedidos.js): no fim, o botão para escolher esse livro na troca -->
+  <dialog class="dialogo dialogo--oferta" id="dialogo-oferta" aria-labelledby="detalhe-titulo">
+    <div class="detalhe">
+      <div class="capa-grande detalhe__capa" id="detalhe-capa"></div>
+      <div class="detalhe__corpo">
+        <h2 id="detalhe-titulo"></h2>
+        <p class="detalhe__autor" id="detalhe-autor"></p>
+        <dl class="detalhe__dados" id="detalhe-dados"></dl>
+        <p class="detalhe__descricao" id="detalhe-descricao" hidden></p>
+        <p class="detalhe__nota" id="detalhe-nota"></p>
+      </div>
+    </div>
+    <div class="dialogo__botoes">
+      <button type="button" class="dialogo__alterar" id="detalhe-fechar">Close</button>
+      <button type="button" class="dialogo__manter" id="detalhe-escolher">Choose this book for the swap</button>
+    </div>
+  </dialog>
+
+  <!-- Confirmação antes de escolher o livro (aceitar o pedido é definitivo: os outros convites se encerram) -->
+  <dialog class="dialogo" id="dialogo-escolher" aria-labelledby="escolher-titulo" aria-describedby="escolher-texto">
+    <form id="form-escolher" novalidate>
+      <h2 id="escolher-titulo">Swap for this book?</h2>
+      <p id="escolher-texto"></p>
+      <p class="field__error" id="escolher-erro" role="alert"></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="dialogo__alterar" id="escolher-voltar" autofocus>Go back</button>
+        <button type="submit" class="dialogo__manter" id="escolher-ok">Yes, swap for this book</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Confirmação antes de concluir ou cancelar a troca -->
   <dialog class="dialogo" id="dialogo-confirmar" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
     <form id="form-confirmar" novalidate>
@@ -165,9 +207,11 @@
   </dialog>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612191519"></script>
-  <script src="js/shell.js?v=202612191519"></script>
-  <script src="js/troca.js?v=202612191519"></script>
-  <script src="js/pedidos.js?v=202612191519"></script>
+  <script src="js/supabase-config.js?v=202612191537"></script>
+  <script src="js/shell.js?v=202612191537"></script>
+  <script src="js/generos.js?v=202612191537"></script>
+  <script src="js/cartao-livro.js?v=202612191537"></script>
+  <script src="js/troca.js?v=202612191537"></script>
+  <script src="js/pedidos.js?v=202612191537"></script>
 </body>
 </html>
