@@ -194,9 +194,9 @@
 .detalhe__descricao[hidden] { display: none; }
 
 /* ---------- O desenho da troca nos cartões de New: [você dá] ⇄ [você recebe] ---------- */
-.pedido--troca { grid-template-columns: auto 1fr; align-items: start; }
+.pedido--troca { --slot-l: 92px; grid-template-columns: auto 1fr; align-items: start; }
 
-.troca-visual { display: flex; align-items: center; gap: 6px; }
+.troca-visual { display: flex; align-items: flex-start; gap: 6px; }
 .troca-coluna { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .troca-rotulo { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto-suave); }
 
@@ -205,11 +205,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 92px;
+  width: var(--slot-l);
   aspect-ratio: 2 / 3;
   border-radius: 12px;
 }
 .troca-slot .pedido__capa { width: 100%; height: 100%; }
+/* a capa e os espaços tracejados têm o mesmo contorno e quase a mesma sombra, para os dois lados parecerem um par */
+.troca-slot .capa-grande { border-radius: 12px; box-shadow: 0 4px 10px rgba(11, 59, 63, 0.18); }
 .troca-slot .capa-vazia { padding: 8px 6px 8px 10px; }
 .troca-slot .capa-vazia__titulo { font-size: 0.64rem; }
 .troca-slot .capa-vazia__autor { font-size: 0.56rem; }
@@ -248,8 +250,9 @@
 .troca-slot--escolher:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 3px; }
 .troca-slot--espera { background: #f7faf9; }
 
-.troca-setas { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 20px; }
-.troca-seta { display: block; width: 44px; height: 24px; overflow: visible; }
+/* a coluna das setas tem a altura exata dos espaços de livro (2:3), então as setas ficam no centro deles */
+.troca-setas { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; height: calc(var(--slot-l) * 1.5); }
+.troca-seta { display: block; width: 44px; height: 16px; overflow: visible; }
 .troca-seta--dar { color: #f2203e; filter: drop-shadow(0 2px 3px rgba(242, 32, 62, 0.45)); }
 .troca-seta--receber { color: #06b25a; filter: drop-shadow(0 2px 3px rgba(6, 178, 90, 0.45)); }
 
@@ -279,7 +282,7 @@
 
 @media (max-width: 520px) {
   .pedido--troca { grid-template-columns: 1fr; }
-  .troca-slot { width: 86px; }
+  .pedido--troca { --slot-l: 86px; }
   /* no celular os botões ficam um embaixo do outro, em largura total, com o principal em cima */
   .pedido--troca .pedido__botoes { flex-direction: column-reverse; align-items: stretch; width: 100%; }
   .pedido--troca .pedido__botoes button { flex: none; width: 100%; }

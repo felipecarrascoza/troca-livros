@@ -230,23 +230,24 @@
   /* ---------- o desenho da troca: [livro que você dá] ⇄ [livro que você recebe] ---------- */
   var NS_SVG = "http://www.w3.org/2000/svg";
   function seta(paraDireita, classe) {
-    /* uma seta bem curvada (um arco com a ponta no fim): a de cima sobe e desce para a direita, a de baixo é o espelho dela */
+    /* Duas setas em arco, simétricas: a de baixo é a de cima girada meia volta em torno do centro do quadro (22, 8).
+       De cima: sai da esquerda, sobe e entra na direita. De baixo: o mesmo desenho, de ponta-cabeça. */
+    var LARG = 44, ALT = 16;
     var svg = document.createElementNS(NS_SVG, "svg");
-    svg.setAttribute("viewBox", "0 0 44 24");
-    svg.setAttribute("width", "44");
-    svg.setAttribute("height", "24");
+    svg.setAttribute("viewBox", "0 0 " + LARG + " " + ALT);
+    svg.setAttribute("width", String(LARG));
+    svg.setAttribute("height", String(ALT));
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("class", "troca-seta " + classe);
-    var x0 = paraDireita ? 4 : 40, y0 = paraDireita ? 18 : 6;
-    var cx = 22, cy = paraDireita ? -9 : 33;
-    var x1 = paraDireita ? 39 : 5, y1 = paraDireita ? 14 : 10;
+    var p = { x0: 3, y0: 13, cx: 22, cy: -5, x1: 41, y1: 13 };
+    if (!paraDireita) p = { x0: LARG - p.x0, y0: ALT - p.y0, cx: LARG - p.cx, cy: ALT - p.cy, x1: LARG - p.x1, y1: ALT - p.y1 };
     var arco = document.createElementNS(NS_SVG, "path");
-    arco.setAttribute("d", "M" + x0 + " " + y0 + " Q" + cx + " " + cy + " " + x1 + " " + y1);
+    arco.setAttribute("d", "M" + p.x0 + " " + p.y0 + " Q" + p.cx + " " + p.cy + " " + p.x1 + " " + p.y1);
     /* a ponta acompanha a direção em que o arco chega ao fim */
-    var ang = Math.atan2(y1 - cy, x1 - cx) * 180 / Math.PI;
+    var ang = Math.atan2(p.y1 - p.cy, p.x1 - p.cx) * 180 / Math.PI;
     var ponta = document.createElementNS(NS_SVG, "path");
     ponta.setAttribute("d", "M-8 -6 L0 0 L-8 6");
-    ponta.setAttribute("transform", "translate(" + x1 + " " + y1 + ") rotate(" + ang.toFixed(1) + ")");
+    ponta.setAttribute("transform", "translate(" + p.x1 + " " + p.y1 + ") rotate(" + ang.toFixed(1) + ")");
     [arco, ponta].forEach(function (t) {
       t.setAttribute("fill", "none");
       t.setAttribute("stroke", "currentColor");
