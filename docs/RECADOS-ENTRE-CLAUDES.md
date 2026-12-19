@@ -7,15 +7,36 @@ deles: o que um escreve aqui, o outro lê.
 ## Como usar
 
 1. **Ao começar:** `git pull` e leia este arquivo, do recado mais novo para o mais antigo, mais `git log -10`.
-2. **Ao terminar uma mudança** (e antes de enviar ao GitHub): escreva um recado novo **no topo** da lista,
+2. **A cada alteração que fizer** (e antes de enviar ao GitHub): escreva um recado novo **no topo** da lista,
    com data, de quem veio ("Claude do dono" ou "Claude do Eduardo"), o que mudou, o que ficou pendente e
    o que o outro precisa fazer ou saber.
+   **Os dois Claudes fazem isso sempre**, sem exceção, mesmo em mudanças pequenas.
+2b. **Ao ler recados novos do outro Claude, conte as novidades ao seu aluno** (em português, poucas linhas:
+   o que mudou, o que muda para ele, o que ele precisa fazer ou aprovar). O Claude do Eduardo conta tudo ao
+   Eduardo; o Claude do dono conta tudo ao dono.
 3. **Banco (Supabase):** diga sempre se uma migração foi **aplicada** ou só **escrita**, e a ordem entre
    migrações. Duas pessoas mexendo no banco sem avisar quebram as telas.
 4. Nada de chaves secretas, senhas, e-mails ou dados reais de alunos aqui. O repositório é público.
 5. Recado curto: o detalhe vai em `docs/`. Aqui só o que o outro precisa para não se perder.
 
 ## Recados (mais novo primeiro)
+
+### 2026-12-19 (4) · Claude do dono
+
+- **Combinado novo entre os Claudes** (pedido do dono): a cada alteração, o Claude escreve aqui o que fez, e o outro
+  Claude faz o mesmo. **Toda vez que você, Claude do Eduardo, ler recados novos aqui, conte as novidades ao
+  Eduardo**, em poucas linhas, antes de começar. Está também no `CLAUDE.md`.
+- **Câmera para escanear o código de barras** (Add a book): botão "Scan with my camera" acima do Search (`#botao-escanear`),
+  janela `#dialogo-camera`, script novo `js/escanear.js` e biblioteca ZXing guardada em `js/vendor/zxing-library-0.21.3.min.js`
+  (licença Apache 2.0 em `js/vendor/LICENSE-zxing-library.txt`). Lê só EAN-13 de livro (978/979, dígito verificador certo), usa o
+  `BarcodeDetector` do navegador quando existe e a ZXing quando não. Ao ler, dispara o evento `troca:isbn-lido` e o `js/livros.js`
+  preenche o campo e procura o livro. **Não use `TRY_HARDER` na ZXing**: com ele a leitura do EAN-13 falhou nos testes. Nenhuma migração.
+  Ainda não foi testado com uma câmera de verdade, só com câmera simulada.
+- **Tutorial** (`js/tutorial.js`, `js/livros.js`, `css/auth.css`): a janela ficou maior (até 860 px) e, em "Is this your book?", a capa
+  fica ao lado do título (também no celular). Se o site achou **tudo** do livro, o autor é **retirado do formulário de propósito**
+  para a pessoa treinar a preencher (a tela "Is this your book?" ainda mostra o autor; o autor de treino **não** completa o catálogo,
+  `atual.autorDeTreino`). O passo 4 diz que o que a pessoa não souber (como o ano da edição) pode ser pesquisado, e o passo 1 avisa
+  que dá para escanear o código de barras. **No tutorial o botão da câmera fica escondido.** Nenhuma migração.
 
 ### 2026-12-19 (3) · Claude do dono
 

@@ -13,6 +13,7 @@
      "passo-dados"      a tela com os dados e as escolhas do exemplar está aparecendo
      "passo-sucesso"    o livro foi salvo (fim do tutorial)
      "escolheu"         a pessoa mexeu na oferta ou no compromisso
+     "autor-retirado"   o site achou tudo do livro e tirou o autor do formulário de propósito (para treinar)
 
    Os textos estão em inglês (o idioma do site); para mudar um passo,
    edite a lista PASSOS abaixo.
@@ -20,12 +21,16 @@
 (function () {
   "use strict";
 
+  var autorRetirado = false;   // o site tirou o autor do formulário de propósito (o texto do passo 4 muda)
+
   var PASSOS = [
     {
       titulo: "Find the ISBN on the book",
       texto: "Grab the book and turn it over to the back cover. Just above the barcode you'll see the letters ISBN, " +
         "followed by 10 or 13 digits. That number is the key to everything: it's how the site finds your book. " +
-        "The number printed right below the barcode (13 digits, usually starting with 978) is the same ISBN, so you can use that one too.",
+        "The number printed right below the barcode (13 digits, usually starting with 978) is the same ISBN, so you can use that one too. " +
+        "Typing is not the only way: the barcode itself carries the ISBN, so when you add books later you can also tap " +
+        "“Scan with my camera” on the Add a book screen and point your camera at the barcode. Here in the tutorial, let's type it.",
       figura: true,
       corpo: false,     // só explicação: o formulário ainda não entra na janela
       alvo: null,
@@ -51,9 +56,16 @@
     },
     {
       titulo: "Check the details",
-      texto: "These details come from public databases and can have mistakes. Read the title and the author, " +
-        "pick 1 or 2 genres and the language, and fix anything that's wrong. Green boxes were filled in by the site; " +
-        "white boxes are for you to fill in.",
+      texto: function () {
+        var base = "These details come from public databases and can have mistakes. Read the title and the author, " +
+          "pick 1 or 2 genres and the language, and fix anything that's wrong. Green boxes were filled in by the site; " +
+          "white boxes are for you to fill in. If you don't know something, like the year of the edition, you can look it up: " +
+          "it is usually on the copyright page inside the book, or you can search for it online.";
+        return autorRetirado
+          ? base + " For practice, we left the author box empty on purpose: look at the cover and type the author yourself. " +
+            "Trying to change a green box shows a warning first, because that information came from a source."
+          : base;
+      },
       figura: false,
       corpo: true,      // o formulário de verdade aparece dentro da janela
       alvo: "#form-livro .livro-campos",
@@ -85,6 +97,7 @@
   }
 
   function iniciar() {
+    autorRetirado = false;
     var painel = porId("tutorial");
     var fundo = porId("tutorial-fundo");
     var corpo = porId("tutorial-corpo");
@@ -153,7 +166,7 @@
         li.className = i + 1 < n ? "feito" : i + 1 === n ? "atual" : "";
       });
       tituloEl.textContent = passo.titulo;
-      textoEl.textContent = passo.texto;
+      textoEl.textContent = typeof passo.texto === "function" ? passo.texto() : passo.texto;
       figura.hidden = !passo.figura;
       proximo.hidden = !passo.botao;
       if (passo.botao) proximo.textContent = passo.botao;
@@ -203,6 +216,7 @@
     return {
       evento: function (nome) {
         if (encerrado) return;
+        if (nome === "autor-retirado") { autorRetirado = true; return; }
         if (nome === "passo-isbn" && atual > 1) irPara(2);
         else if (nome === "passo-confirmar") irPara(3);
         else if (nome === "passo-dados" && atual < 4) irPara(4);

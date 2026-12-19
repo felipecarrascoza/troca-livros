@@ -221,8 +221,18 @@ O cadastro do aluno agora tem **3 etapas**: Sign up, Additional information e **
 
 - **"Add it now"** abre a tela "Add a book" em modo tutorial (`cadastrar-livro.html?tutorial=1`, `js/tutorial.js`). É um tutorial sobre o formulário de verdade: o primeiro livro é cadastrado de verdade. Um painel no topo mostra 6 dicas, uma por vez, e o campo certo pisca: 1) achar o ISBN (com desenho da contracapa), 2) digitar e buscar, 3) "Is this your book?", 4) conferir os dados (gêneros e idioma), 5) oferta e promessa, 6) "Add book".
 - **Janela:** o tutorial é uma janela fixa no meio da tela, com o fundo da página embaçado e travado (`inert`). Ela tem sempre o mesmo tamanho. No passo 1 mostra a explicação e o desenho; do passo 2 em diante o formulário de verdade (só a parte da esquerda) é levado para dentro dela, e ao terminar ou pular volta ao lugar original.
+- **Autor tirado de propósito:** se o site achou tudo do livro (título, autor, editora, ano e páginas), no passo "Check the details" o autor aparece **vazio** para a pessoa treinar a preencher. Em "Is this your book?" o autor continua aparecendo. Esse autor de treino não completa o catálogo (`atual.autorDeTreino` em `js/livros.js`).
+- **Câmera:** no tutorial o botão "Scan with my camera" fica escondido; o passo 1 só avisa que, depois, dá para escanear.
 - O tutorial **acompanha a pessoa**: se ela voltar um passo, a dica volta junto. "Skip tutorial" esconde o painel.
 - Ao salvar, aparece "Sign-up complete!" (em vez de "Book added!") e o contador de etapas some.
 - **"Do this later"** termina o cadastro sem cadastrar nada, e leva à home.
 - Para mudar uma dica, edite a lista `PASSOS` no começo de `js/tutorial.js`. As dicas ligadas a um campo usam o seletor (`alvo`) do elemento; se mudar o HTML da tela, confira os seletores.
 - Professores (hoje desligados) teriam 5 etapas; o contador do professor ainda diz "5", mas a tela do tutorial mostra sempre "3 of 3". Ajustar quando os professores voltarem.
+
+
+## Escanear o código de barras com a câmera
+
+- Na tela "Add a book" o botão **Scan with my camera** (acima do Search) abre uma janela com a câmera (`js/escanear.js`). Só funciona em HTTPS (o GitHub Pages já é) e depois que a pessoa permite a câmera; sem câmera, o botão some.
+- Lê só código EAN-13 de livro: 13 números, começando em 978 ou 979, com o dígito verificador certo. Outro código gera o aviso "That barcode is not a book ISBN" e continua procurando.
+- Usa o `BarcodeDetector` do navegador quando existe; senão, a biblioteca ZXing em `js/vendor/` (carregada só na primeira vez). **Não ligue `TRY_HARDER`** na ZXing.
+- Ao ler, o `js/escanear.js` dispara o evento `troca:isbn-lido` (`detail.isbn13`); o `js/livros.js` preenche o campo e procura o livro, como se a pessoa tivesse digitado. O vídeo não sai do aparelho.

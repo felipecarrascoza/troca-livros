@@ -1042,3 +1042,65 @@
 @media (prefers-reduced-motion: reduce) {
   .chip-genero span { transition: none; }
 }
+
+
+/* ---------- Escanear o código de barras com a câmera (js/escanear.js) ---------- */
+.btn-camera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 12px;
+  padding: 12px 24px;
+  border: 2px solid var(--verde-azul-700);
+  border-radius: 999px;
+  background: var(--branco);
+  color: var(--verde-azul-700);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.btn-camera svg { width: 22px; height: 22px; flex: none; }
+.btn-camera:hover:not(:disabled) { background: #ecfdf9; transform: translateY(-1px); }
+.btn-camera:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-camera:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 2px; }
+.btn-camera[hidden] { display: none; }
+
+.dialogo--camera { width: min(94vw, 480px); }
+.camera__quadro {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0b2f33;
+}
+.camera__quadro video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.camera__guia {
+  position: absolute;
+  inset: 22% 10%;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  box-shadow: 0 0 0 999px rgba(11, 47, 51, 0.45);
+  pointer-events: none;
+}
+.camera__linha {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 8%;
+  height: 3px;
+  border-radius: 2px;
+  background: #5eead4;
+  animation: camera-linha 1.8s ease-in-out infinite alternate;
+}
+.camera__quadro.is-parado .camera__guia,
+.camera__quadro.is-parado .camera__linha { display: none; }
+.camera__status { margin: 14px 0 16px; min-height: 2.8em; font-size: 0.92rem; line-height: 1.45; }
+.camera__status.is-erro { color: var(--erro, #b42318); }
+
+@keyframes camera-linha { from { top: 8%; } to { top: 88%; } }
+@media (prefers-reduced-motion: reduce) { .camera__linha { animation: none; top: 50%; } }

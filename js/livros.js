@@ -224,6 +224,9 @@
       etapa.textContent = "Step 3 of 3 · Your first book";
       etapa.hidden = false;
       tutorial = window.TutorialLivro ? window.TutorialLivro.iniciar() : null;
+      // no tutorial a pessoa digita o ISBN: a câmera fica só para os próximos livros
+      var escanearNoTutorial = porId("botao-escanear");
+      if (escanearNoTutorial) escanearNoTutorial.hidden = true;
     }
     function avisarTutorial(evento) {
       if (tutorial) tutorial.evento(evento);
@@ -1001,10 +1004,20 @@
       limparFormularioDoLivro();
       mostrarDescricao(null, false);
       extra = extra || {};
+      // No tutorial, se o site achou TUDO sobre o livro, o autor é tirado do formulário de propósito:
+      // assim a pessoa treina a preencher e a trocar uma informação. Na tela "Is this your book?" o autor continua aparecendo.
+      var dadosOriginais = dados;
+      var autorDeTreino = false;
+      if (tutorial && dados && dados.titulo && dados.autores && !dados.sem_autor && dados.editora && dados.ano && dados.paginas) {
+        dados = Object.assign({}, dados, { autores: "" });
+        autorDeTreino = true;
+        avisarTutorial("autor-retirado");
+      }
       atual = {
         isbn13: atual.isbn13, origem: origem, fonte: fonte, capa: null, vazios: {}, dados: dados || null,
         faltando: extra.faltando || [], fontes: extra.fontes || [], origemCampos: extra.origem || {}, autorTravado: false,
-        descricao: dados && dados.descricao ? dados.descricao : null
+        descricao: dados && dados.descricao ? dados.descricao : null,
+        autorDeTreino: autorDeTreino // o autor vazio é só treino: não vai completar o catálogo
       };
       if (dados) {
         campos.titulo.value = dados.titulo || "";
@@ -1054,8 +1067,9 @@
         var autorEl = porId("confirma-autor");
         autorEl.textContent = "";
         autorEl.className = "";
-        if (dados.autores) {
-          autorEl.textContent = " by " + dados.autores;
+        var autorMostrado = dadosOriginais.autores;
+        if (autorMostrado) {
+          autorEl.textContent = " by " + autorMostrado;
         } else {
           autorEl.className = "sem-autor";
           autorEl.textContent = dados.sem_autor ? "(this book has no author)" : "(no author listed)";
@@ -1125,6 +1139,15 @@
         e.preventDefault();
         aplicarMascara(v.slice(0, ini) + v.slice(ini + 2), limparIsbn(v.slice(0, ini)).length);
       }
+    });
+
+    // js/escanear.js leu o código de barras: escreve o ISBN no campo e procura o livro, como se a pessoa tivesse digitado
+    document.addEventListener("troca:isbn-lido", function (e) {
+      var isbn = e.detail && e.detail.isbn13;
+      if (!isbn || botaoBuscar.disabled) return;
+      aplicarMascara(isbn, isbn.length);
+      mostrarErro(campoIsbn, "");
+      if (formIsbn.requestSubmit) formIsbn.requestSubmit(botaoBuscar); else botaoBuscar.click();
     });
 
     formIsbn.addEventListener("submit", async function (evento) {
@@ -1356,8 +1379,8 @@
         } else {
           // Livro que já estava no catálogo: a pessoa só pode PREENCHER o que estava vazio
           var completar = {};
-          if (atual.vazios.autores && semAutor) completar.p_sem_autor = true;
-          else if (atual.vazios.autores && autoresTexto) completar.p_autores = autoresTexto;
+          if (atual.vazios.autores && !atual.autorDeTreino && semAutor) completar.p_sem_autor = true;
+          else if (atual.vazios.autores && !atual.autorDeTreino && autoresTexto) completar.p_autores = autoresTexto;
           if (atual.vazios.editora && campos.editora.value.trim()) completar.p_editora = campos.editora.value.trim();
           if (atual.vazios.ano && ano.valor !== null) completar.p_ano = ano.valor;
           if (atual.vazios.paginas && paginas.valor !== null) completar.p_paginas = paginas.valor;
@@ -1415,6 +1438,8 @@
 
     // tudo pronto: agora o botão de buscar pode ser usado
     botaoBuscar.disabled = false;
+    var botaoEscanear = porId("botao-escanear");
+    if (botaoEscanear) botaoEscanear.disabled = false;
   }
 
   iniciar();

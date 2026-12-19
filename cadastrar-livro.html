@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://covers.openlibrary.org">
   <link rel="dns-prefetch" href="https://books.google.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612191312">
-  <link rel="stylesheet" href="css/auth.css?v=202612191312">
-  <link rel="stylesheet" href="css/shell.css?v=202612191312">
-  <link rel="stylesheet" href="css/livro.css?v=202612191312">
-  <link rel="stylesheet" href="css/motion.css?v=202612191312">
+  <link rel="stylesheet" href="css/style.css?v=202612191339">
+  <link rel="stylesheet" href="css/auth.css?v=202612191339">
+  <link rel="stylesheet" href="css/shell.css?v=202612191339">
+  <link rel="stylesheet" href="css/livro.css?v=202612191339">
+  <link rel="stylesheet" href="css/motion.css?v=202612191339">
 </head>
 <body class="app-page" data-page="cadastrar-livro">
 
@@ -45,6 +45,12 @@
             <p class="field__hint" id="isbn-dica">It is on the back cover, printed just above the barcode. It has 10 or 13 digits. Type only the numbers: the hyphens appear on their own.</p>
             <p class="field__error" id="isbn-erro" role="alert"></p>
           </div>
+
+          <!-- Lê o código de barras com a câmera (js/escanear.js); só liga quando js/livros.js termina de carregar a conta -->
+          <button class="btn-camera" type="button" id="botao-escanear" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 9v6M10 9v6M13 9v6M17 9v6"/></svg>
+            <span>Scan with my camera</span>
+          </button>
 
           <button class="btn-gradient" type="submit" id="botao-buscar">Search book</button>
 
@@ -292,7 +298,7 @@
     </aside>
 
   <script src="js/vendor/supabase-js-2.118.0.js"></script>
-  <script src="js/supabase-config.js?v=202612191312"></script>
+  <script src="js/supabase-config.js?v=202612191339"></script>
   <!-- Aviso ao tentar mudar uma informação que a fonte já forneceu (aberto por js/livros.js) -->
   <dialog class="dialogo" id="aviso-edicao" aria-labelledby="aviso-edicao-titulo" aria-describedby="aviso-edicao-texto">
     <form method="dialog">
@@ -305,10 +311,24 @@
     </form>
   </dialog>
 
-  <script src="js/shell.js?v=202612191312"></script>
-  <script src="js/tutorial.js?v=202612191312"></script>
-  <script src="js/generos.js?v=202612191312"></script>
-  <script src="js/fontes-dos-livros.js?v=202612191312"></script>
-  <script src="js/livros.js?v=202612191312"></script>
+  <!-- Janela da câmera: lê o código de barras do livro e preenche o ISBN (js/escanear.js) -->
+  <dialog class="dialogo dialogo--camera" id="dialogo-camera" aria-labelledby="camera-titulo">
+    <h2 id="camera-titulo">Scan the barcode</h2>
+    <div class="camera__quadro">
+      <video id="camera-video" playsinline muted></video>
+      <span class="camera__guia" aria-hidden="true"><span class="camera__linha"></span></span>
+    </div>
+    <p class="camera__status" id="camera-status" role="status" aria-live="polite">Starting the camera...</p>
+    <div class="dialogo__botoes">
+      <button type="button" class="dialogo__alterar" id="camera-fechar">Cancel</button>
+    </div>
+  </dialog>
+
+  <script src="js/shell.js?v=202612191339"></script>
+  <script src="js/tutorial.js?v=202612191339"></script>
+  <script src="js/generos.js?v=202612191339"></script>
+  <script src="js/fontes-dos-livros.js?v=202612191339"></script>
+  <script src="js/escanear.js?v=202612191339"></script>
+  <script src="js/livros.js?v=202612191339"></script>
 </body>
 </html>

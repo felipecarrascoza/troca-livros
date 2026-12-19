@@ -602,8 +602,8 @@ main.auth {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(620px, calc(100vw - 32px));
-  height: min(calc(100dvh - 32px), 760px);
+  width: min(860px, calc(100vw - 32px));
+  height: min(calc(100dvh - 24px), 900px);
   padding: 20px 22px;
   border: 2px solid var(--verde-azul-600);
   border-radius: 18px;
@@ -639,6 +639,27 @@ main.auth {
 /* uma coluna só; e "onde achar o ISBN" (coluna da direita do passo do ISBN) não é necessário aqui */
 .tutorial__corpo .livro-grade { grid-template-columns: minmax(0, 1fr); }
 .tutorial__corpo #passo-isbn .livro-lateral { display: none; }
+/* "Is this your book?": a capa fica AO LADO do título, não embaixo (nem em cima, mesmo no celular) */
+.tutorial__corpo #passo-confirmar {
+  grid-template-columns: minmax(0, 1fr) clamp(104px, 26%, 190px);
+  align-items: start;
+  gap: 16px;
+}
+.tutorial__corpo #passo-confirmar .livro-lateral--capa { order: 0; position: static; }
+.tutorial__corpo #passo-confirmar .capa-grande { width: 100%; }
+.tutorial__corpo #passo-confirmar .livro-lateral--capa { padding: 10px; }
+.tutorial__corpo #passo-confirmar .livro-isbn { font-size: 0.72rem; overflow-wrap: anywhere; }
+.tutorial__corpo #passo-confirmar .capa-vazia__aviso { font-size: 0.55rem; letter-spacing: 0; }
+@media (max-width: 520px) {
+  .tutorial__corpo #passo-confirmar { grid-template-columns: minmax(0, 1fr) clamp(100px, 30%, 150px); gap: 10px; }
+  .tutorial__corpo #passo-confirmar .livro-confirma { padding: 14px 12px; }
+  .tutorial__corpo #passo-confirmar .btn-gradient {
+    padding-left: 10px; padding-right: 10px; font-size: 0.78rem; letter-spacing: 0.02em; white-space: normal;
+    width: 100%; min-width: 0;
+  }
+  .tutorial__corpo #passo-confirmar .capa-vazia__titulo { font-size: 0.72rem; overflow-wrap: anywhere; }
+  .tutorial__corpo #passo-confirmar .livro-lateral--capa { padding: 8px; }
+}
 
 @media (max-width: 520px) {
   .tutorial { width: calc(100vw - 24px); height: calc(100dvh - 24px); padding: 16px; }
